@@ -1,0 +1,17 @@
+{
+  "plansDirectory": "./.claude/plans",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/memory-reminder.js\"",
+            "timeout": 10,
+            "statusMessage": "Checking project memory"
+          }
+        ]
+      }
+    ]
+  }
+}

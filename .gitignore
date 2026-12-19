@@ -125,3 +125,10 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# Secrets (AGENTS.md Leitplanke c)
+config.env
+
+# Claude Code local
+.claude/settings.local.json
+.claude/worktrees/
