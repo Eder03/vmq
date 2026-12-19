@@ -1,6 +1,3 @@
-const express = require('express');
-const app = express();
-const http = require('http');
 const axios = require('axios');
 
 const Koa = require('koa');
