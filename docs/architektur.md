@@ -1,0 +1,176 @@
+# Architektur
+
+Wie VMQ heute gebaut ist und wohin 2.0 geht. Commands und Routen stehen in [../AGENTS.md](../AGENTS.md). Die Diagramme sind Mermaid und werden im selben PR mitgepflegt, in dem sich Events, Routen oder Felder ändern.
+
+## Architektur (Ist)
+
+```mermaid
+flowchart LR
+  subgraph Client
+    FE["React-Frontend (src/)<br/>Vercel"]
+    EL["Electron-Wrapper<br/>(public/electron.js)"]
+  end
+  API["REST API (server/)<br/>Express, Render"]
+  GS["Game-Server (socketio-server/)<br/>Koa + Socket.io, Render"]
+  DB[("MongoDB Atlas<br/>DB VMQ, Collection Music")]
+  YT["YouTube<br/>Embed-Player + Data API"]
+
+  EL --> FE
+  FE -- "HTTP (axios)<br/>/getAll, /addMusic, ..." --> API
+  FE -- "WebSocket<br/>Lobby, Tipps, Chat" --> GS
+  GS -- "GET /getAll" --> API
+  API --> DB
+  GS -- "Videolänge (ytapi)" --> YT
+  FE -- "Embed-Player" --> YT
+```
+
+Die URLs von API und Game-Server sind im Frontend hardcodiert.
+
+## Datenmodell (Ist)
+
+Eine Collection `Music`, ein Dokument pro Spiel. Die Songs stecken als Array im Spiel-Dokument. Freigegeben wird pro Spiel (`approved`) und pro Song (`songapproved`).
+
+```mermaid
+erDiagram
+  MUSIC ||--o{ SONG : "songs[] (eingebettet)"
+  MUSIC {
+    ObjectId _id PK
+    string game "Spielname, dient als Schlüssel in /update und /editSong"
+    string series
+    array platforms "string[]"
+    array genres "string[]"
+    string publisher
+    string developer
+    boolean approved "neue Spiele: false"
+  }
+  SONG {
+    string name
+    string link "YouTube-ID"
+    array composers "string[] oder string"
+    boolean songapproved
+  }
+```
+
+Stolpersteine:
+- Die Routen identifizieren ein Spiel über `game` (den Namen), nicht über `_id`. Eine Umbenennung über `/editGameInfo` ändert also den Schlüssel.
+- `composers` ist mal ein Array, mal ein String. `AddSong_updated.tsx` fängt beides ab.
+- `/approveGame` gibt **alle** ungeprüften Spiele frei, `/del` löscht **alle** ungeprüften. Keine dieser Routen braucht einen Login (Leitplanke d).
+
+## Datenmodell (Ziel 2.0)
+
+Aus [anforderungen.md](anforderungen.md#datenmodell). Ob das als getrennte MongoDB-Collections umgesetzt wird, ist noch offen. `Lobby` lebt nur im Speicher des Game-Servers und fehlt deshalb im Diagramm.
+
+```mermaid
+erDiagram
+  SERIES ||--o{ GAME : enthaelt
+  GAME ||--o{ SONG : hat
+  USER ||--o{ SONG : "schlaegt vor / prueft"
+  SONG ||--o{ GUESS : "wird geraten in"
+  USER ||--o{ GUESS : tippt
+  SONG ||--o{ REPORT : "wird gemeldet"
+  USER ||--o{ REPORT : meldet
+
+  SERIES {
+    id id PK
+    string name
+  }
+  GAME {
+    id id PK
+    string title
+    string slug
+    id seriesId FK
+    int releaseYear
+    string publisher
+    string developer
+    array aliases "z. B. BotW"
+    array platforms
+    array genres
+    string status
+  }
+  SONG {
+    id id PK
+    id gameId FK
+    string title
+    string youtubeId
+    int durationSec
+    array composers
+    string status "pending | approved | rejected | broken"
+    id submittedBy FK
+    id reviewedBy FK
+    date createdAt
+  }
+  USER {
+    id id PK
+    string displayName
+    string provider "discord | google"
+    string role "user | moderator | admin"
+    string skinId
+    date createdAt
+  }
+  GUESS {
+    id roundId
+    id songId FK
+    id userId FK
+    string guess
+    boolean isCorrect
+    int answeredMs
+    int points
+  }
+  REPORT {
+    id id PK
+    id songId FK
+    id userId FK
+    string reason
+    string status
+  }
+```
+
+## Multiplayer-Ablauf (Ist)
+
+Server-Konstanten in `socketserver.js`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Mit ⚠ markiert sind die Stellen, die F08 bzw. die Leitplanken (a) und (b) verletzen.
+
+```mermaid
+sequenceDiagram
+  participant H as Host (Browser)
+  participant P as Spieler (Browser)
+  participant GS as Game-Server
+  participant API as REST API
+
+  H->>GS: createLobby
+  GS-->>H: lobbyCreated, updateClients
+  P->>GS: joinLobby {roomName, password, username, skin}
+  GS-->>P: updateClients (an den Raum)
+  H->>GS: resetGameAndPoints, startGameAndHideButton, startGame
+  GS->>API: GET /getAll (einmal, dann im Speicher)
+  loop pro Runde (maxRounds)
+    GS-->>P: gameStarted(selectedSong) ⚠ enthält currentGame = Lösung
+    GS-->>P: startTimer, updateTimer jede Sekunde
+    P->>P: isCorrect = guess == currentGame.game ⚠ Client prüft selbst
+    P->>GS: userGuess {guess, isCorrect}
+    P->>GS: sendPoints {points} ⚠ Server übernimmt den Wert ungeprüft
+    GS-->>P: updateGuesses, updatePoints
+    GS-->>P: timerFinished, nach 7 s nextSongLoading
+  end
+  GS-->>P: winnerAnnounced(winners)
+```
+
+**Ziel (F08):** `gameStarted` schickt nur die Video-URL. Der Client sendet nur `userGuess {guess}`. Der Server prüft, rechnet die Punkte und schickt die Lösung erst mit `timerFinished`. Das ist der erste Kandidat für TDD.
+
+## Ordnerstruktur
+
+| Pfad | Inhalt |
+| --- | --- |
+| `src/index.js` | Router und Routen, Semantic-UI-CSS |
+| `src/Sites/` | Seiten: `Home`, `Game` (Singleplayer), `Multiplayer`, `ApiForm` (/addgame), `AddSong_updated.tsx` (/addsong) |
+| `src/Service/` | Ungenutzte Reste, nicht darauf aufbauen |
+| `server/routes/record.js` | Alle REST-Routen |
+| `server/db/conn.js` | MongoDB-Verbindung (`ATLAS_URI` aus `server/config.env`) |
+| `socketio-server/socketserver.js` | Lobbys, Songauswahl, Timer, Punkte, Chat |
+| `public/electron.js` | Electron-Einstieg |
+| `build/` | Committeter Production-Build für Vercel |
+
+## Historie
+
+Das UML-Klassendiagramm aus dem ursprünglichen Schulprojekt (POS). **Nicht mehr aktuell:** Die Socket-Seite (`gameService`, `socketService`, `gameController`, `RoomController`, `MainController`) gibt es so nicht. Heute liegt die ganze Spiellogik in `socketio-server/socketserver.js`, und `src/Service/` ist ungenutzt. Die Frontend-Seiten passen grob, `addGame` heißt heute `ApiForm`.
+
+![Altes UML-Klassendiagramm](img/uml-klassendiagramm-alt.png)
