@@ -22,7 +22,7 @@ export default {
     'mp.start': 'Start game',
     'mp.host': 'Host',
     'mp.players': 'Players',
-    'mp.guessed': 'Guess locked in',
+    'mp.guessed': 'Guess submitted',
     'mp.chat': 'Chat',
     'mp.chat.message': 'Message',
     'mp.chat.placeholder': 'Message…',

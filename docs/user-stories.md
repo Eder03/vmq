@@ -18,7 +18,7 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F08 | Multiplayer | Server wählt Songs, führt Timer, vergibt Punkte; Client kennt Lösung erst bei Auflösung | Must | erledigt | Seit `fix/f08-server-authority`: Lösung erst mit `timerFinished`, Punkte nur am Server |
+| F08 | Multiplayer | Server wählt Songs, führt Timer, vergibt Punkte; Client kennt Lösung erst bei Auflösung | Must | erledigt | Seit `fix/f08-server-authority`: Lösung erst mit `timerFinished`, Punkte nur am Server, letzter gewählter Tipp zählt |
 | F38 | Multiplayer | Socket-Server als einzige Wahrheit: Host-Rechte, Name aus der Session, Tipps erst bei Auflösung sichtbar, kein Client-Sieger | Must | erledigt | Host-Checks, Identität aus der Session, nur Status bis zur Auflösung, Sieger nur vom Server |
 
 ## Phase 1: Fundament

@@ -31,10 +31,10 @@ export function newRound(answer: string): Round {
   return { answer, finished: false, guesses: {} };
 }
 
-// One guess per player and round; nothing counts after the timer.
+// Last selection per player wins; nothing counts after the timer.
 export function applyGuess(round: Round, playerId: string, guess: string): { accepted: boolean; points: number } {
   const text = String(guess ?? '').trim();
-  if (round.finished || !text || round.guesses[playerId]) return { accepted: false, points: 0 };
+  if (round.finished || !text) return { accepted: false, points: 0 };
   const correct = normalize(text) === normalize(round.answer);
   round.guesses[playerId] = { guess: text, correct };
   return { accepted: true, points: correct ? POINTS_CORRECT : 0 };

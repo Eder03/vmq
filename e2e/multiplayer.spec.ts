@@ -24,6 +24,8 @@ test('multiplayer: two players, lobby, hit and points', async ({ browser }) => {
 
   await host.getByRole('button', { name: 'Start game' }).click();
   const game = await currentGame(host, 'iframe[title="YouTube video player"]');
+  await pickOption(host, otherGame(game).game);
+  await pickOption(guest, game.game);
   await pickOption(host, game.game);
   await pickOption(guest, otherGame(game).game);
 

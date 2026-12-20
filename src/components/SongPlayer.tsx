@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 interface Props {
   /** YouTube embed URL, with or without query string. */
   src: string;
+  visible?: boolean;
   /** 0–100; leave out to keep the player default. */
   volume?: number;
   /** Pause/resume, e.g. while the same video plays in the reveal dialog. */
@@ -14,8 +15,8 @@ interface Props {
 const PLAYING = 1;
 const FALLBACK_MS = 6000;
 
-// The one hidden YouTube player of the app (audio only); volume, pause and play state go through the iframe API.
-export default function SongPlayer({ src, volume, paused = false, onPlaying }: Props) {
+// The same YouTube player stays mounted through the reveal; volume, pause and play state go through the iframe API.
+export default function SongPlayer({ src, visible, volume, paused = false, onPlaying }: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
   const onPlayingRef = useRef(onPlaying);
   useEffect(() => { onPlayingRef.current = onPlaying; });
@@ -67,7 +68,10 @@ export default function SongPlayer({ src, volume, paused = false, onPlaying }: P
       title="YouTube video player"
       src={`${src}${src.includes('?') ? '&' : '?'}enablejsapi=1&version=3`}
       allow="autoplay; encrypted-media"
-      className="pointer-events-none absolute size-0 opacity-0"
+      tabIndex={-1}
+      className={visible
+        ? 'pointer-events-none mx-auto aspect-video w-full max-w-md rounded-md'
+        : 'pointer-events-none absolute size-0 opacity-0'}
     />
   );
 }

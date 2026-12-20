@@ -32,11 +32,6 @@ test('applyGuess: correct guess scores 1, wrong guess scores 0', () => {
   assert.deepEqual(applyGuess(round, 'p2', 'Super Mario 64'), { accepted: true, points: 0 });
 });
 
-test('applyGuess: second guess in the same round is ignored', () => {
-  const round = newRound(zelda.game);
-  applyGuess(round, 'p1', 'Super Mario 64');
-  assert.deepEqual(applyGuess(round, 'p1', zelda.game), { accepted: false, points: 0 });
-});
 
 test('applyGuess: guesses after the timer and empty guesses are ignored', () => {
   const round = newRound(zelda.game);
@@ -51,6 +46,8 @@ test('settleRound books points only at the end and closes the round', () => {
     { id: 'p1', username: 'Ana', points: 2 },
     { id: 'p2', username: 'Ben', points: 2 },
   ];
+  applyGuess(round, 'p1', 'Super Mario 64');
+  applyGuess(round, 'p2', zelda.game);
   applyGuess(round, 'p1', zelda.game);
   applyGuess(round, 'p2', 'Super Mario 64');
   assert.deepEqual(players.map((p) => p.points), [2, 2], 'no points visible during the round');

@@ -444,7 +444,7 @@ socket.on('createLobby', (data: unknown) => {
       if (!client || !room.round) return;
       // Punkte bucht erst settleRound bei Timer-Ende
       if (!applyGuess(room.round, socket.id, guess as string).accepted) return; // applyGuess coerces with String()
-      io.to(room.roomName).emit('guessStatus', { username: client.username, locked: true });
+      io.to(room.roomName).emit('guessStatus', { username: client.username });
     } catch (error) {
       console.log('Error in userGuess:', error);
     }

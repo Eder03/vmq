@@ -50,7 +50,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
         {locked ? <Check className="size-5 text-hit" aria-hidden /> : <Search className="size-5 text-ink-muted" aria-hidden />}
         <Command.Input
           id={id}
-          value={query}
+          value={locked ? picked : query}
           onValueChange={setQuery}
           disabled={locked}
           ref={inputRef}
@@ -59,8 +59,8 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
           className="h-full w-full bg-transparent text-ink placeholder:text-ink-muted focus-visible:shadow-none focus-visible:outline-none"
         />
       </div>
-      {locked && picked && <p className="mt-2 text-small text-ink-muted">{t('guess.locked', { game: picked })}</p>}
-      {!locked && query.trim() && (
+      {(locked || focusOnRound) && picked && <p className="mt-2 text-small text-ink-muted">{t(locked ? 'guess.locked' : 'guess.current', { game: picked })}</p>}
+      {!locked && query !== picked && query.trim() && (
         <Command.List className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-md border border-line bg-surface-raised p-1">
           <Command.Empty className="px-4 py-3 text-ink-muted">{t('guess.empty')}</Command.Empty>
           {matches.map((game) => (

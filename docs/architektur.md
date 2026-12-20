@@ -145,9 +145,9 @@ sequenceDiagram
   loop pro Runde (maxRounds)
     GS-->>P: startTimer, updateTimer jede Sekunde
     GS-->>P: gameStarted({video}) nur die Video-URL
-    P->>GS: userGuess {guess} (einmal pro Runde, Dropdown danach gesperrt)
-    GS->>GS: applyGuess: normalisiert vergleichen, Punkte setzen
-    GS-->>P: guessStatus {username, locked} (kein Tipp-Text)
+    P->>GS: userGuess {guess} (bis Timer-Ende änderbar)
+    GS->>GS: applyGuess: letzten Tipp speichern, bei Timer-Ende werten
+    GS-->>P: guessStatus {username} (kein Tipp-Text)
     GS-->>P: timerFinished(roundResult) Lösung, alle Tipps, richtig/falsch
     GS-->>P: updatePoints(room.clients)
     GS-->>P: nach 7 s nextSongLoading

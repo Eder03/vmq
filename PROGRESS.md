@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Codex – dev
+- Helles Design abgedunkelt und das weiße Logo mit Schatten abgesetzt.
+- Im Multiplayer zählt der letzte ausgewählte Tipp bis zum Timer-Ende. Bei der Auflösung läuft das Video ohne Klickziel weiter.
+- Offen bleibt ein Live-Test mit zwei Spielern und YouTube.
+
 ## 2026-12-20 – Claude Code (Orchestrator + 3 Sonnet-Subagents) – dev (Phase 1, Schritt 2)
 - Gemacht:
   - **Basis:** Tailwind-Tokens aus DESIGN.md, eigene Schriften, `src/components/ui/*` (Button, Input, Label, Card, Dialog) und die Spiel-Bausteine einmal gebaut (GuessBox, CountdownRing, Hud, RoundResult, PlayArea, SongPlayer, PlayerCard, AppShell, SettingsDialog). Dazu i18n EN/DE mit eigenem `t()` und `createRoot`.

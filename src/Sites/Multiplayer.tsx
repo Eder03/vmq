@@ -44,7 +44,6 @@ export default function Multiplayer() {
   const [round, setRound] = useState(0);
   const [maxRounds, setMaxRounds] = useState(0);
   const [remaining, setRemaining] = useState(ROUND_S);
-  const [locked, setLocked] = useState(false);
   const [finished, setFinished] = useState(false);
   const [guesses, setGuesses] = useState<Record<string, Guess>>({});
   const [result, setResult] = useState<Result | null>(null);
@@ -74,14 +73,14 @@ export default function Multiplayer() {
     socket.on('updatePoints', applyClients);
     socket.on('updateClients', applyClients);
     socket.on('gameStarted', (song: { video?: string }, max: number) => {
-      setVideo(song.video ?? ''); setRemaining(0); setLocked(false); setFinished(false); setMaxRounds(max); setRound((r) => r + 1); resetRound();
+      setVideo(song.video ?? ''); setRemaining(0); setFinished(false); setMaxRounds(max); setRound((r) => r + 1); resetRound();
     });
-    socket.on('nextSongLoaded', (song: { video?: string }) => { setVideo(song.video ?? ''); setRemaining(0); setRound((r) => r + 1); resetRound(); });
+    socket.on('nextSongLoaded', (song: { video?: string }) => { setVideo(song.video ?? ''); setRemaining(0); setFinished(false); setRound((r) => r + 1); resetRound(); });
     socket.on('winnerAnnounced', () => { setPodium(rankClients(clientsRef.current)); setRemaining(0); });
     socket.on('startTimer', ({ remainingTime }: { remainingTime: number }) => { setRemaining(remainingTime); setFinished(false); resetRound(); });
     socket.on('updateTimer', ({ remainingTime }: { remainingTime: number }) => setRemaining(remainingTime));
     socket.on('timerFinished', (res?: RoundResultPayload) => {
-      setRemaining(0); setLocked(true); setFinished(true);
+      setRemaining(0); setFinished(true);
       if (!res) return;
       setGuesses(Object.fromEntries(res.guesses.map((g) => [g.username, { guess: g.guess, isCorrect: g.correct }])));
       setResult({ game: res.game, series: res.series, song: res.song, correct: res.guesses.find((g) => g.username === usernameRef.current)?.correct });
@@ -89,7 +88,7 @@ export default function Multiplayer() {
     // Only status during the round, no guess text (F38).
     socket.on('guessStatus', ({ username: name }: { username: string }) => setGuesses((g) => ({ ...g, [name]: { guess: null, isCorrect: null } })));
     socket.on('resetGameState', () => {
-      setPodium(null); setRound(0); setGuesses({}); setFinished(false); setShowStart(true); setRemaining(ROUND_S); setVideo(''); setLocked(false); setResult(null);
+      setPodium(null); setRound(0); setGuesses({}); setFinished(false); setShowStart(true); setRemaining(ROUND_S); setVideo(''); setResult(null);
     });
     socket.on('hideStartButton', () => setShowStart(false));
     socket.on('receiveMessage', (m: ChatMessage) => setMessages((ms) => [...ms, m]));
@@ -108,7 +107,7 @@ export default function Multiplayer() {
   const confirmProfile = () => { usernameRef.current = username; setStep('lobby'); emit('getLobbies'); };
   const join = (roomName: string, password: string) => { setError(''); setStep('game'); emit('joinLobby', { roomName, password, username, skin }); };
   const create = (v: { roomName: string; password: string; rounds: string }) => { setError(''); setStep('game'); emit('createLobby', { ...v, username, skin }); };
-  const guess = (game: string) => { if (locked) return; setLocked(true); emit('userGuess', { guess: game }); };
+  const guess = (game: string) => { if (finished || !video) return; emit('userGuess', { guess: game }); };
   const start = () => { emit('resetGameAndPoints'); emit('startGameAndHideButton'); emit('startGame'); setShowStart(false); };
   const send = (message: string) => emit('sendMessage', { username, message });
 
@@ -122,8 +121,8 @@ export default function Multiplayer() {
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
         <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
         <PlayArea
-          remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={locked || !video} result={result}
-          video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
+          remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result}
+          inlineReveal video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
         />
         {showStart && isHost && <div className="flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
         <section aria-label={t('mp.players')}>
