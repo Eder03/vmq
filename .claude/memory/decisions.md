@@ -4,6 +4,12 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 
 | Datum | Entscheidung | Grund |
 | --- | --- | --- |
+| 20.12.2026 | Vercel-Build (CRA + `CI=true` → Lint-Warnungen als Fehler) wird **nicht** im alten Code gefixt, er erledigt sich mit Vite. Bis dahin lokal testen (localhost + Playwright), Deploy erst nach Phase 1 Schritt 2 | Fix im CRA-Code wäre Wegwerfarbeit; Vercel-Settings ändert nur der Repo-Hauptverantwortliche |
+| 20.12.2026 | Phase 1 = Schritt 1 (Vite + TS für `src/`, `server/`, `socketio-server/`, Logik 1:1) und dann Schritt 2 (ganzes UI-Audit inkl. F02 Guess Box und F11 Stepper). Keine Screens parallel: neu bauen, alt löschen. Pläne: `.claude/plans/2026-12-20-schritt-*.md` | Sichtbarer Fortschritt beim nächsten Deploy, danach Features aus Feedback leicht umsetzbar |
+| 20.12.2026 | Einstellungen in Phase 1: nur Sprache (EN/DE, i18n). Bewegung reduzieren und Sound kommen später | i18n gehört zum Fundament, der Rest von F26 ist Feature |
+| 20.12.2026 | React 18 in Schritt 1, React 19 am Ende von Schritt 2 | Semantic UI nutzt `findDOMNode` (via `@fluentui/react-component-ref`), das React 19 entfernt hat |
+| 20.12.2026 | Electron fliegt raus. CI streng: ESLint `--max-warnings 0`, `tsc --noEmit`, alle Tests | Alte Electron-Clients brechen seit F08 ohnehin; Fehler in CI statt beim Deploy finden |
+| 20.12.2026 | Test-DB = Kopie in Atlas (`VMQ_test`, gewählt über `DB_NAME`). Kein Drizzle, kein Swagger | Drizzle kann nur SQL, nicht MongoDB; TS-Typen dokumentieren die 8 REST-Routen |
 | 20.12.2026 | Gearbeitet wird direkt auf `dev`, ohne Feature-Branches. Branches/Worktrees nur auf ausdrückliche Ansage, nach dem Merge löschen | User-Vorgabe; weniger Branch-Verwaltung |
 | 20.12.2026 | Agents pushen und mergen **nur nach `dev`**. Nach `main` merged ausschließlich der User | User-Vorgabe; `main` ist der Release-Stand |
 | 20.12.2026 | Backlog in Phasen 0–6: Fair Play → Fundament → Wow-Update → Lobby → Content & Accounts → Extras → Battle Royale (siehe `docs/user-stories.md`) | Security zuerst, dann sichtbarer Design-Fortschritt; Login später |

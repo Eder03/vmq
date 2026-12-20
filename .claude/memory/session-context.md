@@ -4,21 +4,17 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 
 ## Status (20.12.2026)
 
-- Gearbeitet wird auf `dev`, PRs gehen nach `dev` (nicht `main`). Die gh-CLI ist nicht eingeloggt, PRs öffnet der User.
-- Design-Grundlage fertig: `docs/PRODUCT.md`, `docs/DESIGN.md` (Neon Arcade), `docs/design-guide/` (PO-Briefing, Audit 5/20).
-- Alles auf `dev` (Backlog-Phasen, F08 + F38 mit `socketio-server/game.ts` + 8 Tests, Payload-Guards). Feature-Branches gelöscht; ab jetzt direkt auf `dev`.
-- Plan: `.claude/plans/2026-12-20-backlog-phasen-und-f08.md`.
-
-## Deploy-Hinweise für F08 (dem User erklärt)
-
-- Server und Frontend gemeinsam ausrollen (Event-Format neu); Render braucht Node >= 22.18.
-- Prüfen, ob Vercel selbst baut oder `build/` ausliefert; alte Electron-Clients brechen im Multiplayer.
-- Nach dem Deploy eine Runde zu zweit mit Treffer testen.
+- Gearbeitet wird direkt auf `dev`. Nach `main` merged nur der User. Die gh-CLI ist nicht eingeloggt.
+- Vercel-Build scheitert (CRA + `CI=true`), wird bewusst nicht im alten Code gefixt (siehe decisions.md). Kein Deploy bis Phase 1 fertig.
+- Grill-Session erledigt, Phase 1 geplant:
+  - Schritt 1: `.claude/plans/2026-12-20-schritt-1-vite-ts.md` (Vite + React 18 + TS, Logik 1:1, Playwright-Baseline, CI, Test-DB, docs/deployment.md)
+  - Schritt 2: `.claude/plans/2026-12-20-schritt-2-ui-audit.md` (ganzes UI-Audit, i18n EN/DE, React 19)
+- Claude ist Orchestrator, Subagents konvertieren disjunkte Dateien (Schritt 1) bzw. je einen Screen im Worktree (Schritt 2).
 
 ## Next
 
-1. User merged `dev` → `main` und deployt (Checkliste oben).
-2. Phase 1: F37 (Vite + React 18 + Tailwind v4 + shadcn + Tokens/Fonts aus DESIGN.md, i18n-Gerüst), F33 CI, F26 Einstellungen. Vorher Plan + kurze Grill-Runde.
+1. Schritt 1 starten, beginnend mit 1.1 Test-DB und 1.2 Playwright-Baseline gegen die alte App.
+2. User: `VMQ_test` per mongodump/mongorestore anlegen (Befehl im Plan 1.1), `DB_NAME=VMQ_test` in `server/config.env`.
 
 ## Offene Fragen an den User
 
