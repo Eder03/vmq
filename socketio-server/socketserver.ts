@@ -1,9 +1,35 @@
-const axios = require('axios');
+import axios from 'axios';
 
-const Koa = require('koa');
-const { createServer } = require('http');
-const { Server } = require('socket.io');
-const { publicSong, newRound, applyGuess, settleRound, roundResult, winners } = require('./game.ts');
+import Koa from 'koa';
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+import { publicSong, newRound, applyGuess, settleRound, roundResult, winners } from './game.ts';
+import type { Game, Player, Round, SelectedSong } from './game.ts';
+import { getVideoDuration } from './youtube.ts';
+
+declare module 'socket.io' {
+  interface Socket {
+    // shortcut: undefined until the socket creates or joins a lobby (lookups then hit rooms['undefined']), resolve in step 2
+    roomName: string;
+  }
+}
+
+// skin comes unchecked from the client
+type Client = Player & { skin: unknown };
+type Room = {
+  roomName: string;
+  hostId: string;
+  password: unknown;
+  maxRounds: number;
+  clients: Client[];
+  isStarted: boolean;
+  playedGames: string[];
+  musicData: Game[];
+  timer?: ReturnType<typeof setInterval>;
+  currentRound?: number;
+  round?: Round | null;
+  currentSongData?: SelectedSong;
+};
 
 const server = new Koa();
 const httpServer = createServer(server.callback());
@@ -14,51 +40,20 @@ const io = new Server(httpServer, {
   },
 });
 
-let rooms = {};
-let musicData = [];
-let clients = [];
+const rooms: Record<string, Room> = {};
+let musicData: Game[] = [];
+let clients: Client[] = [];
 const countdownDuration = 20;
 const pauseDuration = 7;
-let timer = null;
-let currentRound = 0;
-const maxRounds = 20;
-let playedSongs = [];
 
 const API_URL = process.env.API_URL || 'https://vmq.onrender.com';
 const port = process.env.PORT || 5002;
-const YOUTUBE_API_KEY = process.env.ytapi; // Füge hier deinen YouTube API-Schlüssel ein
 
 httpServer.listen(port, () => {
   console.log('listening on ' + port);
 });
 
-async function getVideoDuration(videoId) {
-  try {
-    const response = await axios.get(`https://www.googleapis.com/youtube/v3/videos`, {
-      params: {
-        id: videoId,
-        part: 'contentDetails',
-        key: YOUTUBE_API_KEY
-      }
-    });
-    const duration = response.data.items[0].contentDetails.duration;
-    return parseISO8601Duration(duration);
-  } catch (error) {
-    console.error('Error fetching video duration:', error);
-    return 10; // Fallback auf 240 Sekunden (4 Minuten)
-  }
-}
-
-function parseISO8601Duration(duration) {
-  const match = duration.match(/PT(\d+M)?(\d+S)?/);
-  const minutes = parseInt(match[1] || '0', 10);
-  const seconds = parseInt(match[2] || '0', 10);
-  return (minutes * 60) + seconds;
-}
-
-let playedGames = [];
-
-async function sendSelectedSong(roomName) {
+async function sendSelectedSong(roomName: string) {
   try {
     const room = rooms[roomName];
     if (!room) return;
@@ -68,7 +63,7 @@ async function sendSelectedSong(roomName) {
     
     if (data.length === 0) {
         console.log("Fehler: musicData ist leer. Lade Daten nach...");
-        const res = await axios.get(`${API_URL}/getAll`);
+        const res = await axios.get<Game[]>(`${API_URL}/getAll`);
         musicData = res.data;
     }
 
@@ -77,7 +72,7 @@ async function sendSelectedSong(roomName) {
       room.playedGames = [];
     }
 
-    let selectedGame;
+    let selectedGame!: Game; // assigned by the loop below
     let isUniqueGame = false;
 
     // Suche ein Spiel, das in DIESER Lobby noch nicht dran war
@@ -113,14 +108,6 @@ io.to(roomName).emit('gameStarted', publicSong(selectedSong), room.maxRounds);
   }
 }
 
-function resetPlayedSongs() {
-  try {
-    playedSongs = [];
-  } catch (error) {
-    console.log('Error in resetPlayedSongs:', error);
-  }
-}
-
 function updateConnectedClients() {
   try {
     io.emit('updateClients', clients);
@@ -129,7 +116,7 @@ function updateConnectedClients() {
   }
 }
 
-function startTimer(roomName) {
+function startTimer(roomName: string) {
     const room = rooms[roomName];
     if (!room) return;
 
@@ -161,9 +148,10 @@ function startTimer(roomName) {
                 io.to(roomName).emit('timerFinished', null);
             }
             
-            room.currentRound++; // Raumspezifische Runde erhöhen
+            // shortcut: createLobby leaves currentRound unset, startGame sets it, resolve in step 2
+            room.currentRound!++; // Raumspezifische Runde erhöhen
 
-            if (room.currentRound < room.maxRounds) {
+            if (room.currentRound! < room.maxRounds) {
                 setTimeout(() => {
                     io.to(roomName).emit('nextSongLoading');
                     setTimeout(() => {
@@ -180,7 +168,7 @@ function startTimer(roomName) {
     }, 1000);
 }
 
-function announceWinner(roomName) {
+function announceWinner(roomName: string) {
     try {
     const room = rooms[roomName];
     if (!room || !room.clients) return;
@@ -202,20 +190,6 @@ Lobby Logik
 *
 *
 */
-function createRoomData(roomName, password, maxRounds) {
-  return {
-    roomName: roomName,
-    password: password || null,
-    maxRounds: parseInt(maxRounds) || 20,
-    currentRound: 0,
-    clients: [],
-    timer: null,
-    playedGames: [],
-    isStarted: false,
-    musicData: []
-  };
-}
-
 function broadcastLobbyList() {
     const lobbyList = Object.values(rooms).map(r => ({
         name: r.roomName,
@@ -230,10 +204,11 @@ function broadcastLobbyList() {
 io.on('connection', (socket) => {
   console.log('Client connected');
 
-  socket.on('setUsername', (username, selectedSkin) => {
+  socket.on('setUsername', (username: unknown, selectedSkin: unknown) => {
     try {
       const skin = selectedSkin || "https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins/1.gif";
-      clients.push({ id: socket.id, username: username, points: 0, skin: skin });
+      // shortcut: username is not validated, resolve in step 2
+      clients.push({ id: socket.id, username: username as string, points: 0, skin: skin });
       updateConnectedClients();
     } catch (error) {
       console.log('Error in setUsername:', error);
@@ -259,12 +234,13 @@ socket.on('getLobbies', () => {
   // 2. Lobby erstellen
   // 2. Lobby erstellen
 // Im Server: socket.on('createLobby', ...)
-socket.on('createLobby', (data) => {
+socket.on('createLobby', (data: unknown) => {
     // Ungültige Payload darf den Server nicht abstürzen lassen
-    if (!data || typeof data !== 'object' || typeof data.roomName !== 'string' || !data.roomName.trim()) {
+    if (!data || typeof data !== 'object' || !('roomName' in data) || typeof data.roomName !== 'string' || !data.roomName.trim()) {
         return socket.emit('error_message', 'Ungültiger Lobby-Name');
     }
-    const { roomName, password, rounds, username, skin } = data;
+    const roomName = data.roomName;
+    const { password, rounds, username, skin }: Record<string, unknown> = data;
     
     // 1. Check ob Name existiert (Case-Insensitive)
     const roomExists = Object.keys(rooms).some(name => name.toLowerCase() === roomName.toLowerCase());
@@ -278,7 +254,7 @@ socket.on('createLobby', (data) => {
         roomName: roomName,
         hostId: socket.id,
         password: password || null,
-        maxRounds: parseInt(rounds) || 20,
+        maxRounds: parseInt(rounds as string) || 20, // parseInt coerces non-strings
         clients: [], 
         isStarted: false,
         playedGames: [],
@@ -288,7 +264,7 @@ socket.on('createLobby', (data) => {
     // 3. Spieler-Objekt erstellen
     const newPlayer = { 
         id: socket.id, 
-        username: username, 
+        username: username as string, // shortcut: username is not validated, resolve in step 2
         skin: skin, 
         points: 0 
     };
@@ -316,9 +292,11 @@ socket.on('createLobby', (data) => {
 });
 
   // 3. Lobby beitreten
- socket.on('joinLobby', (data) => {
+ socket.on('joinLobby', (data: unknown) => {
     if (!data || typeof data !== 'object') return socket.emit('error_message', 'Lobby nicht gefunden');
-    const { roomName, password, username, skin } = data;
+    const { password, username, skin, roomName: rawName } = data as Record<string, unknown>;
+    // shortcut: only the own-key check below guards roomName, it is not type-checked, resolve in step 2
+    const roomName = rawName as string;
     const room = Object.prototype.hasOwnProperty.call(rooms, roomName) ? rooms[roomName] : undefined;
     if (!room) return socket.emit('error_message', 'Lobby nicht gefunden');
     if (room.password && room.password !== password) return socket.emit('error_message', 'Falsches Passwort');
@@ -328,7 +306,7 @@ socket.on('createLobby', (data) => {
 
     const newPlayer = { 
         id: socket.id, 
-        username: username, 
+        username: username as string, // shortcut: username is not validated, resolve in step 2
         points: 0, 
         skin: skin || "https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins/1.gif" 
     };
@@ -408,7 +386,7 @@ socket.on('createLobby', (data) => {
     try {
         // Global laden, falls noch nicht geschehen
         if (musicData.length === 0) {
-            const res = await axios.get(`${API_URL}/getAll`);
+            const res = await axios.get<Game[]>(`${API_URL}/getAll`);
             musicData = res.data;
         }
 
@@ -420,14 +398,14 @@ socket.on('createLobby', (data) => {
 });
 
   // Nur der Server prüft und punktet. An den Raum geht bis zur Auflösung nur der Status (F08, F38).
-  socket.on('userGuess', (payload) => {
+  socket.on('userGuess', (payload: unknown) => {
     try {
-      const guess = payload && typeof payload === 'object' ? payload.guess : undefined;
+      const guess = payload && typeof payload === 'object' && 'guess' in payload ? payload.guess : undefined;
       const room = rooms[socket.roomName];
       const client = room && room.clients.find(c => c.id === socket.id);
       if (!client || !room.round) return;
       // Punkte bucht erst settleRound bei Timer-Ende
-      if (!applyGuess(room.round, socket.id, guess).accepted) return;
+      if (!applyGuess(room.round, socket.id, guess as string).accepted) return; // applyGuess coerces with String()
       io.to(socket.roomName).emit('guessStatus', { username: client.username, locked: true });
     } catch (error) {
       console.log('Error in userGuess:', error);
@@ -460,14 +438,14 @@ socket.on('createLobby', (data) => {
     }
   });
 
-  socket.on('sendMessage', (message) => {
+  socket.on('sendMessage', (message: unknown) => {
     try {
       const roomName = socket.roomName
       const room = rooms[roomName];
       const client = room && room.clients.find(c => c.id === socket.id);
       if (!client) return;
       // Absender kommt aus der Session, nicht aus der Payload (F38)
-      io.to(roomName).emit('receiveMessage', { username: client.username, message: String((message && message.message) || '').slice(0, 500) });
+      io.to(roomName).emit('receiveMessage', { username: client.username, message: String((message && (message as { message?: unknown }).message) || '').slice(0, 500) });
     } catch (error) {
       console.log('Error in sendMessage:', error);
     }

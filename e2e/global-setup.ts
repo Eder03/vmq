@@ -37,8 +37,8 @@ export default async function globalSetup() {
 
   const api = `http://localhost:${PORTS.api}`;
   const procs = [
-    start('server', 'node server.js', { ATLAS_URI: mongo.getUri(), PORT: String(PORTS.api) }),
-    start('socketio-server', 'node socketserver.js', { API_URL: api, PORT: String(PORTS.socket) }),
+    start('server', 'npm start', { ATLAS_URI: mongo.getUri(), PORT: String(PORTS.api) }),
+    start('socketio-server', 'npm start', { API_URL: api, PORT: String(PORTS.socket) }),
     start('', 'npm start', {
       PORT: String(PORTS.web), BROWSER: 'none',
       
