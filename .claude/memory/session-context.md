@@ -9,6 +9,8 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 - Grill-Session erledigt, Phase 1 geplant:
   - Schritt 1: `.claude/plans/2026-12-20-schritt-1-vite-ts.md` (Vite + React 18 + TS, Logik 1:1, Playwright-Baseline, CI, Test-DB, docs/deployment.md)
   - Schritt 2: `.claude/plans/2026-12-20-schritt-2-ui-audit.md` (ganzes UI-Audit, i18n EN/DE, React 19)
+- Test-DB: `mongodb-memory-server`, einmal lesend von `https://vmq.onrender.com/getAll` geseedet (Cache gitignored). Kein Atlas-Zugang, kein Drizzle.
+- Risiko: Live-Multiplayer evtl. kaputt (Render-Server neu, Vercel-Frontend alt). 120 Dependabot-Warnungen offen.
 - Claude ist Orchestrator, Subagents konvertieren disjunkte Dateien (Schritt 1) bzw. je einen Screen im Worktree (Schritt 2).
 
 ## Next

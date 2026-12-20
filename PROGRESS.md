@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Claude Code – dev (Planung Phase 1)
+- Gemacht: Den Fehler im Vercel-Build analysiert (CRA + `CI=true`). Grill-Session zu Phase 1 gehalten, Pläne für Schritt 1 (Vite + React 18 + TS, Logik 1:1) und Schritt 2 (ganzes UI-Audit, i18n EN/DE, React 19) in `.claude/plans/2026-12-20-schritt-*.md` abgelegt. Test-DB läuft als `mongodb-memory-server`, einmal lesend von `/getAll` geseedet. Kein Drizzle, weil Drizzle kein MongoDB kann.
+- Warum: Kein Deploy möglich, ohne dass der Repo-Verantwortliche etwas ändert. Deshalb gleich das Fundament richtig umbauen und lokal mit Playwright absichern.
+- Offene TODOs: Schritt 1 starten. GitHub meldet 120 Dependabot-Warnungen (2 kritisch), die prüft der Dependency-Subagent in Schritt 1. Live-Multiplayer kann gerade kaputt sein, falls Render den F08-Server schon deployt hat, Vercel aber das alte Frontend ausliefert.
+
 ## 2026-12-20 – Claude Code – fix/f08-server-authority
 - Gemacht: F08 + F38 per TDD. Spielregeln in `socketio-server/game.ts` (8 Tests, `npm test`). Server sendet nur `{video}`, prüft Tipps normalisiert, bucht Punkte erst bei Timer-Ende (`settleRound`), schickt die Lösung mit `timerFinished` (`roundResult`), während der Runde nur `guessStatus`. `sendPoints`, `sendWinner`, `loadNextSong` entfernt; Reset/Start nur Host; Chat-Absender aus der Session. Client: Tipp geht bei Auswahl sofort raus, Dropdown danach gesperrt; Debug-Button weg. Diagramm in `architektur.md`.
 - Warum: Phase 0 (Fair Play), Leitplanken a und b. Live-Test 1: 17/18 Treffer ohne Ton.

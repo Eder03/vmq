@@ -2,6 +2,9 @@
 
 Fallen, in die wir (oder Claude) schon getappt sind. Neueste oben, eine bis zwei Zeilen pro Punkt.
 
+- **Vercel baut mit `CI=true`, dann macht `react-scripts build` jede ESLint-Warnung zum Fehler.** Darum scheitert das Deployment seit 4.10. Lokal nachstellen: `CI=true npm run build`. (20.12.2026)
+- **Semantic UI React läuft nicht unter React 19.** `@fluentui/react-component-ref` ruft `ReactDOM.findDOMNode` auf, das React 19 entfernt hat. (20.12.2026)
+- **Die API-URL `https://vmq.onrender.com` ist fest eingetragen**, im Frontend und in `socketserver.js` (13 Stellen). Für lokale Tests muss sie in Env-Variablen (Schritt 1.1). (20.12.2026)
 - **Socket-Payload `null` crasht den Game-Server.** Default-Parameter (`({ guess } = {})`) greifen nur bei `undefined`; Destrukturierung außerhalb von `try` wirft und beendet den Prozess. Payload immer erst prüfen. (Security-Review F08, 20.12.2026)
 - **Der alte Client schickte den Tipp erst bei `timerFinished`.** Sobald der Server ab Timer-Ende sperrt, zählt so kein Tipp mehr. Deshalb geht der Tipp jetzt bei Auswahl raus. (F08, 20.12.2026)
 - **GitHub-PRs zielen standardmäßig auf `main`.** PR #3 landete dort statt in `dev`. Beim Anlegen den Ziel-Branch `dev` wählen. (20.12.2026)
