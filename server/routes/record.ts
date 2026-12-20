@@ -1,19 +1,16 @@
-const express = require("express");
-
+import express from "express";
+// DB Connection
+import * as dbo from "../db/conn.ts";
+import type { AnyError, InsertOneResult, UpdateResult, Document } from "mongodb";
+import { toMusicDoc } from "../music.ts";
 
 // Wird genutzt um die API Endpoint Routen zu setzen und sich zu verbinden
 const recordRoutes = express.Router();
 
-// DB Connection
-const dbo = require("../db/conn");
-
-// This help convert the id from string to ObjectId for the _id.
-const ObjectId = require("mongodb").ObjectId;
-
 
 // Alle Datenbank Einträge werden mittels GET zurückgegeben
 recordRoutes.route("/getAll").get(function (req, res) {
-  let db_connect = dbo.getDb("VMQ");
+  const db_connect = dbo.getDb();
   db_connect
     .collection("Music")
     .find().sort({game: 1}).collation({locale: "en"})
@@ -25,7 +22,7 @@ recordRoutes.route("/getAll").get(function (req, res) {
 
 //Alle Namen der Spiele wird zurückgegeben
 recordRoutes.route("/getGames").get(function (req, res) {
-  let db_connect = dbo.getDb("VMQ");
+  const db_connect = dbo.getDb();
   db_connect
     .collection("Music")
     .find().sort({game: 1}).project({game:1, _id:0})
@@ -37,27 +34,10 @@ recordRoutes.route("/getGames").get(function (req, res) {
 
 // POST request um Datenbankeinträge hinzuzufügen
 recordRoutes.route("/addMusic").post(function (req, response) {
-    let db_connect = dbo.getDb();
-    let musicObj = {
-      //Strings
-      game: req.body.game,
-      series: req.body.series,
-
-      //Songs Object
-      songs: req.body.songs,
-
-      //Arrays
-      platforms: req.body.platforms,
-      genres: req.body.genres,
-
-      //Strings + Boolean
-      publisher: req.body.publisher,
-      developer: req.body.developer,
-      approved: false
-
-    };
+    const db_connect = dbo.getDb();
+    const musicObj = toMusicDoc(req.body);
     //InsertOne
-    db_connect.collection("Music").insertOne(musicObj, function (err, res) {
+    db_connect.collection("Music").insertOne(musicObj, function (err?: AnyError, res?: InsertOneResult) {
       if (err) throw err;
       response.json(res);
     });
@@ -65,11 +45,11 @@ recordRoutes.route("/addMusic").post(function (req, response) {
 
   //Neues Songobjekt wird einem Spiel hinzugefügt
   recordRoutes.route("/update").post(function (req, response) {
-    let db_connect = dbo.getDb();
+    const db_connect = dbo.getDb();
     //Daten der Datenbank
-    let myquery = { game: req.body.game};
+    const myquery = { game: req.body.game};
     //Neues Songobjekt
-    let newvalues = {
+    const newvalues = {
       $push: {
         songs: req.body.songs
       },
@@ -86,18 +66,18 @@ recordRoutes.route("/addMusic").post(function (req, response) {
 
   // NEUE ROUTE: Bestehenden Song bearbeiten
   recordRoutes.route("/editSong").post(function (req, response) {
-    let db_connect = dbo.getDb();
+    const db_connect = dbo.getDb();
     
     // Finde das Spiel und den spezifischen Song im Array.
     // Damit das Überschreiben klappt, falls die YouTube-ID (link) im Frontend 
     // geändert wird, sollte idealerweise `oldLink` vom Frontend mitgeschickt werden.
-    let myquery = { 
+    const myquery = { 
       game: req.body.game, 
       "songs.link": req.body.oldLink || req.body.songs.link 
     };
     
     // Aktualisiere die Werte des gefundenen Array-Elements mittels Positionsoperator ($)
-    let newvalues = {
+    const newvalues = {
       $set: {
         "songs.$.name": req.body.songs.name,
         "songs.$.link": req.body.songs.link,
@@ -117,11 +97,11 @@ recordRoutes.route("/addMusic").post(function (req, response) {
 
   // NEUE ROUTE: Game Info bearbeiten
   recordRoutes.route("/editGameInfo").post(function (req, response) {
-    let db_connect = dbo.getDb();
+    const db_connect = dbo.getDb();
     
-    let myquery = { game: req.body.oldGame };
+    const myquery = { game: req.body.oldGame };
     
-    let newvalues = {
+    const newvalues = {
       $set: {
         game: req.body.newGameData.game,
         series: req.body.newGameData.series,
@@ -143,10 +123,10 @@ recordRoutes.route("/addMusic").post(function (req, response) {
 
   //Approve all games
   recordRoutes.route("/approveGame").post(function (req, response) {
-    let db_connect = dbo.getDb();
+    const db_connect = dbo.getDb();
     //Alle Spiele, wo approved false ist
-    let myquery = { approved: false};
-    let newvalues = {
+    const myquery = { approved: false};
+    const newvalues = {
       $set: {
         approved: true
       },
@@ -154,9 +134,10 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     //Update All
     db_connect
       .collection("Music")
-      .updateMany(myquery, newvalues, function (err, res) {
+      .updateMany(myquery, newvalues, function (err?: AnyError, res?: UpdateResult | Document) {
         if (err) throw err;
-        console.log(res.modifiedCount + " games succesfully approved");
+        // shortcut: res is set whenever err is not (driver contract), resolve in step 2
+        console.log(res!.modifiedCount + " games succesfully approved");
         response.json(res);
       });
   });
@@ -164,9 +145,9 @@ recordRoutes.route("/addMusic").post(function (req, response) {
   //Delete all unapproved games
   recordRoutes.route("/del").delete((req, response) => {
 
-    let db_connect = dbo.getDb();
+    const db_connect = dbo.getDb();
     //Alle Spiele, wo approved false ist
-    let myquery = { approved: false};
+    const myquery = { approved: false};
     db_connect.collection("Music").deleteMany(myquery, function (err, obj) {
       if (err) throw err;
       console.log("1 document deleted");
@@ -176,4 +157,4 @@ recordRoutes.route("/addMusic").post(function (req, response) {
 
   
 
-module.exports = recordRoutes;
+export default recordRoutes;
