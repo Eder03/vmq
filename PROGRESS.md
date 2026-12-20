@@ -14,7 +14,7 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ## 2026-12-20 – Codex – dev
 - Erneuter Klick leert die Suche, der letzte gewählte Tipp bleibt gültig. Skins in der Auswahl vollständig eingepasst.
 - Zwei lokale Chromium-Spieler mit Testdaten und echtem Socket-Server auf dev. Falsch → richtig ergab 1 Punkt, richtig → falsch 0 Punkte.
-- Offen bleibt der Render-Deploy. Der Stand von main (127d6b7) verwirft weitere Tipps.
+- Render bestätigt: vmq-server läuft auf main (127d6b7) und verwirft weitere Tipps. Der bisherige Startpfad socketserver.js verweist jetzt auf socketserver.ts. Start lokal geprüft. Merge und Live-Test stehen aus.
 
 ## 2026-12-20 – Codex – dev
 - Helles Design abgedunkelt und das weiße Logo mit Schatten abgesetzt.

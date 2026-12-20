@@ -23,7 +23,7 @@ Für den Repo-Verantwortlichen. Stand: Phase 1, Schritt 1 (Vite + React 18 + Typ
 
 ## Game-Server `socketio-server/` (Render, https://vmq-server.onrender.com)
 
-Für änderbare Tipps muss auch der Game-Server den Stand ab `49251ff` enthalten. Bei einer Vercel-Preview den aktiven Render-Commit prüfen. Der Server auf `127d6b7` nimmt nur den ersten Tipp an.
+Für änderbare Tipps muss auch der Game-Server den Stand ab `49251ff` enthalten. Bei einer Vercel-Preview den aktiven Render-Commit prüfen. Der Server auf `127d6b7` nimmt nur den ersten Tipp an. Render startet aktuell `node socketserver.js`. Auf Linux verweist dieser Pfad auf `socketserver.ts`.
 
 | | Ist | Soll |
 | --- | --- | --- |
