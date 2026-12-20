@@ -1,9 +1,13 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import common from './common';
+import home from './home';
+import solo from './solo';
+import multiplayer from './multiplayer';
+import add from './add';
 
 // shortcut: no plurals or date formats, switch to i18next once a text needs them.
 type Texts = { en: Record<string, string>; de: Record<string, string> };
-const sources: Texts[] = [common, { en: { 'test.hello': 'Hello {name}', 'test.onlyEn': 'only en' }, de: {} }];
+const sources: Texts[] = [common, home, solo, multiplayer, add, { en: { 'test.hello': 'Hello {name}', 'test.onlyEn': 'only en' }, de: {} }];
 
 export type Lang = 'en' | 'de';
 export const dict: Record<Lang, Record<string, string>> = {
