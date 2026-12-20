@@ -30,9 +30,10 @@ In `inbox/` werfen Devs rohen Kontext ab (Screenshots, Notizen, Dokumente). Lieg
 
 ## Code-Konventionen
 
-- Code, Bezeichner, Commit-Messages: Englisch. UI-Texte dürfen Deutsch sein.
+- Code, Bezeichner, Commit-Messages: Englisch. UI-Texte zuerst Englisch, Deutsch per Spracheinstellung (i18n); keine Sprachmischung auf einem Screen.
 - Neue Dateien in TypeScript (`.ts`/`.tsx`). Bestehende JS-Dateien nur migrieren, wenn man sie ohnehin anfasst.
 - Scope klein halten: nur ändern, was die Aufgabe braucht.
+- UI und Design folgen [docs/PRODUCT.md](docs/PRODUCT.md) und [docs/DESIGN.md](docs/DESIGN.md). Neue Libraries aus dem Stack-Vorschlag dort erst nach Entscheidung einbauen.
 
 ## Test-Driven Development
 
