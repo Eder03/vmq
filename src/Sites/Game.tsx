@@ -71,7 +71,7 @@ export default function Game() {
   const onGuess = (game: string) => { guess.current = game; setLocked(true); };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div aria-live="polite"><Hud points={points} /></div>
       {failed && <p role="alert" className="text-miss">{t('solo.error')}</p>}
       <PlayArea

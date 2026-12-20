@@ -33,7 +33,7 @@ export default function AppShell() {
           </Button>
         </div>
       </header>
-      <nav aria-label={t('nav.actions')} className="flex flex-wrap items-center gap-3 px-4 pt-4 md:px-8">
+      <nav aria-label={t('nav.actions')} className="flex flex-wrap items-center gap-3 px-4 pt-2 md:px-8">
         {pathname !== '/' && (
           <Button asChild variant="secondary" size="sm">
             <Link to="/"><ArrowLeft aria-hidden />{t('nav.back')}</Link>
@@ -48,7 +48,7 @@ export default function AppShell() {
           </Button>
         </div>
       </nav>
-      <main className="flex-1 px-4 py-6 md:px-8 md:py-8">
+      <main className="flex-1 px-4 pt-3 pb-6 md:px-8">
         <Outlet />
       </main>
     </div>

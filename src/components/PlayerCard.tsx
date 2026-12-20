@@ -22,9 +22,9 @@ const tone = { hit: 'text-hit', miss: 'text-miss', neutral: 'text-ink-muted' };
 export default function PlayerCard({ skin, name, points, host, badge, gain, children }: Props) {
   const { t } = useT();
   return (
-    <Card className="relative flex items-center gap-4 p-4">
+    <Card className="relative flex min-h-24 items-center gap-4 px-4 py-2">
       <img src={skin} alt="" className="size-16 shrink-0 rounded-pill bg-surface-raised object-cover" />
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate font-semibold">{name}</span>
           {host && <Crown role="img" aria-label={t('mp.host')} className="size-4 shrink-0 text-gold" />}

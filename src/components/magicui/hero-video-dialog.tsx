@@ -95,7 +95,7 @@ export function HeroVideoDialog({
         ref={playButtonRef}
         type="button"
         aria-label="Play video"
-        className="group relative cursor-pointer border-0 bg-transparent p-0"
+        className="group relative size-full cursor-pointer border-0 bg-transparent p-0"
         onClick={() => setIsVideoOpen(true)}
       >
         <img
@@ -103,7 +103,7 @@ export function HeroVideoDialog({
           alt={thumbnailAlt}
           width={1920}
           height={1080}
-          className="w-full rounded-lg border border-line transition-all duration-200 ease-out group-hover:brightness-[0.8]"
+          className="size-full rounded-lg object-cover border border-line transition-all duration-200 ease-out group-hover:brightness-[0.8]"
         />
         <div className="absolute inset-0 flex scale-[0.9] items-center justify-center rounded-2xl transition-all duration-200 ease-out group-hover:scale-100">
           <div className="bg-ink/10 flex size-28 items-center justify-center rounded-full backdrop-blur-md">
