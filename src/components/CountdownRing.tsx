@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useT } from '../i18n';
 import { cn } from '../lib/utils';
 
@@ -5,6 +6,9 @@ interface Props {
   remaining: number;
   total: number;
 }
+
+// WebGL backdrop is only fetched once the timer shows up.
+const CrystalBall = lazy(() => import('./CrystalBall'));
 
 const R = 45;
 const C = 2 * Math.PI * R;
@@ -17,7 +21,8 @@ export default function CountdownRing({ remaining, total }: Props) {
 
   return (
     <div role="timer" aria-label={`${remaining} ${t('timer.seconds')}`} className="relative mx-auto aspect-square h-full">
-      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+      <Suspense fallback={null}><CrystalBall /></Suspense>
+      <svg viewBox="0 0 100 100" className="relative size-full -rotate-90" aria-hidden>
         <circle cx="50" cy="50" r={R} fill="none" strokeWidth="8" className="stroke-surface-raised" />
         <circle
           cx="50" cy="50" r={R} fill="none" strokeWidth="8" strokeLinecap="round"
