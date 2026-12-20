@@ -1,1 +1,4 @@
-export default { en: {} as Record<string, string>, de: {} as Record<string, string> };
+export default {
+  en: { 'home.play': 'Play', 'home.multiplayer': 'Multiplayer' },
+  de: { 'home.play': 'Spielen', 'home.multiplayer': 'Mehrspieler' },
+};

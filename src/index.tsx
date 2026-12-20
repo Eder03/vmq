@@ -7,8 +7,7 @@ import AppShell from './components/AppShell';
 import Home from './Sites/Home';
 import Game from './Sites/Game';
 import Multiplayer from './Sites/Multiplayer';
-import ApiForm from './Sites/ApiForm';
-import AddSongNew from './Sites/AddSong_updated';
+import AddFlow from './Sites/AddFlow';
 
 // shortcut: Semantic CSS stays until the last old screen is rebuilt, remove in step 2 point 7.
 const styleLink = document.createElement('link');
@@ -25,8 +24,8 @@ export default function Routing() {
             <Route index element={<Home />} />
             <Route path="/singleplayer" element={<Game />} />
             <Route path="/multiplayer" element={<Multiplayer />} />
-            <Route path="/addgame" element={<ApiForm />} />
-            <Route path="/addsong" element={<AddSongNew />} />
+            <Route path="/addgame" element={<AddFlow />} />
+            <Route path="/addsong" element={<AddFlow />} />
           </Route>
         </Routes>
       </Router>
