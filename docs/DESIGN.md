@@ -378,3 +378,15 @@ Build basis: **Vite + React 18**. Create React App 5 cannot run Tailwind v4, and
 
 - **Borders and inputs:** `line` has 1.2–1.4:1 against surfaces. WCAG 1.4.11 needs 3:1 where a border is the only thing that identifies a control (inputs, secondary cards). Check in the audit; likely a stronger input border token.
 - **IP check for mascot and items:** "Fairy companion" and "red lucky mushroom" are close to known characters and items of other publishers. Final art must be clearly distinct (own design review before release).
+
+## Musikmotiv
+
+Die VMQ-Wortmarke trägt eine Wellenform. Punktraster und fünf geschwungene Linien am Rand greifen die gewählte Akzentfarbe auf. Auf `/addsong` stehen die beiden Platten neben dem Formular, unter 1024 px darüber. Nur die Rillenmarkierungen und Noten bewegen sich. Die Einstellung für reduzierte Bewegung gilt auch hier.
+
+- Die Wortmarke im Header ist die einzige erlaubte Ausnahme von „matt, keine Glows“: React Bits NeonLogo (WebGL-Heatmap), die unter dem Cursor aufglüht, in den Farben des Themes.
+- **Themes:** Jede Akzentfarbe ist ein Theme aus drei Farben (`--color-accent`, `-2`, `-3`, je hell und dunkel). Effekte (Ribbons, Neon-Logo, Konfetti) nutzen alle drei. Geplante Stimmung: Blau Meer, Rot Kampf, Lila Cyberpunk, Grün Natur, Orange offen.
+
+Bildquellen für die Songseite
+
+- [Goro](https://github.com/Eder03/vmq_skins/blob/main/naur/goro.png) aus dem Skin-Repository
+- [Builder Mario, SuperMarioAllStar](https://www.deviantart.com/supermarioallstar) aus dem bereitgestellten PNG

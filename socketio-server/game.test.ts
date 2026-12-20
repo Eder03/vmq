@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners, validateName, allReady } from './game.ts';
+import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, fastestCorrect, winners, validateName, allReady } from './game.ts';
 
 const zelda = {
   game: 'The Legend of Zelda: Breath of the Wild',
@@ -76,7 +76,23 @@ test('roundResult reveals solution and every guess with its verdict', () => {
       { username: 'Ana', guess: zelda.game, correct: true },
       { username: 'Ben', guess: 'Super Mario 64', correct: false },
     ],
+    fastestId: 'p1',
   });
+});
+
+test('fastestCorrect: earliest held correct guess wins, changing away loses the place', () => {
+  const round = newRound(zelda.game);
+  assert.equal(fastestCorrect(round), null);
+  applyGuess(round, 'p1', 'Super Mario 64', 1);
+  assert.equal(fastestCorrect(round), null, 'wrong guesses never win');
+  applyGuess(round, 'p2', zelda.game, 2);
+  applyGuess(round, 'p3', zelda.game, 3);
+  assert.equal(fastestCorrect(round), 'p2');
+  applyGuess(round, 'p2', zelda.game, 4);
+  assert.equal(fastestCorrect(round), 'p2', 're-sending the same guess keeps the earlier time');
+  applyGuess(round, 'p2', 'Super Mario 64', 5);
+  applyGuess(round, 'p2', zelda.game, 6);
+  assert.equal(fastestCorrect(round), 'p3', 'switching away and back counts from the new guess');
 });
 
 test('winners returns every player with the top score', () => {

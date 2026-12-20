@@ -1,5 +1,6 @@
 export default {
   en: {
+    'add.songTitle': 'Add a song to a game',
     'add.title': 'Add a game or song',
     'add.step1': 'Step 1: Game',
     'add.step2': 'Step 2: Song',
@@ -44,6 +45,7 @@ export default {
     'add.empty': 'No songs yet',
   },
   de: {
+    'add.songTitle': 'Song zum Spiel hinzufügen',
     'add.title': 'Spiel oder Song hinzufügen',
     'add.step1': 'Schritt 1: Spiel',
     'add.step2': 'Schritt 2: Song',
