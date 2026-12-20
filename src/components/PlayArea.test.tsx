@@ -8,6 +8,10 @@ it('allows replacement guesses and reveals the same non-interactive player', asy
   const props = { total: 20, options: ['Halo', 'Mario'], result: null, video: '/embed/test', onGuess, inlineReveal: true };
   const { rerender } = render(<PlayArea {...props} remaining={10} locked={false} reveal={false} />);
   const player = screen.getByTitle('YouTube video player');
+  const stage = screen.getByRole('timer').parentElement;
+  expect(player.parentElement).toBe(stage);
+  expect(stage).toHaveClass('aspect-video');
+  expect(screen.getByRole('timer')).toHaveClass('aspect-square', 'h-full');
   const box = screen.getByRole('combobox');
   await userEvent.type(box, 'halo{Enter}');
   expect(screen.queryByRole('listbox')).toBeNull();
@@ -19,6 +23,7 @@ it('allows replacement guesses and reveals the same non-interactive player', asy
   rerender(<PlayArea {...props} remaining={0} locked reveal />);
   expect(box).toBeDisabled();
   expect(screen.getByTitle('YouTube video player')).toBe(player);
+  expect(player.parentElement).toBe(stage);
   expect(player).toHaveClass('pointer-events-none', 'aspect-video');
   expect(player).toHaveAttribute('tabindex', '-1');
   expect(screen.queryByRole('button')).toBeNull();

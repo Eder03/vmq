@@ -12,6 +12,15 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-20 – Codex – dev
+- Timer, Ziffern und Video vergrößert. Die gemeinsame Fläche skaliert mit der Fensterhöhe und der verfügbaren Breite.
+- In Chromium mit simulierten Runden auf drei Bildschirmgrößen geprüft. Kein Versatz beim Wechsel. Live-Video weiter offen.
+
+## 2026-12-20 – Codex – dev
+- Abstand unter der Navigation reduziert und Timer und Video auf gleicher Fläche zentriert. Der Eingabefokus scrollt beim Rundenwechsel nicht mehr. Lange Ergebnisse scrollen innerhalb der Karte.
+- Chromium mit neun Spielern und simulierten Socket-Events bei 1495×839, 1280×640 und 390×740 geprüft. Scrollposition und Karten bleiben beim Wechsel stabil.
+- Offen bleibt ein Live-Test mit YouTube.
+
+## 2026-12-20 – Codex – dev
 - Erneuter Klick leert die Suche, der letzte gewählte Tipp bleibt gültig. Skins in der Auswahl vollständig eingepasst.
 - Zwei lokale Chromium-Spieler mit Testdaten und echtem Socket-Server auf dev. Falsch → richtig ergab 1 Punkt, richtig → falsch 0 Punkte.
 - Render bestätigt: vmq-server läuft auf main (127d6b7) und verwirft weitere Tipps. Der bisherige Startpfad socketserver.js verweist jetzt auf socketserver.ts. Start lokal geprüft. Merge und Live-Test stehen aus.

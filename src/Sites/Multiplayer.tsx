@@ -118,7 +118,7 @@ export default function Multiplayer() {
 
   return (
     <div className="w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]">
-      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
+      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4">
         <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
         <PlayArea
           remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result}

@@ -22,7 +22,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (focusOnRound && !locked) inputRef.current?.focus(); }, [focusOnRound, locked]);
+  useEffect(() => { if (focusOnRound && !locked) inputRef.current?.focus({ preventScroll: true }); }, [focusOnRound, locked]);
   const [wasLocked, setWasLocked] = useState(locked);
   if (locked !== wasLocked) {
     // New round: parent unlocked, start empty again.
@@ -39,7 +39,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
   };
 
   return (
-    <Command shouldFilter={false} label={label ?? t('guess.label')} className="relative w-full">
+    <Command shouldFilter={false} label={label ?? t('guess.label')} className={cn('relative w-full', focusOnRound && 'min-h-20')}>
       <label htmlFor={id} className="sr-only">{label ?? t('guess.label')}</label>
       <div
         className={cn(
@@ -60,7 +60,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
           className="h-full w-full bg-transparent text-ink placeholder:text-ink-muted focus-visible:shadow-none focus-visible:outline-none"
         />
       </div>
-      {(locked || focusOnRound) && picked && <p className="mt-2 text-small text-ink-muted">{t(locked ? 'guess.locked' : 'guess.current', { game: picked })}</p>}
+      {(locked || focusOnRound) && picked && <p className="mt-1 truncate text-small text-ink-muted">{t(locked ? 'guess.locked' : 'guess.current', { game: picked })}</p>}
       {!locked && query !== picked && query.trim() && (
         <Command.List className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-md border border-line bg-surface-raised p-1">
           <Command.Empty className="px-4 py-3 text-ink-muted">{t('guess.empty')}</Command.Empty>

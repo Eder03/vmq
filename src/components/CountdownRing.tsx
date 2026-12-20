@@ -16,7 +16,7 @@ export default function CountdownRing({ remaining, total }: Props) {
   const progress = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
 
   return (
-    <div role="timer" aria-label={`${remaining} ${t('timer.seconds')}`} className="relative mx-auto size-40">
+    <div role="timer" aria-label={`${remaining} ${t('timer.seconds')}`} className="relative mx-auto aspect-square h-full">
       <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
         <circle cx="50" cy="50" r={R} fill="none" strokeWidth="8" className="stroke-surface-raised" />
         <circle
@@ -28,7 +28,7 @@ export default function CountdownRing({ remaining, total }: Props) {
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         {remaining > 0 ? (
           <>
-            <span className={cn('font-hud text-display tabular-nums', urgent && 'text-signal')}>{remaining}</span>
+            <span className={cn('font-hud text-5xl tabular-nums', urgent && 'text-signal')}>{remaining}</span>
             <span className="text-small text-ink-muted">{t('timer.seconds')}</span>
           </>
         ) : (

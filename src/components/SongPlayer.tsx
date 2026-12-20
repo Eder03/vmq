@@ -70,7 +70,7 @@ export default function SongPlayer({ src, visible, volume, paused = false, onPla
       allow="autoplay; encrypted-media"
       tabIndex={-1}
       className={visible
-        ? 'pointer-events-none mx-auto aspect-video w-full max-w-md rounded-md'
+        ? 'pointer-events-none aspect-video h-full max-w-full rounded-md'
         : 'pointer-events-none absolute size-0 opacity-0'}
     />
   );
