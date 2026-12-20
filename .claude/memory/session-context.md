@@ -17,7 +17,7 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 
 ## Next
 
-1. **Feedback-Runde 2 mit dem User:** Die lila Darks sind schon durch neutrales Grau ersetzt. Weitere Referenzen vom User abwarten. Die Akzentfarbe wird später ein Theme.
+1. **Feedback-Runde 2 ist umgesetzt** (mattes Grau, Light/Dark-Umschalter, Video an der Stelle des Timers über Magic UI). Nächste Runde: weiteres Feedback abwarten. Die Akzentfarbe wird später ein Theme. In `index.css` heißen die Tokens noch `signal`, `pulse` usw. und sind nur noch gedämpft, eventuell umbenennen.
 2. Den Impeccable-Audit erneut laufen lassen und mit 5/20 vergleichen.
 3. Danach React 19 (`.claude/plans/2026-12-20-react-19.md`).
 

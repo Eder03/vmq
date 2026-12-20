@@ -5,6 +5,7 @@ import './index.css';
 import { I18nProvider } from './i18n';
 import AppShell from './components/AppShell';
 import { getAccent } from './lib/accent';
+import { applyTheme, getTheme } from './lib/theme';
 import Home from './Sites/Home';
 import Game from './Sites/Game';
 import Multiplayer from './Sites/Multiplayer';
@@ -29,6 +30,7 @@ export default function Routing() {
 }
 
 document.documentElement.dataset.accent = getAccent();
+applyTheme(getTheme());
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -1,6 +1,10 @@
+import { useState } from 'react';
+import { useT } from '../i18n';
 import CountdownRing from './CountdownRing';
 import GuessBox from './GuessBox';
+import { HeroVideoDialog } from './magicui/hero-video-dialog';
 import RoundResult, { type Result } from './RoundResult';
+import SongPlayer from './SongPlayer';
 
 interface Props {
   remaining: number;
@@ -9,14 +13,32 @@ interface Props {
   onGuess: (game: string) => void;
   locked: boolean;
   result: Result | null;
+  /** YouTube embed URL of the current song ('' while none). */
+  video: string;
+  /** After the round: show the video where the countdown was. */
+  reveal: boolean;
+  volume?: number;
+  onPlaying?: () => void;
 }
 
-// Center stack of every play screen (DESIGN.md Solo Game): ring → guess box → last-round reveal.
+const thumbnail = (video: string) => `https://i.ytimg.com/vi/${/embed\/([\w-]{11})/.exec(video)?.[1] ?? ''}/hqdefault.jpg`;
+
+// Center stack of every play screen: countdown (or the video after the round) → guess box → last-round reveal.
 // Solo and multiplayer both render this; multiplayer adds chat, players and podium around it.
-export default function PlayArea({ remaining, total, options, onGuess, locked, result }: Props) {
+export default function PlayArea({ remaining, total, options, onGuess, locked, result, video, reveal, volume, onPlaying }: Props) {
+  const { t } = useT();
+  const [watching, setWatching] = useState(false);
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <CountdownRing remaining={remaining} total={total} />
+      {reveal && video ? (
+        <HeroVideoDialog
+          videoSrc={video} thumbnailSrc={thumbnail(video)} thumbnailAlt={t('result.video')}
+          onOpenChange={setWatching} className="mx-auto w-full max-w-md"
+        />
+      ) : (
+        <CountdownRing remaining={remaining} total={total} />
+      )}
+      <SongPlayer src={video} volume={volume} paused={watching && reveal} onPlaying={onPlaying} />
       <GuessBox options={options} onSubmit={onGuess} locked={locked} focusOnRound />
       <RoundResult result={result} />
     </div>

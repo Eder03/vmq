@@ -7,7 +7,6 @@ import { useT } from '../i18n';
 import Hud from '../components/Hud';
 import PlayArea from '../components/PlayArea';
 import PlayerCard from '../components/PlayerCard';
-import SongPlayer from '../components/SongPlayer';
 import type { Result } from '../components/RoundResult';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -122,8 +121,10 @@ export default function Multiplayer() {
     <div className="w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]">
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
         <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
-        <PlayArea remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={locked || !video} result={result} />
-        <SongPlayer src={video} volume={volume} visible={finished} onPlaying={() => emit('songReady')} />
+        <PlayArea
+          remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={locked || !video} result={result}
+          video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
+        />
         {showStart && isHost && <div className="flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
         <section aria-label={t('mp.players')}>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

@@ -2,23 +2,23 @@
 name: VMQ
 description: "Neon Arcade: dark, electric, rounded, alive. Modern esports polish with arcade soul."
 colors:
-  void: "#0B0B0C"
-  abyss: "#111113"
-  surface: "#18181B"
-  surface-raised: "#222226"
-  line: "#2E2E33"
-  ink: "#F2F2F2"
-  ink-muted: "#A1A1AA"
-  ink-faint: "#71717A"
-  signal: "#FF4F45"
-  pulse: "#2EE6FF"
-  volt: "#A35BFF"
-  hit: "#7CFF6B"
-  miss: "#FF2E63"
-  streak: "#FFB23E"
-  gold: "#FFD45E"
-  silver: "#D6DCE8"
-  bronze: "#E08A4F"
+  void: "#1C1D21"
+  abyss: "#222327"
+  surface: "#28292E"
+  surface-raised: "#303136"
+  line: "#3B3C42"
+  ink: "#ECECEE"
+  ink-muted: "#A7A8AE"
+  ink-faint: "#74757C"
+  signal: "#F28B82"
+  pulse: "#8AB4F8"
+  volt: "#C58AF9"
+  hit: "#81C995"
+  miss: "#F28B82"
+  streak: "#F6AE6B"
+  gold: "#E3C26F"
+  silver: "#C9CDD3"
+  bronze: "#D9A07A"
 typography:
   hero:
     fontFamily: "Unbounded, system-ui, sans-serif"
@@ -115,44 +115,44 @@ Design principles:
 
 ## Colors
 
-Dark only. Surfaces and text are **neutral grey without a color cast** (user feedback 20.12.2026: purple-tinted darks read as AI slop); color comes only from the accent and state colors. All colors defined as tokens, theme-ready for a later light/party theme.
+**Update 20.12.2026 (user):** modern minimal theme with **matte neutral greys** (not black), muted accents, **no neon, no glows, no gradients**; header subtly offset from the background. Dark is default, light mode via the header toggle (Magic UI animated-theme-toggler; light values in `src/index.css` under `html:not(.dark)`). Token names (`signal`, `pulse`, …) stay for now. Surfaces and text are **neutral grey without a color cast** (user feedback 20.12.2026: purple-tinted darks read as AI slop); color comes only from the accent and state colors. All colors defined as tokens, theme-ready for a later light/party theme.
 
 ### Surfaces
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-void` | `#0B0B0C` | App background |
-| `--color-abyss` | `#111113` | Section background |
-| `--color-surface` | `#18181B` | Cards, panels |
-| `--color-surface-raised` | `#222226` | Popovers, inputs, hover |
-| `--color-line` | `#2E2E33` | Dividers (decorative only, see Open Decisions) |
+| `--color-void` | `#1C1D21` | App background |
+| `--color-abyss` | `#222327` | Section background |
+| `--color-surface` | `#28292E` | Cards, panels |
+| `--color-surface-raised` | `#303136` | Popovers, inputs, hover |
+| `--color-line` | `#3B3C42` | Dividers (decorative only, see Open Decisions) |
 
 ### Text
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-ink` | `#F2F2F2` | Primary text (neutral off-white) |
-| `--color-ink-muted` | `#A1A1AA` | Secondary text, input placeholders |
-| `--color-ink-faint` | `#71717A` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
+| `--color-ink` | `#ECECEE` | Primary text (neutral off-white) |
+| `--color-ink-muted` | `#A7A8AE` | Secondary text, input placeholders |
+| `--color-ink-faint` | `#74757C` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
 
 ### Neon accents
 
 | Token | Hex | Role |
 |---|---|---|
-| `--color-signal` | `#FF4F45` | **Brand / primary CTA.** VMQ red evolved to neon. |
-| `--color-pulse` | `#2EE6FF` | Secondary accent, focus rings, links, plexus lines, timers |
-| `--color-volt` | `#A35BFF` | Tertiary, items, mascot magic, rare moments |
-| `--color-hit` | `#7CFF6B` | Correct answer |
-| `--color-miss` | `#FF2E63` | Wrong answer (always with glitch effect + icon, see Motion) |
-| `--color-streak` | `#FFB23E` | Streaks, fire, speed bonus |
+| `--color-signal` | `#F28B82` | **Brand / primary CTA.** VMQ red evolved to neon. |
+| `--color-pulse` | `#8AB4F8` | Secondary accent, focus rings, links, plexus lines, timers |
+| `--color-volt` | `#C58AF9` | Tertiary, items, mascot magic, rare moments |
+| `--color-hit` | `#81C995` | Correct answer |
+| `--color-miss` | `#F28B82` | Wrong answer (always with glitch effect + icon, see Motion) |
+| `--color-streak` | `#F6AE6B` | Streaks, fire, speed bonus |
 
 ### Podium
 
 | Token | Hex |
 |---|---|
-| `--color-gold` | `#FFD45E` |
-| `--color-silver` | `#D6DCE8` |
-| `--color-bronze` | `#E08A4F` |
+| `--color-gold` | `#E3C26F` |
+| `--color-silver` | `#C9CDD3` |
+| `--color-bronze` | `#D9A07A` |
 
 ### Rules
 

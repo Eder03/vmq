@@ -1,13 +1,17 @@
+import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft, Music, Plus, UserRound } from 'lucide-react';
 import { useT } from '../i18n';
 import SettingsDialog from './SettingsDialog';
-import { Button } from './ui/button';
+import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
+import { Button, buttonVariants } from './ui/button';
+import { applyTheme, getTheme } from '../lib/theme';
 
 // Slim header (name left, settings + profile right), action bar below, page with DESIGN.md gutters.
 export default function AppShell() {
   const { t } = useT();
   const { pathname } = useLocation();
+  const [theme, setTheme] = useState(getTheme);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -16,6 +20,12 @@ export default function AppShell() {
           VMQ
         </Link>
         <div className="flex items-center gap-1">
+          <AnimatedThemeToggler
+            theme={theme}
+            onThemeChange={(next) => { applyTheme(next); setTheme(next); }}
+            aria-label={theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
+            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+          />
           <SettingsDialog />
           {/* shortcut: profile is a placeholder until login exists (F18/F19). */}
           <Button variant="ghost" size="icon" disabled aria-label={t('nav.profile')} title={t('nav.profileSoon')}>

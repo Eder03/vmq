@@ -43,7 +43,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
       <label htmlFor={id} className="sr-only">{label ?? t('guess.label')}</label>
       <div
         className={cn(
-          'flex h-14 items-center gap-3 rounded-pill border border-line bg-surface-raised px-5 focus-within:border-accent focus-within:shadow-glow-sm',
+          'flex h-14 items-center gap-3 rounded-pill border border-line bg-surface-raised px-5 focus-within:border-accent',
           locked && 'opacity-70',
         )}
       >

@@ -29,3 +29,20 @@ for (const [name, w] of [['mobile', 360], ['desktop', 1280]] as const) {
     await page.waitForTimeout(4000); await shot('mp-game');
   });
 }
+
+test('shots light', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [n, url] of [['home', '/'], ['solo', '/singleplayer'], ['add', '/addsong']] as const) {
+    await page.goto(url); await page.waitForTimeout(2000);
+    await page.screenshot({ path: `${OUT}/light-${n}.png`, fullPage: true });
+  }
+});
+
+test('shots reveal', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/singleplayer');
+  // round (song start or 6 s fallback + 20 s), then the video replaces the countdown
+  await expect(page.getByRole('button', { name: 'Play video' })).toBeVisible({ timeout: 40_000 });
+  await page.screenshot({ path: `${OUT}/desktop-reveal.png`, fullPage: true });
+});

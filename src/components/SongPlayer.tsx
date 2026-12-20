@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { cn } from '../lib/utils';
 
 interface Props {
   /** YouTube embed URL, with or without query string. */
   src: string;
   /** 0–100; leave out to keep the player default. */
   volume?: number;
-  /** Show the video (e.g. after the round), otherwise audio only. */
-  visible?: boolean;
+  /** Pause/resume, e.g. while the same video plays in the reveal dialog. */
+  paused?: boolean;
   /** Called once per song when YouTube reports it playing (or after a 6 s fallback, e.g. autoplay blocked). */
   onPlaying?: () => void;
 }
@@ -15,8 +14,8 @@ interface Props {
 const PLAYING = 1;
 const FALLBACK_MS = 6000;
 
-// The one YouTube embed of the app; volume goes through the iframe API.
-export default function SongPlayer({ src, volume, visible = false, onPlaying }: Props) {
+// The one hidden YouTube player of the app (audio only); volume, pause and play state go through the iframe API.
+export default function SongPlayer({ src, volume, paused = false, onPlaying }: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
   const onPlayingRef = useRef(onPlaying);
   useEffect(() => { onPlayingRef.current = onPlaying; });
@@ -41,6 +40,15 @@ export default function SongPlayer({ src, volume, visible = false, onPlaying }: 
     return () => { done = true; window.removeEventListener('message', onMessage); clearInterval(hello); clearTimeout(fallback); };
   }, [src]);
 
+  const command = (func: string, args: unknown[] = []) =>
+    ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+  const wasPaused = useRef(paused);
+  useEffect(() => {
+    if (paused === wasPaused.current) return;
+    wasPaused.current = paused;
+    command(paused ? 'pauseVideo' : 'playVideo');
+  });
+
   useEffect(() => {
     if (volume === undefined) return;
     const send = () =>
@@ -59,7 +67,7 @@ export default function SongPlayer({ src, volume, visible = false, onPlaying }: 
       title="YouTube video player"
       src={`${src}${src.includes('?') ? '&' : '?'}enablejsapi=1&version=3`}
       allow="autoplay; encrypted-media"
-      className={cn(visible ? 'aspect-video w-full rounded-lg' : 'pointer-events-none absolute size-0 opacity-0')}
+      className="pointer-events-none absolute size-0 opacity-0"
     />
   );
 }

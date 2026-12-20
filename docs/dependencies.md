@@ -35,6 +35,7 @@ Fazit: React 19 geht erst, wenn semantic-ui-react ersetzt ist. Das gehört zur U
 | @fontsource-variable/unbounded, @fontsource-variable/onest, @fontsource/chakra-petch | Schriften, selbst gehostet |
 | @radix-ui/react-dialog, -label, -slot, class-variance-authority, clsx, tailwind-merge | shadcn-Basis (Komponenten liegen im Repo unter `src/components/ui/`) |
 | cmdk, fuse.js | Guess Box (Combobox und Fuzzy-Suche) |
+| motion | Magic UI `hero-video-dialog` (Video-Reveal nach der Runde) |
 | dev: @testing-library/react, -user-event, -jest-dom, jsdom | Komponententests mit Vitest |
 
 Entfernt: semantic-ui-react, semantic-ui-css, react-countdown-circle-timer. Damit ist der React-19-Blocker weg.

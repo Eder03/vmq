@@ -6,7 +6,6 @@ import { guessingRate } from '../lib/scoring';
 import Hud from '../components/Hud';
 import PlayArea from '../components/PlayArea';
 import PlayerCard from '../components/PlayerCard';
-import SongPlayer from '../components/SongPlayer';
 import type { Result } from '../components/RoundResult';
 
 interface MusicEntry { game: string; series: string; songs: { name: string; link: string }[] }
@@ -75,14 +74,17 @@ export default function Game() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div aria-live="polite"><Hud points={points} /></div>
       {failed && <p role="alert" className="text-miss">{t('solo.error')}</p>}
-      <PlayArea remaining={remaining} total={ROUND_S} options={options} onGuess={onGuess} locked={locked} result={result} />
+      <PlayArea
+        remaining={remaining} total={ROUND_S} options={options} onGuess={onGuess} locked={locked} result={result}
+        video={round?.video ?? ''} reveal={playing && remaining === 0}
+        onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }}
+      />
       <div className="mx-auto w-full max-w-xl">
         <PlayerCard skin={skin} name={t('solo.you')}>
           <p className="text-small text-ink-muted">{t('solo.played', { n: played })}</p>
           <p className="text-small text-ink-muted">{t('solo.rate', { rate: guessingRate(points, played) })}</p>
         </PlayerCard>
       </div>
-      {round && <SongPlayer src={round.video} onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }} />}
     </div>
   );
 }
