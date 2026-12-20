@@ -6,15 +6,11 @@ Für den Repo-Verantwortlichen. Stand: Phase 1, Schritt 1 (Vite + React 18 + Typ
 
 ## Frontend (Vercel)
 
-| | Ist (bis Schritt 1) | Soll |
-| --- | --- | --- |
-| Framework Preset | Create React App | **Vite** |
-| Build Command | `react-scripts build` | `npm run build` |
-| Output Directory | `build` | **`dist`** |
-| Node | – | >= 22.18 |
-| `CI`-Variable | macht Lint-Warnungen zu Fehlern, Build scheitert | nicht nötig (Lint läuft in GitHub Actions) |
+**Kein Dashboard-Eingriff nötig.** `vercel.json` überschreibt das alte CRA-Preset: Framework Vite, `npm ci`, `npm run build`, Output `dist`, dazu ein SPA-Rewrite, damit ein Reload auf `/multiplayer` kein 404 liefert. Die Node-Version kommt aus `engines` (>= 22.18). Der Preview-Build von `dev` ist damit grün (20.12.2026).
 
-SPA-Routing: `vercel.json` leitet alle Pfade auf `index.html` um, damit ein Reload auf `/multiplayer` kein 404 liefert. Das CRA-Preset hat das bisher automatisch gemacht.
+- Production-Branch bleibt `main`. Jeder Push auf `dev` erzeugt nur eine Preview-URL. Live geht es erst mit dem Merge `dev` → `main`.
+- Die `CI`-Variable ist nicht mehr nötig, Lint läuft in GitHub Actions.
+- Die Preview-Builds nutzen die Live-Server auf Render. Solange Render den alten Code fährt, kann der Multiplayer in der Preview hängen (Socket-Events seit F08 geändert).
 
 ## REST-API `server/` (Render, https://vmq.onrender.com)
 
