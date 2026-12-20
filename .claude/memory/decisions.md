@@ -4,6 +4,7 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 
 | Datum | Entscheidung | Grund |
 | --- | --- | --- |
+| 20.12.2026 | Agents pushen und mergen **nur nach `dev`**. Nach `main` merged ausschließlich der User | User-Vorgabe; `main` ist der Release-Stand |
 | 20.12.2026 | Backlog in Phasen 0–6: Fair Play → Fundament → Wow-Update → Lobby → Content & Accounts → Extras → Battle Royale (siehe `docs/user-stories.md`) | Security zuerst, dann sichtbarer Design-Fortschritt; Login später |
 | 20.12.2026 | Stack entschieden wie in `docs/DESIGN.md`, Build-Basis Vite + React 18 | Tailwind v4 läuft nicht unter CRA 5; Semantic UI React bricht unter React 19 |
 | 20.12.2026 | Bewusste Restrisiken bis Phase 4: REST-Schreibrouten ohne Login, YouTube-ID sichtbar (F36) | Login kommt mit F18/F19; Audio-Proxy wäre rechtlich heikel |

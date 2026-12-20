@@ -7,7 +7,7 @@ Einzige Quelle der Wahrheit für alle Coding-Agents (Claude Code, Codex, Gemini,
 VMQ = Videospielmusik-Quiz (https://vmq.vercel.app): Ein Songausschnitt läuft, Spieler erraten das Spiel. Single- und Multiplayer. Wir bauen **Version 2.0** auf dem bestehenden Stack, mit **schrittweiser TypeScript-Migration** (kein Neuaufbau auf einem anderen Framework).
 
 - Was gerade läuft: [PROGRESS.md](PROGRESS.md)
-- Backlog nach Phasen mit Status: [docs/user-stories.md](docs/user-stories.md). Gearbeitet wird in Phasen-Reihenfolge, PRs gehen nach `dev`.
+- Backlog nach Phasen mit Status: [docs/user-stories.md](docs/user-stories.md). Gearbeitet wird in Phasen-Reihenfolge. Agents pushen und mergen nur nach `dev`; nach `main` merged nur der User.
 - Architektur und Diagramme: [docs/architektur.md](docs/architektur.md)
 - Alles weitere (Anforderungen, Tests): [docs/README.md](docs/README.md)
 
