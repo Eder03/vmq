@@ -10,7 +10,8 @@ it('allows replacement guesses and reveals the same non-interactive player', asy
   const player = screen.getByTitle('YouTube video player');
   const stage = screen.getByRole('timer').parentElement;
   expect(player.parentElement).toBe(stage);
-  expect(stage).toHaveClass('h-44');
+  expect(stage).toHaveClass('aspect-video');
+  expect(screen.getByRole('timer')).toHaveClass('aspect-square', 'h-full');
   const box = screen.getByRole('combobox');
   await userEvent.type(box, 'halo{Enter}');
   expect(screen.queryByRole('listbox')).toBeNull();

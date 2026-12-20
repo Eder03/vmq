@@ -31,7 +31,7 @@ export default function PlayArea({ remaining, total, options, onGuess, locked, r
   const [watching, setWatching] = useState(false);
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-      <div className="flex h-44 items-center justify-center">
+      <div className="mx-auto flex aspect-video w-full max-w-[clamp(21rem,48svh,28rem)] items-center justify-center">
         {reveal && video ? (
           !inlineReveal && (
             <HeroVideoDialog
