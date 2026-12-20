@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import { Form, Label, Dropdown, Icon, Container, Header, Segment, Message } from 'semantic-ui-react';
+import React, { Component, ChangeEvent, FormEvent, SyntheticEvent } from 'react';
+import { Form, Label, Container, Header, Segment, Message, DropdownProps } from 'semantic-ui-react';
 import axios from 'axios';
 import { API_URL } from '../config';
 
@@ -55,8 +55,26 @@ const platformOptions = [
   { key: 'nintendo-switch2', text: 'Nintendo Switch 2', value: 'Nintendo Switch 2', icon: 'nintendo switch' }
 ];
 
-export default class ApiForm extends Component {
-  constructor(props) {
+type Props = Record<string, never>;
+
+interface State {
+  game: string;
+  series: string;
+  songname: string;
+  youtubeUrl: string;
+  link: string;
+  composers: string;
+  platforms: string[];
+  genres: string[];
+  publisher: string;
+  developer: string;
+  loading: boolean;
+  successMessage: string;
+  errorMessage: string;
+}
+
+export default class ApiForm extends Component<Props, State> {
+  constructor(props: Props) {
     super(props);
 
     this.state = {
@@ -89,54 +107,54 @@ export default class ApiForm extends Component {
     this.extractYoutubeId = this.extractYoutubeId.bind(this);
   }
 
-  onChangeGame(e) {
+  onChangeGame(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ game: e.target.value });
   }
 
-  onChangeSeries(e) {
+  onChangeSeries(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ series: e.target.value });
   }
 
-  onChangeSongName(e) {
+  onChangeSongName(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ songname: e.target.value });
   }
 
-  onChangeYoutubeUrl(e) {
+  onChangeYoutubeUrl(e: ChangeEvent<HTMLInputElement>) {
     const url = e.target.value;
     this.setState({ youtubeUrl: url, link: this.extractYoutubeId(url) });
   }
 
-  onChangeLink(e) {
+  onChangeLink(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ link: e.target.value });
   }
 
-  onChangeComposers(e) {
+  onChangeComposers(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ composers: e.target.value });
   }
 
-  onChangePlatforms(e, { value }) {
-    this.setState({ platforms: value });
+  onChangePlatforms(e: SyntheticEvent<HTMLElement>, { value }: DropdownProps) {
+    this.setState({ platforms: value as string[] });
   }
 
-  onChangeGenres(e, { value }) {
-    this.setState({ genres: value });
+  onChangeGenres(e: SyntheticEvent<HTMLElement>, { value }: DropdownProps) {
+    this.setState({ genres: value as string[] });
   }
 
-  onChangePublisher(e) {
+  onChangePublisher(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ publisher: e.target.value });
   }
 
-  onChangeDeveloper(e) {
+  onChangeDeveloper(e: ChangeEvent<HTMLInputElement>) {
     this.setState({ developer: e.target.value });
   }
 
-  extractYoutubeId(url) {
-    const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  extractYoutubeId(url: string) {
+    const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
     const matches = url.match(regex);
     return matches ? matches[1] : '';
   }
 
-  onSubmit(e) {
+  onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const { game, series, songname, link, composers, platforms, genres, publisher, developer } = this.state;

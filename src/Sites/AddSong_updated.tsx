@@ -1,8 +1,8 @@
 import React, { Component, SyntheticEvent, ChangeEvent } from 'react';
-import { Form, Label, Grid, Table, Button, Container, Header, Segment, Message, Input, Dropdown, DropdownProps } from 'semantic-ui-react';
+import { Form, Label, Grid, Table, Button, Container, Header, Segment, Message, Input, Dropdown, DropdownProps, InputOnChangeData } from 'semantic-ui-react';
 import axios from 'axios';
 import { API_URL } from '../config';
-import YouTube from 'react-youtube';
+import YouTube, { YouTubeProps } from 'react-youtube';
 import { Play, Tv, Check, X, Pencil } from 'lucide-react';
 
 const genreOptions = [
@@ -68,9 +68,45 @@ interface Song {
   approved: string | boolean;
 }
 
+// Song, wie er von /getAll kommt
+interface ApiSong {
+  name?: string;
+  link?: string;
+  composers?: string | string[];
+  songapproved?: boolean;
+}
+
+// Game-Eintrag aus /getAll
+interface MusicGame {
+  game: string;
+  series?: string;
+  publisher?: string;
+  developer?: string;
+  platforms?: string[];
+  genres?: string[];
+  songs: ApiSong[];
+}
+
+interface GameData {
+  game: string;
+  series: string;
+  publisher: string;
+  developer: string;
+  platforms: string | string[];
+  genres: string | string[];
+}
+
+interface DropdownOption {
+  key: string;
+  text: string;
+  value: string;
+}
+
+type Props = Record<string, never>;
+
 interface AddSongState {
-  musicData: any[];
-  dropdownOptions: any[];
+  musicData: MusicGame[];
+  dropdownOptions: DropdownOption[];
   game: string;
   songname: string;
   link: string;
@@ -84,13 +120,13 @@ interface AddSongState {
   isPlaying: boolean;
   editingSongId: number | null;
   editFormData: Partial<Song>;
-  gameData: any;
+  gameData: GameData | null;
   isEditingGame: boolean;
-  editGameFormData: any;
+  editGameFormData: Partial<GameData>;
 }
 
-export default class AddSongNew extends Component<{}, AddSongState> {
-  constructor(props: {}) {
+export default class AddSongNew extends Component<Props, AddSongState> {
+  constructor(props: Props) {
     super(props);
 
     this.onChangeSongName = this.onChangeSongName.bind(this);
@@ -139,9 +175,9 @@ export default class AddSongNew extends Component<{}, AddSongState> {
   }
 
   componentDidMount() {
-    axios.get(`${API_URL}/getAll`)
+    axios.get<MusicGame[]>(`${API_URL}/getAll`)
       .then(res => {
-        const dropdownOptions = res.data.map((game: any) => ({
+        const dropdownOptions = res.data.map((game: MusicGame) => ({
           key: game.game,
           text: game.game,
           value: game.game,
@@ -155,7 +191,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
   }
 
   extractYoutubeId(url: string) {
-    const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:[^/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
     const matches = url.match(regex);
     return matches ? matches[1] : '';
   }
@@ -179,7 +215,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
     const selectedGame = this.state.musicData.find(data => data.game === game);
 
     if (selectedGame) {
-      const newSongs = selectedGame.songs.map((song: any, index: number) => ({
+      const newSongs = selectedGame.songs.map((song: ApiSong, index: number) => ({
         id: index + 1,
         nr: index + 1,
         songname: song.name || '',
@@ -223,7 +259,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
     this.setState({ isEditingGame: false, editGameFormData: {} });
   }
 
-  handleGameEditChange(e: SyntheticEvent, { name, value }: any) {
+  handleGameEditChange(e: SyntheticEvent, { name, value }: InputOnChangeData | DropdownProps) {
     this.setState(prevState => ({
       editGameFormData: {
         ...prevState.editGameFormData,
@@ -250,7 +286,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
         : [];
 
     const payload = {
-      oldGame: gameData.game, 
+      oldGame: gameData!.game, // shortcut: Edit-Button nur sichtbar wenn gameData gesetzt, resolve in step 2
       newGameData: {
         game: editGameFormData.game,
         series: editGameFormData.series,
@@ -262,16 +298,16 @@ export default class AddSongNew extends Component<{}, AddSongState> {
     };
 
     axios.post(`${API_URL}/editGameInfo`, payload)
-      .then(res => {
-        const newGameName = editGameFormData.game;
+      .then(() => {
+        const newGameName = editGameFormData.game as string; // shortcut: Partial-Formdaten, Feld existiert nach startGameEdit, resolve in step 2
         
         this.setState(prevState => {
           const updatedOptions = prevState.dropdownOptions.map(opt => 
-             opt.value === gameData.game ? { ...opt, text: newGameName, value: newGameName, key: newGameName } : opt
+             opt.value === gameData!.game ? { ...opt, text: newGameName, value: newGameName, key: newGameName } : opt
           );
 
           return {
-            gameData: editGameFormData,
+            gameData: editGameFormData as GameData, // shortcut: Partial-Formdaten als vollständig behandelt, resolve in step 2
             game: newGameName,
             dropdownOptions: updatedOptions,
             isEditingGame: false,
@@ -303,7 +339,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
     this.setState({ editingSongId: null, editFormData: {} });
   }
 
-  handleEditChange(e: SyntheticEvent, { name, value }: any) {
+  handleEditChange(e: SyntheticEvent, { name, value }: InputOnChangeData) {
     this.setState(prevState => ({
       editFormData: {
         ...prevState.editFormData,
@@ -337,7 +373,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
     };
 
     axios.post(`${API_URL}/editSong`, songObject)
-      .then(res => {
+      .then(() => {
         const updatedSongs = songs.map(song => 
           song.id === songId ? { ...song, ...editFormData } as Song : song
         );
@@ -555,7 +591,7 @@ renderGameTable() {
   render() {
     const { game, songname, link, youtubeId, composers, loading, successMessage, errorMessage, currentPlayingSong, isPlaying } = this.state;
 
-    const videoOptions = {
+    const videoOptions: YouTubeProps['opts'] = {
       height: '0',
       width: '0',
       playerVars: {
@@ -732,6 +768,7 @@ renderGameTable() {
               <Label style={{ marginBottom: '10px', marginTop: '20px', color: '#f26419' }}>Add New Song Information</Label>
               <Form.Group widths='equal'>
                 <Form.Input
+                  // eslint-disable-next-line jsx-a11y/label-has-associated-control -- shortcut: Semantic setzt kein htmlFor/id, resolve in step 2
                   label={<label style={{color: '#fdf0d5'}}>Songname</label>}
                   placeholder='Songname e.g. Main Theme'
                   name='songName'
@@ -740,6 +777,7 @@ renderGameTable() {
                   required
                 />
                 <Form.Input
+                  // eslint-disable-next-line jsx-a11y/label-has-associated-control -- shortcut: Semantic setzt kein htmlFor/id, resolve in step 2
                   label={<label style={{color: '#fdf0d5'}}>YouTube URL</label>}
                   placeholder='YouTube URL e.g. https://youtu.be/UC_U0l2E-Rs'
                   name='link'
@@ -747,6 +785,7 @@ renderGameTable() {
                   onChange={this.onChangeLink}
                 />
                 <Form.Input
+                  // eslint-disable-next-line jsx-a11y/label-has-associated-control -- shortcut: Semantic setzt kein htmlFor/id, resolve in step 2
                   label={<label style={{color: '#fdf0d5'}}>YouTube ID</label>}
                   placeholder='YouTube ID'
                   name='youtubeId'
@@ -755,6 +794,7 @@ renderGameTable() {
                   required
                 />
                 <Form.Input
+                  // eslint-disable-next-line jsx-a11y/label-has-associated-control -- shortcut: Semantic setzt kein htmlFor/id, resolve in step 2
                   label={<label style={{color: '#fdf0d5'}}>Composers</label>}
                   placeholder='Composers e.g. Koji Kondo, Toby Fox'
                   name='composers'
@@ -802,7 +842,7 @@ renderGameTable() {
           {isPlaying && (
             <YouTube 
               videoId={currentPlayingSong || undefined} 
-              opts={videoOptions as any} 
+              opts={videoOptions} 
               onEnd={this.stopSong} 
             />
           )}

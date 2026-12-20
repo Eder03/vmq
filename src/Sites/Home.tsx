@@ -1,11 +1,14 @@
 import React, { Component } from 'react'
-import { Segment, Form, GridRow, Label, Grid, Icon, Input, Message, Header, Button, Visibility, Image, GridColumn } from 'semantic-ui-react'
+import { Segment, Grid, Button, Image } from 'semantic-ui-react'
 import { Link } from 'react-router-dom'
 
 
 
-export default class ApiForm extends Component {
-  constructor(props) {
+type Props = Record<string, never>
+type State = Record<string, never>
+
+export default class ApiForm extends Component<Props, State> {
+  constructor(props: Props) {
       super(props)
 
       //Deklaration der einzelnen Datenbank Variablen

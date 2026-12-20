@@ -1,17 +1,101 @@
 import React, { Component } from 'react';
 import { Card, Form, Grid, Image, Modal, Button, Label, Input, Segment, Icon, Pagination, Dropdown, Header, List } from 'semantic-ui-react';
+import type { DropdownProps, PaginationProps, SemanticICONS } from 'semantic-ui-react';
 import axios from 'axios';
 import { API_URL, SOCKET_URL } from '../config';
 import { io } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
 import "../styles/customCss.css"
 
-export default class ApiForm extends Component {
-  constructor(props) {
+type MusicEntry = { game: string };
+type Client = { id: string; username: string; points: number; skin: string };
+type RankedClient = Client & { rank: number };
+type Skin = { url: string; name: string };
+type Lobby = { name: string; playerCount: number; hasPassword: boolean };
+type ChatMessage = { username: string; message: string };
+type DropdownOption = { key: string; text: string; value: string };
+type Guess = { guess: string | null; isCorrect: boolean | null };
+type GameInfo = { game: string; series: string };
+type SelectedSong = { video?: string };
+type TimerFinishedResult = {
+  game: string;
+  series: string;
+  song: string;
+  guesses: { username: string; guess: string; correct: boolean }[];
+};
+
+type Props = Record<string, never>;
+
+interface State {
+  userGuess: string;
+  musicData: MusicEntry[];
+  dropdownData: string[];
+  video: string;
+  selectedsong: SelectedSong;
+  guessedSong: string;
+  AllPlayerPoints: Record<string, number>;
+  roundCount: number;
+  dropdownOptions: DropdownOption[];
+  roomName: string;
+  connectionError: boolean;
+  points: number;
+  clients: number;
+  timerinterval: number;
+  username: string;
+  showUsernamePopup: boolean;
+  connectedClients: Client[];
+  showModal: boolean;
+  winnerUsernames: string;
+  winnerPoints: number;
+  skin: number;
+  countdownPlaying: boolean;
+  remainingTime: number;
+  loadingNextSong: boolean;
+  timerInterval: ReturnType<typeof setInterval> | null;
+  timerStart: number;
+  circleProgress: number;
+  isPaused: boolean;
+  currentRound: number;
+  maxRounds: number;
+  gameBefore: '' | GameInfo;
+  songBefore: string;
+  guesses: Record<string, Guess>;
+  showStartButton: boolean;
+  winners: string[];
+  winnerInfo: string;
+  message: string;
+  chatMessages: ChatMessage[];
+  selectedSkin: string;
+  skins: Skin[];
+  activePage: number;
+  itemsPerPage: number;
+  showVideo: boolean;
+  timerFinished: boolean;
+  volume: number;
+  showLobbyModal: boolean;
+  availableLobbies: Lobby[];
+  newLobbyName: string;
+  newLobbyPassword: string;
+  newLobbyRounds: number | string;
+  joinPassword: string;
+  animatingPlayerIds: string[];
+  showWinnerPodium: boolean;
+  winnersList: RankedClient[];
+  previousClients: Client[];
+  guessLocked?: boolean;
+}
+
+export default class ApiForm extends Component<Props, State> {
+  socket: Socket;
+  messagesEnd: HTMLDivElement | null = null;
+
+  constructor(props: Props) {
     super(props);
 
     this.state = {
       userGuess: '',
-      musicData: {},
+      // shortcut: startet als {} statt [], resolve in step 2
+      musicData: {} as MusicEntry[],
       dropdownData: [],
       video: '',
       selectedsong: {},
@@ -82,7 +166,7 @@ previousClients: [],
   }
 
   applyVolumeToIframe = () => {
-    const iframe = document.getElementById('youtube-video');
+    const iframe = document.getElementById('youtube-video') as HTMLIFrameElement | null;
     if (iframe && iframe.contentWindow) {
       iframe.contentWindow.postMessage(JSON.stringify({
         event: 'command',
@@ -92,14 +176,14 @@ previousClients: [],
     }
   }
 
-  handleVolumeChange = (e) => {
+  handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newVolume = parseInt(e.target.value);
     this.setState({ volume: newVolume }, () => {
       this.applyVolumeToIframe();
     });
   };
 
-  componentDidUpdate(prevProps, prevState) {
+  componentDidUpdate(prevProps: Props, prevState: State) {
     if (prevState.chatMessages.length !== this.state.chatMessages.length) {
         this.scrollToBottom();
     }
@@ -145,7 +229,7 @@ previousClients: [],
   }
 
   componentWillUnmount() {
-    clearInterval(this.state.timerInterval);
+    clearInterval(this.state.timerInterval ?? undefined);
   }
 
 
@@ -178,11 +262,11 @@ previousClients: [],
   }
 
   setupSocketListeners() {
-    this.socket.on('updatePoints', (clients) => {
+    this.socket.on('updatePoints', (clients: Client[]) => {
       this.setState({ connectedClients: clients });
     });
 
-    this.socket.on('updateClients', (clients) => {
+    this.socket.on('updateClients', (clients: Client[]) => {
     this.setState({ 
         connectedClients: clients, // Das hier rendert die Karten
         clients: clients.length 
@@ -190,7 +274,7 @@ previousClients: [],
 });
 
     // selectedSong enthält nur { video }; die Lösung kommt erst mit timerFinished (F08)
-    this.socket.on('gameStarted', (selectedSong, maxRounds) => {
+    this.socket.on('gameStarted', (selectedSong: SelectedSong, maxRounds: number) => {
       this.setState({ selectedsong: selectedSong, loadingNextSong: false, guessLocked: false });
       this.setState({ maxRounds: maxRounds });
       this.setState(prevState => ({
@@ -200,7 +284,7 @@ previousClients: [],
       this.resetDropdown();
     });
 
-    this.socket.on('nextSongLoaded', (selectedSong) => {
+    this.socket.on('nextSongLoaded', (selectedSong: SelectedSong) => {
 
       this.setState({ selectedsong: selectedSong, loadingNextSong: false });
       this.setState(prevState => ({
@@ -210,7 +294,7 @@ previousClients: [],
       this.resetDropdown();
     });
 
-    this.socket.on('winnerAnnounced', (winners) => {
+    this.socket.on('winnerAnnounced', () => {
     const sorted = [...this.state.connectedClients].sort((a, b) => b.points - a.points);
     let currentRank = 1;
     const rankedList = sorted.map((p, i) => {
@@ -228,21 +312,21 @@ previousClients: [],
 
 
 
-    this.socket.on('startTimer', ({ remainingTime }) => {
+    this.socket.on('startTimer', ({ remainingTime }: { remainingTime: number }) => {
       this.setState({ remainingTime, countdownPlaying: true, timerFinished: false });
       this.startTimerAnimation();
       this.resetGuesses()
       this.resetDropdown();
     });
 
-    this.socket.on('updateTimer', ({ remainingTime }) => {
+    this.socket.on('updateTimer', ({ remainingTime }: { remainingTime: number }) => {
       this.setState({ remainingTime });
     });
 
-    this.socket.on('timerFinished', (result) => {
+    this.socket.on('timerFinished', (result?: TimerFinishedResult) => {
       this.setState({ countdownPlaying: false, loadingNextSong: true, timerFinished: true, guessLocked: true });
       if (!result) return;
-      const guesses = {};
+      const guesses: Record<string, Guess> = {};
       result.guesses.forEach(g => { guesses[g.username] = { guess: g.guess, isCorrect: g.correct }; });
       this.setState({
         gameBefore: { game: result.game, series: result.series },
@@ -259,7 +343,7 @@ previousClients: [],
     });
 
     // Während der Runde nur der Status, kein Tipp-Text (F38)
-    this.socket.on('guessStatus', ({ username }) => {
+    this.socket.on('guessStatus', ({ username }: { username: string }) => {
       this.updateGuesses(username, null, null);
     });
 
@@ -275,14 +359,14 @@ previousClients: [],
       this.resetPoints();
     });
 
-    this.socket.on('receiveMessage', (message) => {
+    this.socket.on('receiveMessage', (message: ChatMessage) => {
       this.setState(prevState => ({
         chatMessages: [...prevState.chatMessages, message]
       }));
     });
 
     // In setupSocketListeners hinzufügen:
-this.socket.on('lobbyCreated', ({ roomName }) => {
+this.socket.on('lobbyCreated', ({ roomName }: { roomName: string }) => {
         this.setState({ 
             showLobbyModal: false, 
             roomName: roomName 
@@ -290,17 +374,17 @@ this.socket.on('lobbyCreated', ({ roomName }) => {
         // Hinweis: Das updateClients kommt separat vom Server und füllt connectedClients
     });
 
-this.socket.on('lobbyList', (lobbies) => {
+this.socket.on('lobbyList', (lobbies: Lobby[]) => {
     this.setState({ availableLobbies: lobbies });
 });
 
-this.socket.on('error_message', (msg) => {
+this.socket.on('error_message', (msg: string) => {
     alert(msg); // Einfaches Feedback für den User
 });
 
   }
 
-  updateGuesses = (username, guess, isCorrect) => {
+  updateGuesses = (username: string, guess: string | null, isCorrect: boolean | null) => {
     this.setState(prevState => ({
       guesses: {
         ...prevState.guesses,
@@ -323,11 +407,11 @@ this.socket.on('error_message', (msg) => {
     this.setState({ message: '' });
   };
 
-  handleMessageChange = (e) => {
+  handleMessageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     this.setState({ message: e.target.value });
   };
 
-  handleKeyPress = (e) => {
+  handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       this.handleSendMessage();
     }
@@ -336,7 +420,6 @@ this.socket.on('error_message', (msg) => {
   renderWinnerPodium() {
     const podiumPlayers = this.state.winnersList.filter(p => p.rank <= 3);
     const remainingPlayers = this.state.winnersList.filter(p => p.rank > 3);
-    const isHost = this.state.connectedClients.length > 0 && this.state.connectedClients[0].id === this.socket.id;
 
     return (
         <div className="game-container podium-active" style={{ padding: '20px', textAlign: 'center' }}>
@@ -349,7 +432,8 @@ this.socket.on('error_message', (msg) => {
 
                     return (
                         <div key={player.id} className={`podium-step ${stepClass}`}>
-                            {player.rank === 1 && <Icon name="crown" className="winner-crown" />}
+                            {/* shortcut: "crown" fehlt in SemanticICONS, resolve in step 2 */}
+                            {player.rank === 1 && <Icon name={"crown" as SemanticICONS} className="winner-crown" />}
                             <Image src={player.skin} className="podium-avatar" style={{ margin: '0 auto' }} />
                             <div className="podium-name">{player.username}</div>
                             <div className="podium-points">{player.points} Pkt.</div>
@@ -426,7 +510,8 @@ this.socket.on('error_message', (msg) => {
   };
 
   scrollToBottom = () => {
-    this.messagesEnd.scrollIntoView({ behavior: 'smooth' });
+    // shortcut: Ref ist nach dem Mount gesetzt, resolve in step 2
+    this.messagesEnd!.scrollIntoView({ behavior: 'smooth' });
   };
 
   handleUsernameSubmit = () => {
@@ -439,7 +524,7 @@ this.socket.on('error_message', (msg) => {
   };
 
 
-  joinLobby = (roomName, providedPassword = null) => {
+  joinLobby = (roomName: string, providedPassword: string | null = null) => {
     const { username, selectedSkin, joinPassword } = this.state;
     const password = providedPassword || joinPassword;
 
@@ -479,15 +564,16 @@ this.socket.on('error_message', (msg) => {
 };
 
   // Ein Tipp pro Runde: sofort an den Server, danach gesperrt
-  onChangeDropdown = (e, { value }) => {
+  onChangeDropdown = (e: React.SyntheticEvent<HTMLElement>, { value }: DropdownProps) => {
     if (this.state.guessLocked || !value) return;
-    this.setState({ userGuess: value, guessLocked: true });
+    // shortcut: single-select Dropdown liefert string, resolve in step 2
+    this.setState({ userGuess: value as string, guessLocked: true });
     this.socket.emit('userGuess', { guess: value });
   };
 
-  onSubmit(e) { }
+  onSubmit() { }
 
-  startGame(e) {
+  startGame() {
     this.socket.emit('resetGameAndPoints');
     this.socket.emit('startGameAndHideButton');
     this.socket.emit('startGame');
@@ -518,6 +604,7 @@ this.socket.on('error_message', (msg) => {
     });
   }
 
+  // shortcut: nur aufgerufen wenn gameBefore !== '', resolve in step 2
   renderResult() {
     return (
       <div style={{ marginTop: '5px', width: '300px', backgroundColor: "#1a1a1d" }}>
@@ -525,10 +612,10 @@ this.socket.on('error_message', (msg) => {
           <Label style={{ backgroundColor: "#2b2b33", color: "#FFFFF0" }}>Last game info</Label>
           <br />
           <br />
-          <b>Game: </b> {this.state.gameBefore.game}
+          <b>Game: </b> {(this.state.gameBefore as GameInfo).game}
           <br />
           <br />
-          <b>Gameseries: </b> {this.state.gameBefore.series}
+          <b>Gameseries: </b> {(this.state.gameBefore as GameInfo).series}
           <br />
           <br />
           <b>Song: </b> {this.state.songBefore}
@@ -537,12 +624,13 @@ this.socket.on('error_message', (msg) => {
     );
   }
 
-  handleSkinSelect = (skinUrl) => {
+  handleSkinSelect = (skinUrl: string) => {
     this.setState({ selectedSkin: skinUrl });
   };
 
-  handlePageChange = (e, { activePage }) => {
-    this.setState({ activePage });
+  handlePageChange = (e: React.MouseEvent<HTMLAnchorElement>, { activePage }: PaginationProps) => {
+    // shortcut: Pagination liefert hier immer number, resolve in step 2
+    this.setState({ activePage: activePage as number });
   };
 
 
@@ -552,7 +640,7 @@ this.socket.on('error_message', (msg) => {
   render() {
 
     
-  const {showWinnerPodium, animatingPlayerIds, username, activePage, itemsPerPage, skins, selectedSkin, message, chatMessages, winners, winnerInfo, guesses, clients, points, countdownPlaying, remainingTime, loadingNextSong, selectedsong, connectedClients, showModal, winnerUsernames, winnerPoints, circleProgress, isPaused, roundCount, maxRounds, showLobbyModal, showUsernamePopup, availableLobbies } = this.state;
+  const {showWinnerPodium, animatingPlayerIds, username, activePage, itemsPerPage, skins, selectedSkin, message, chatMessages, winnerInfo, guesses, countdownPlaying, remainingTime, selectedsong, connectedClients, showModal, circleProgress, isPaused, roundCount, maxRounds, showLobbyModal, showUsernamePopup, availableLobbies } = this.state;
   console.log("RENDER - Clients:", connectedClients, "LobbyModal:", showLobbyModal);
 
   const isHost = connectedClients.length > 0 && connectedClients[0].id === this.socket.id;
@@ -569,7 +657,7 @@ this.socket.on('error_message', (msg) => {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentSkins = skins.slice(indexOfFirstItem, indexOfLastItem);
 
-  let renderResultElement = this.state.gameBefore !== '' ? this.renderResult() : null;
+  const renderResultElement = this.state.gameBefore !== '' ? this.renderResult() : null;
 
   // PHASE 1: Username & Skin Auswahl
   if (showWinnerPodium) return this.renderWinnerPodium();
@@ -676,6 +764,7 @@ this.socket.on('error_message', (msg) => {
             )}
             <iframe
               id="youtube-video"
+              title="youtube-video"
               className={this.state.showVideo ? "video-frame-visible" : "video-frame-hidden"}
               src={`${selectedsong.video}${selectedsong.video?.includes('?') ? '&' : '?'}enablejsapi=1&version=3`}
               frameBorder="0" allow="autoplay; encrypted-media;"

@@ -1,11 +1,18 @@
 import React, { Component } from 'react'
 import { Menu, Dropdown } from 'semantic-ui-react'
+import type { MenuItemProps } from 'semantic-ui-react'
 import { Link } from 'react-router-dom'
 
-export default class MenuExampleContentProp extends Component {
-  state = {}
+type Props = Record<string, never>
 
-  handleItemClick = (e, { name }) => this.setState({ activeItem: name })
+interface State {
+  activeItem?: string
+}
+
+export default class MenuExampleContentProp extends Component<Props, State> {
+  state: State = {}
+
+  handleItemClick = (_e: React.MouseEvent<HTMLAnchorElement>, { name }: MenuItemProps) => this.setState({ activeItem: name })
 
   render() {
     const { activeItem } = this.state

@@ -1,13 +1,55 @@
 import React, { Component } from 'react'
-import { Form, GridRow, Label, Grid, Icon, Input, Message, Header, Button, Visibility, Card, Image, GridColumn, Segment } from 'semantic-ui-react'
+import { Form, Label, Grid, Icon, Card, Image, GridColumn, Segment } from 'semantic-ui-react'
+import type { DropdownProps } from 'semantic-ui-react'
 import { CountdownCircleTimer } from 'react-countdown-circle-timer'
 import axios from 'axios';
 import { API_URL } from '../config';
 import "../Timer.css";
 
 
-export default class ApiForm extends Component {
-  constructor(props) {
+interface Song {
+  name: string
+  link: string
+}
+
+interface MusicEntry {
+  game: string
+  series: string
+  songs: Song[]
+}
+
+interface DropdownOption {
+  key: string
+  text: string
+  value: string
+}
+
+type Props = Record<string, never>
+
+interface State {
+  musicData: MusicEntry[]
+  iconcolor: string
+  icon: string
+  video: string
+  userGuess: string
+  dropdownData: string[]
+  dropdownOptions: DropdownOption[]
+  currentGame: MusicEntry | ''
+  gameBefore: MusicEntry | ''
+  songBefore: string
+  points: number
+  timer: number
+  totalSongs: number
+  guessingRate: number
+  countdownPlaying: boolean
+  checkRemainingTime: boolean
+  skin: number | string
+  // shortcut: wird nur in componentWillUnmount gesetzt, sonst nie gelesen, resolve in step 2
+  game?: string
+}
+
+export default class ApiForm extends Component<Props, State> {
+  constructor(props: Props) {
     super(props)
 
     //Initialisierung der Funktionen um den Input zu akzeptieren
@@ -40,16 +82,16 @@ export default class ApiForm extends Component {
     //Random Skin wird gesetzt
     this.setState({ skin: "./skins/" + Math.floor(Math.random() * (4 - 1) + 1) + ".png" })
     //Get Request für alle Daten
-    axios.get(`${API_URL}/getAll`)
+    axios.get<MusicEntry[]>(`${API_URL}/getAll`)
       .then(res => {
         this.setState({ musicData: res.data });
 
         //Alle Daten werden in ein Objekt abgespeichert
-        for (var i = 0; i < this.state.musicData.length; i++) {
+        for (let i = 0; i < this.state.musicData.length; i++) {
           this.state.dropdownData.push(this.state.musicData[i].game)
         }
          //DropdownOptions wird in die richtige Form gebracht und alle Daten hineingegeben
-        for (var j = 0; j < this.state.dropdownData.length; j++) {
+        for (let j = 0; j < this.state.dropdownData.length; j++) {
           this.state.dropdownOptions.push({ key: this.state.dropdownData[j], text: this.state.dropdownData[j], value: this.state.dropdownData[j] })
         }
         //Random Song wird geladen
@@ -73,27 +115,28 @@ export default class ApiForm extends Component {
   }
 
   //Sleep Funktion für den Timer
-  sleep(time) {
-    return new Promise((resolve) => setTimeout(resolve, time)
+  sleep(time: number) {
+    return new Promise<void>((resolve) => setTimeout(resolve, time)
     )
   }
 
   //Funktion für random Song
   randomSong(){
     //Random Variablen für den Song
-    var k = Math.floor(Math.random() * this.state.musicData.length);
-    var p = Math.floor(Math.random() * this.state.musicData[k].songs.length);
+    const k = Math.floor(Math.random() * this.state.musicData.length);
+    const p = Math.floor(Math.random() * this.state.musicData[k].songs.length);
     //Link der gerendert wird
     this.setState({ video: "https://www.youtube.com/embed/" + this.state.musicData[k].songs[p].link + "?start=10&autoplay=1&showinfo=0&loop=1", currentGame: this.state.musicData[k], countdownPlaying: true })
     this.sleep(20000).then(() => {
 
      //Punkt wird vergeben, wenn das eingebene Spiel gleich ist, wie das vom gerenderten Song
-      if (this.state.userGuess == this.state.currentGame.game) {
+      // shortcut: currentGame ist hier immer gesetzt (oben in randomSong), resolve in step 2
+      if (this.state.userGuess == (this.state.currentGame as MusicEntry).game) {
         this.setState({ points: this.state.points + 1 })
       }
 
       //Alle Daten werden dementsprechend gesetzt; gamebefore ist für die Song info
-      this.setState({ gameBefore: this.state.currentGame, songBefore: this.state.currentGame.songs[p].name, totalSongs: this.state.totalSongs + 1 })
+      this.setState({ gameBefore: this.state.currentGame, songBefore: (this.state.currentGame as MusicEntry).songs[p].name, totalSongs: this.state.totalSongs + 1 })
       this.setState({ guessingRate: Math.round(((this.state.points / this.state.totalSongs) * 100 + Number.EPSILON) * 100) / 100 })
       this.setState({ iconcolor: 'grey', checkRemainingTime: true })
 
@@ -102,14 +145,16 @@ export default class ApiForm extends Component {
 
   //Game info wird links am Bildschirm gerendert
   renderResult() {
+    // shortcut: wird nur aufgerufen wenn gameBefore gesetzt ist (siehe render), resolve in step 2
+    const gameBefore = this.state.gameBefore as MusicEntry
     return (
       <div>
         <Label>Last game info</Label>
         <Segment compact>
-          Game: <b>{this.state.gameBefore.game}</b>
+          Game: <b>{gameBefore.game}</b>
           <br></br>
           <br></br>
-          Gameseries: <b>{this.state.gameBefore.series}</b>
+          Gameseries: <b>{gameBefore.series}</b>
           <br></br>
           <br></br>
           Song: <b>{this.state.songBefore}</b>
@@ -125,10 +170,11 @@ export default class ApiForm extends Component {
   }
 
 
-  onChangeDropdown = (e, { value }) => this.setState({ userGuess: value })
+  // shortcut: Dropdown liefert hier immer einen string (selection, nicht multiple), resolve in step 2
+  onChangeDropdown = (_e: React.SyntheticEvent<HTMLElement>, { value }: DropdownProps) => this.setState({ userGuess: value as string })
 
   //Zeit wird mitten im Timer gerendert
-  renderTime = ({ remainingTime }) => {
+  renderTime = ({ remainingTime }: { remainingTime: number }) => {
 
     if (remainingTime === 0) {
       return <div className="timer">Next song is loading...</div>;
@@ -231,6 +277,7 @@ export default class ApiForm extends Component {
                   </Card.Description>
                 </Card.Content>
                 <Card.Content extra>
+                  {/* eslint-disable-next-line jsx-a11y/anchor-is-valid -- shortcut: <a> ohne href nur fuer Semantic-Styling, resolve in step 2 */}
                   <a>
                     <Icon name='game' />
                     Guessing rate: {this.state.guessingRate}%
@@ -247,7 +294,7 @@ export default class ApiForm extends Component {
 
 
             {/*Unsichtbares Youtube Video */}
-        <iframe width="0" height="0" src={this.state.video} title="YouTube video player" frameborder="0" allow="autoplay; encrypted-media;" allowfullscreen></iframe>
+        <iframe width="0" height="0" src={this.state.video} title="YouTube video player" frameBorder="0" allow="autoplay; encrypted-media;"></iframe>
       </div>
     )
   }
