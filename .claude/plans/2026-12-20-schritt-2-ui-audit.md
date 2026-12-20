@@ -40,7 +40,7 @@ Der Orchestrator mergt jeden Worktree nach `dev`, lässt die ganze Suite laufen 
 - Der User merged nach `main`, der Repo-Verantwortliche stellt Vercel und Render laut `docs/deployment.md` um. Danach eine Runde zu zweit spielen, mit Treffer.
 
 ## Verifikation (beide Schritte)
-- `npx playwright test` gegen localhost mit `VMQ_test`
+- `npx playwright test` gegen localhost mit der Speicher-DB
 - `npm run lint`, `npx tsc --noEmit`, `npx vitest run`
 - `node --test` in `server/` und `socketio-server/`
 - `npm run build`

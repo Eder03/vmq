@@ -11,17 +11,29 @@ Schritt 2: [2026-12-20-schritt-2-ui-audit.md](2026-12-20-schritt-2-ui-audit.md)
 - Claude ist Orchestrator: baut die Vite-Basis selbst, verteilt danach die Dateikonvertierung an Subagents (direkt auf `dev`, jeder Agent bekommt disjunkte Dateien), reviewt jeden Diff und lässt nach jedem Block Playwright laufen.
 - Ein Subagent prüft parallel die Dependencies (`npm outdated` und `npm audit` in allen drei package.json, die React-19-Tauglichkeit für Schritt 2) und liefert einen Bericht, ohne etwas zu ändern.
 
-### 1.1 Test-DB
-- `server/db/conn.js`: DB-Name aus `process.env.DB_NAME`, Default `"VMQ"`. Damit ändert sich nichts am Verhalten.
-- Kopie mit `mongodump --db VMQ` und `mongorestore --nsFrom 'VMQ.*' --nsTo 'VMQ_test.*'` (der User führt das aus, weil Atlas-Zugang nötig ist; der Befehl kommt in `docs/deployment.md`). Lokal setzt `config.env` dann `DB_NAME=VMQ_test`.
-- Klären, ob der Socket-Server die Songs über den Express-Server holt oder direkt. Falls direkt, gilt dort dasselbe.
+### 1.1 Test-DB (ohne Atlas-Zugang)
+- Es gibt nur eine Collection: `VMQ.Music`. `GET https://vmq.onrender.com/getAll` liefert sie komplett und öffentlich.
+- `mongodb-memory-server` als devDependency. Das Paket startet eine echte MongoDB nur für die Tests, ohne Installation.
+- Script `e2e/seed.ts`:
+  - holt `/getAll` **nur lesend**, einmal, und cacht das Ergebnis in `e2e/.cache/music.json` (gitignored, damit keine Lösungsliste ins Repo kommt)
+  - wandelt `_id` in `ObjectId` um
+  - schreibt alles nach `VMQ.Music` in der Speicher-DB
+- Playwright `globalSetup`:
+  - startet die Speicher-DB und seedet sie
+  - startet `server/` mit `ATLAS_URI=<memory-uri>` und einem lokalen Port
+  - startet den Socket-Server
+  - startet Vite
+- Damit lokal alles gegen die Speicher-DB läuft, kommen die hart codierten URLs in Env-Variablen. Die Defaults bleiben die Live-URLs, für Live ändert sich also nichts:
+  - Frontend: `https://vmq.onrender.com/...` → `VITE_API_URL`, Socket-URL → `VITE_SOCKET_URL`
+  - `socketserver.js`: `/getAll`-URL → `API_URL`
+- Die Live-DB wird nie beschrieben. Kein Atlas-Zugang nötig, kein Drizzle (kann kein MongoDB).
 
 ### 1.2 Baseline: Playwright gegen die **alte** App
 - `@playwright/test` als devDependency, Tests in `e2e/`. Abgedeckt werden:
   - Startseite lädt
   - Singleplayer: eine Runde mit Tipp
   - Multiplayer mit 2 Browser-Contexts: Lobby, Treffer, Punkte
-  - Spiel und Song hinzufügen gegen `VMQ_test`
+  - Spiel und Song hinzufügen gegen die Speicher-DB
 - Tests über Rollen und Texte finden, nicht über CSS-Klassen, damit sie den Redesign überstehen.
 - Ergebnis als Abschnitt „Baseline“ in `docs/tests/2026-12-19-testphase-1.md` eintragen (Datum, grün/rot, Auffälligkeiten). Reports und Screenshots kommen nicht ins Repo (`.gitignore`).
 
@@ -58,7 +70,7 @@ Ist- und Soll-Stand für den Repo-Verantwortlichen:
 - Vercel: Framework Vite, Build `npm run build`, Output `dist`. `CI`-Variable nicht nötig.
 - Render: Node >= 22.18, Start-Commands der beiden Server, `DB_NAME`.
 - Server und Frontend gemeinsam deployen.
-- Befehl für die Kopie der Test-DB.
+- Neue Env-Variablen (`VITE_API_URL`, `VITE_SOCKET_URL`, `API_URL`), Defaults sind die Live-URLs.
 
 ### Fertig, wenn
 - Playwright zeigt dasselbe Ergebnis wie die Baseline, im Testlog festgehalten.
@@ -70,7 +82,7 @@ Ist- und Soll-Stand für den Repo-Verantwortlichen:
 ---
 
 ## Verifikation (beide Schritte)
-- `npx playwright test` gegen localhost mit `VMQ_test`
+- `npx playwright test` gegen localhost mit der Speicher-DB
 - `npm run lint`, `npx tsc --noEmit`, `npx vitest run`
 - `node --test` in `server/` und `socketio-server/`
 - `npm run build`

@@ -9,7 +9,7 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 | 20.12.2026 | Einstellungen in Phase 1: nur Sprache (EN/DE, i18n). Bewegung reduzieren und Sound kommen später | i18n gehört zum Fundament, der Rest von F26 ist Feature |
 | 20.12.2026 | React 18 in Schritt 1, React 19 am Ende von Schritt 2 | Semantic UI nutzt `findDOMNode` (via `@fluentui/react-component-ref`), das React 19 entfernt hat |
 | 20.12.2026 | Electron fliegt raus. CI streng: ESLint `--max-warnings 0`, `tsc --noEmit`, alle Tests | Alte Electron-Clients brechen seit F08 ohnehin; Fehler in CI statt beim Deploy finden |
-| 20.12.2026 | Test-DB = Kopie in Atlas (`VMQ_test`, gewählt über `DB_NAME`). Kein Drizzle, kein Swagger | Drizzle kann nur SQL, nicht MongoDB; TS-Typen dokumentieren die 8 REST-Routen |
+| 20.12.2026 | Test-DB = `mongodb-memory-server`, einmal **lesend** von `https://vmq.onrender.com/getAll` geseedet, Cache gitignored. API-/Socket-URLs per Env-Variable (Default Live). Kein Drizzle, kein Swagger | Kein Atlas-Zugang; Drizzle kann nur SQL, nicht MongoDB; Live-DB wird nie beschrieben |
 | 20.12.2026 | Gearbeitet wird direkt auf `dev`, ohne Feature-Branches. Branches/Worktrees nur auf ausdrückliche Ansage, nach dem Merge löschen | User-Vorgabe; weniger Branch-Verwaltung |
 | 20.12.2026 | Agents pushen und mergen **nur nach `dev`**. Nach `main` merged ausschließlich der User | User-Vorgabe; `main` ist der Release-Stand |
 | 20.12.2026 | Backlog in Phasen 0–6: Fair Play → Fundament → Wow-Update → Lobby → Content & Accounts → Extras → Battle Royale (siehe `docs/user-stories.md`) | Security zuerst, dann sichtbarer Design-Fortschritt; Login später |

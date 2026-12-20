@@ -14,7 +14,6 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 ## Next
 
 1. Schritt 1 starten, beginnend mit 1.1 Test-DB und 1.2 Playwright-Baseline gegen die alte App.
-2. User: `VMQ_test` per mongodump/mongorestore anlegen (Befehl im Plan 1.1), `DB_NAME=VMQ_test` in `server/config.env`.
 
 ## Offene Fragen an den User
 
