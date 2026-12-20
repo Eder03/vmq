@@ -22,7 +22,7 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 - Warum: Phase 1 Fundament, Vercel-Build war mit CRA kaputt.
 - Offene TODOs:
   - **Deploy:** Vercel (Vite, `dist`) und Render (Start-Commands `npm start`, Node >= 22.18) umstellen, siehe `docs/deployment.md`. Alle drei zusammen deployen.
-  - Die CI läuft erst nach dem Push auf GitHub. Lokal ist alles grün, auf GitHub ungeprüft.
+  - CI auf GitHub ist grün (erster Lauf nach dem Push).
   - Schritt 2: 29 `shortcut:` auflösen, auf `createRoot` umstellen (Achtung Batching, siehe learnings).
   - Bugs, die die Agents gefunden und nicht gefixt haben:
     - `/approveGame` und `/del` ohne Auth (Leitplanke d)
