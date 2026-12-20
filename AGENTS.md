@@ -31,6 +31,11 @@ In `inbox/` werfen Devs rohen Kontext ab (Screenshots, Notizen, Dokumente). Lieg
 ## Code-Konventionen
 
 - Code, Bezeichner, Commit-Messages: Englisch. UI-Texte zuerst Englisch, Deutsch per Spracheinstellung (i18n); keine Sprachmischung auf einem Screen.
+- Commit-Messages nach [Conventional Commits](https://www.conventionalcommits.org): `<typ>(<scope>): <was passiert>`. Das Präfix zeigt sofort, um welche Art von Änderung es geht. Der Scope ist optional (`client`, `server`, `game-server`, `e2e`).
+  - `feat` neues Feature, `fix` Bugfix, `refactor` Umbau ohne Verhaltensänderung
+  - `test` Tests, `docs` Doku, `ci` Workflows
+  - `build` Build-Tooling und Dependencies, `chore` Sonstiges (Memory, Config)
+  - Beispiel: `feat(game-server): settle points only when the timer ends`.
 - Neue Dateien in TypeScript (`.ts`/`.tsx`). Bestehende JS-Dateien nur migrieren, wenn man sie ohnehin anfasst.
 - Scope klein halten: nur ändern, was die Aufgabe braucht.
 - UI und Design folgen [docs/PRODUCT.md](docs/PRODUCT.md) und [docs/DESIGN.md](docs/DESIGN.md). Der Stack dort ist entschieden (Vite + React 18 ab Phase 1). Eine Library kommt mit dem ersten Screen, der sie braucht; Libraries außerhalb dieser Liste nur nach Rückfrage.
