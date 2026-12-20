@@ -8,7 +8,11 @@ test('parseISO8601Duration reads minutes and seconds', () => {
   assert.equal(parseISO8601Duration('PT3M'), 180);
 });
 
-// Current behavior kept: hours are not parsed (the regex has no H group).
-test('parseISO8601Duration ignores hours', () => {
-  assert.equal(parseISO8601Duration('PT1H2M3S'), 0);
+test('parseISO8601Duration reads hours', () => {
+  assert.equal(parseISO8601Duration('PT1H2M3S'), 3723);
+  assert.equal(parseISO8601Duration('PT2H'), 7200);
+});
+
+test('parseISO8601Duration returns 0 for unparsable input', () => {
+  assert.equal(parseISO8601Duration('garbage'), 0);
 });

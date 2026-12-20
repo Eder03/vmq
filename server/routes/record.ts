@@ -3,6 +3,7 @@ import express from "express";
 import * as dbo from "../db/conn.ts";
 import type { AnyError, InsertOneResult, UpdateResult, Document } from "mongodb";
 import { toMusicDoc } from "../music.ts";
+import { sendDbError } from "./dbError.ts";
 
 // Wird genutzt um die API Endpoint Routen zu setzen und sich zu verbinden
 const recordRoutes = express.Router();
@@ -15,7 +16,7 @@ recordRoutes.route("/getAll").get(function (req, res) {
     .collection("Music")
     .find().sort({game: 1}).collation({locale: "en"})
     .toArray(function (err, result) {
-      if (err) throw err;
+      if (err) return sendDbError(res, err);
       res.json(result);
     });
 });
@@ -27,7 +28,7 @@ recordRoutes.route("/getGames").get(function (req, res) {
     .collection("Music")
     .find().sort({game: 1}).project({game:1, _id:0})
     .toArray(function (err, result) {
-      if (err) throw err;
+      if (err) return sendDbError(res, err);
       res.json(result);
     });
 });
@@ -38,7 +39,7 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     const musicObj = toMusicDoc(req.body);
     //InsertOne
     db_connect.collection("Music").insertOne(musicObj, function (err?: AnyError, res?: InsertOneResult) {
-      if (err) throw err;
+      if (err) return sendDbError(response, err);
       response.json(res);
     });
   });
@@ -58,7 +59,7 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     db_connect
       .collection("Music")
       .updateOne(myquery, newvalues, function (err, res) {
-        if (err) throw err;
+        if (err) return sendDbError(response, err);
         console.log("1 document updated");
         response.json(res);
       });
@@ -89,7 +90,7 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     db_connect
       .collection("Music")
       .updateOne(myquery, newvalues, function (err, res) {
-        if (err) throw err;
+        if (err) return sendDbError(response, err);
         console.log("1 song edited");
         response.json(res);
       });
@@ -115,7 +116,7 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     db_connect
       .collection("Music")
       .updateOne(myquery, newvalues, function (err, res) {
-        if (err) throw err;
+        if (err) return sendDbError(response, err);
         console.log("1 game info updated");
         response.json(res);
       });
@@ -135,9 +136,8 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     db_connect
       .collection("Music")
       .updateMany(myquery, newvalues, function (err?: AnyError, res?: UpdateResult | Document) {
-        if (err) throw err;
-        // shortcut: res is set whenever err is not (driver contract), resolve in step 2
-        console.log(res!.modifiedCount + " games succesfully approved");
+        if (err) return sendDbError(response, err);
+        console.log(res?.modifiedCount + " games succesfully approved");
         response.json(res);
       });
   });
@@ -149,7 +149,7 @@ recordRoutes.route("/addMusic").post(function (req, response) {
     //Alle Spiele, wo approved false ist
     const myquery = { approved: false};
     db_connect.collection("Music").deleteMany(myquery, function (err, obj) {
-      if (err) throw err;
+      if (err) return sendDbError(response, err);
       console.log("1 document deleted");
       response.json(obj);
     });

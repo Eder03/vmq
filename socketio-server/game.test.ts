@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners } from './game.ts';
+import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners, validateName } from './game.ts';
 
 const zelda = {
   game: 'The Legend of Zelda: Breath of the Wild',
@@ -90,4 +90,13 @@ test('winners returns every player with the top score', () => {
   ];
   assert.deepEqual(winners(clients).map((c) => c.id), ['b', 'c']);
   assert.deepEqual(winners([]), []);
+});
+
+test('validateName accepts trimmed 1-24 char strings only', () => {
+  assert.equal(validateName('  Ann '), 'Ann');
+  assert.equal(validateName('a'.repeat(24)), 'a'.repeat(24));
+  assert.equal(validateName('a'.repeat(25)), null);
+  assert.equal(validateName('   '), null);
+  assert.equal(validateName(42), null);
+  assert.equal(validateName(undefined), null);
 });

@@ -67,3 +67,10 @@ export function winners<T extends Player>(players: T[]): T[] {
   const top = Math.max(...players.map((p) => p.points));
   return players.filter((p) => p.points === top);
 }
+
+// Trust boundary for usernames and room names: trimmed string of 1-24 chars, else null.
+export function validateName(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const name = value.trim();
+  return name.length >= 1 && name.length <= 24 ? name : null;
+}
