@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-20 – Codex – dev-eder
+- Der Countdown leert sich in beiden Spielmodi ab 12 Uhr im Uhrzeigersinn. Test für die Richtung ergänzt. Keine offenen Punkte.
+
+## 2026-12-20 – Codex – dev-eder
 - Standardlogo mit Paimon links im Genshin-Theme. Neues Nachtpanorama ohne Figuren auf beiden Formularseiten und im Multiplayer.
 - Sterne reagieren auf die Maus. Chromium auf Desktop und Mobil mit und ohne reduzierte Bewegung geprüft.
 - Offen bleibt die Rechteprüfung vor Veröffentlichung.
