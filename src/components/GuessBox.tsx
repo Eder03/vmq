@@ -1,0 +1,80 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Command } from 'cmdk';
+import Fuse from 'fuse.js';
+import { Check, Search } from 'lucide-react';
+import { useT } from '../i18n';
+import { cn } from '../lib/utils';
+
+interface Props {
+  options: string[];
+  onSubmit: (value: string) => void;
+  /** Set by the parent after a submit; reset it for the next round. */
+  locked?: boolean;
+  label?: string;
+  /** Focus the box whenever it is (un)locked for a new round. */
+  focusOnRound?: boolean;
+}
+
+// Core input (DESIGN.md, Guess Box). Also used to pick a game in the add flow.
+export default function GuessBox({ options, onSubmit, locked = false, label, focusOnRound }: Props) {
+  const { t } = useT();
+  const id = useId();
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (focusOnRound && !locked) inputRef.current?.focus(); }, [focusOnRound, locked]);
+  const [wasLocked, setWasLocked] = useState(locked);
+  if (locked !== wasLocked) {
+    // New round: parent unlocked, start empty again.
+    setWasLocked(locked);
+    if (!locked) { setQuery(''); setPicked(''); }
+  }
+  const fuse = useMemo(() => new Fuse(options, { threshold: 0.4, ignoreLocation: true }), [options]);
+  const matches = query.trim() ? fuse.search(query, { limit: 8 }).map((r) => r.item) : [];
+
+  const submit = (value: string) => {
+    setPicked(value);
+    setQuery(value);
+    onSubmit(value);
+  };
+
+  return (
+    <Command shouldFilter={false} label={label ?? t('guess.label')} className="relative w-full">
+      <label htmlFor={id} className="sr-only">{label ?? t('guess.label')}</label>
+      <div
+        className={cn(
+          'flex h-14 items-center gap-3 rounded-pill border border-line bg-surface-raised px-5 focus-within:border-pulse',
+          locked && 'opacity-70',
+        )}
+      >
+        {locked ? <Check className="size-5 text-hit" aria-hidden /> : <Search className="size-5 text-ink-muted" aria-hidden />}
+        <Command.Input
+          id={id}
+          value={query}
+          onValueChange={setQuery}
+          disabled={locked}
+          ref={inputRef}
+          placeholder={t('guess.placeholder')}
+          onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+          className="h-full w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
+        />
+      </div>
+      {locked && picked && <p className="mt-2 text-small text-ink-muted">{t('guess.locked', { game: picked })}</p>}
+      {!locked && query.trim() && (
+        <Command.List className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-md border border-line bg-surface-raised p-1">
+          <Command.Empty className="px-4 py-3 text-ink-muted">{t('guess.empty')}</Command.Empty>
+          {matches.map((game) => (
+            <Command.Item
+              key={game}
+              value={game}
+              onSelect={() => submit(game)}
+              className="cursor-pointer rounded-sm px-4 py-3 data-[selected=true]:bg-pulse/15 data-[selected=true]:text-ink"
+            >
+              {game}
+            </Command.Item>
+          ))}
+        </Command.List>
+      )}
+    </Command>
+  );
+}

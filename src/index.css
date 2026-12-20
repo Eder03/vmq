@@ -1,13 +1,62 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/onest";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
+
+/* Single source of colors, radii and fonts: docs/DESIGN.md frontmatter. */
+@theme {
+  --color-void: #07060B;
+  --color-abyss: #0E0C16;
+  --color-surface: #15121F;
+  --color-surface-raised: #1E1A2C;
+  --color-line: #2C2740;
+  --color-ink: #F4EFE3;
+  --color-ink-muted: #A9A3B8;
+  --color-ink-faint: #6E6882;
+  --color-signal: #FF4F45;
+  --color-pulse: #2EE6FF;
+  --color-volt: #A35BFF;
+  --color-hit: #7CFF6B;
+  --color-miss: #FF2E63;
+  --color-streak: #FFB23E;
+  --color-gold: #FFD45E;
+  --color-silver: #D6DCE8;
+  --color-bronze: #E08A4F;
+
+  --font-display: "Unbounded Variable", system-ui, sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-hud: "Chakra Petch", ui-monospace, monospace;
+
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1;
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.1;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+  --text-hud: 1.25rem;
+  --text-hud--line-height: 1;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --shadow-glow-sm: 0 0 12px color-mix(in oklab, var(--color-signal) 35%, transparent);
+  --shadow-glow-md: 0 0 24px color-mix(in oklab, var(--color-signal) 45%, transparent);
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-void text-ink font-sans text-body antialiased min-h-dvh; }
+  :focus-visible { outline: 2px solid var(--color-pulse); outline-offset: 2px; box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-pulse) 30%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
