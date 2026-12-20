@@ -259,6 +259,10 @@ socket.on('getLobbies', () => {
   // 2. Lobby erstellen
 // Im Server: socket.on('createLobby', ...)
 socket.on('createLobby', (data) => {
+    // Ungültige Payload darf den Server nicht abstürzen lassen
+    if (!data || typeof data !== 'object' || typeof data.roomName !== 'string' || !data.roomName.trim()) {
+        return socket.emit('error_message', 'Ungültiger Lobby-Name');
+    }
     const { roomName, password, rounds, username, skin } = data;
     
     // 1. Check ob Name existiert (Case-Insensitive)
@@ -311,8 +315,10 @@ socket.on('createLobby', (data) => {
 });
 
   // 3. Lobby beitreten
- socket.on('joinLobby', ({ roomName, password, username, skin }) => {
-    const room = rooms[roomName];
+ socket.on('joinLobby', (data) => {
+    if (!data || typeof data !== 'object') return socket.emit('error_message', 'Lobby nicht gefunden');
+    const { roomName, password, username, skin } = data;
+    const room = Object.prototype.hasOwnProperty.call(rooms, roomName) ? rooms[roomName] : undefined;
     if (!room) return socket.emit('error_message', 'Lobby nicht gefunden');
     if (room.password && room.password !== password) return socket.emit('error_message', 'Falsches Passwort');
 
@@ -413,8 +419,9 @@ socket.on('createLobby', (data) => {
 });
 
   // Nur der Server prüft und punktet. An den Raum geht bis zur Auflösung nur der Status (F08, F38).
-  socket.on('userGuess', ({ guess } = {}) => {
+  socket.on('userGuess', (payload) => {
     try {
+      const guess = payload && typeof payload === 'object' ? payload.guess : undefined;
       const room = rooms[socket.roomName];
       const client = room && room.clients.find(c => c.id === socket.id);
       if (!client || !room.round) return;
