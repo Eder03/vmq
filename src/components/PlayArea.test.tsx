@@ -11,7 +11,9 @@ it('allows replacement guesses and reveals the same non-interactive player', asy
   const box = screen.getByRole('combobox');
   await userEvent.type(box, 'halo{Enter}');
   expect(screen.queryByRole('listbox')).toBeNull();
-  await userEvent.clear(box);
+  await userEvent.click(box);
+  expect(box).toHaveValue('');
+  expect(screen.getByText(/Halo/)).toBeInTheDocument();
   await userEvent.type(box, 'mario{Enter}');
   expect(onGuess.mock.calls).toEqual([['Halo'], ['Mario']]);
   rerender(<PlayArea {...props} remaining={0} locked reveal />);

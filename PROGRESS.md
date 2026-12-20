@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-20 – Codex – dev
+- Erneuter Klick leert die Suche, der letzte gewählte Tipp bleibt gültig. Skins in der Auswahl vollständig eingepasst.
+- Zwei lokale Chromium-Spieler mit Testdaten und echtem Socket-Server auf dev. Falsch → richtig ergab 1 Punkt, richtig → falsch 0 Punkte.
+- Offen bleibt der Render-Deploy. Der Stand von main (127d6b7) verwirft weitere Tipps.
+
+## 2026-12-20 – Codex – dev
 - Helles Design abgedunkelt und das weiße Logo mit Schatten abgesetzt.
 - Im Multiplayer zählt der letzte ausgewählte Tipp bis zum Timer-Ende. Bei der Auflösung läuft das Video ohne Klickziel weiter.
 - Offen bleibt ein Live-Test mit zwei Spielern und YouTube.

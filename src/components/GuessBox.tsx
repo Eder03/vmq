@@ -52,6 +52,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
           id={id}
           value={locked ? picked : query}
           onValueChange={setQuery}
+          onClick={() => { if (focusOnRound && query === picked) setQuery(''); }}
           disabled={locked}
           ref={inputRef}
           placeholder={t('guess.placeholder')}

@@ -37,7 +37,7 @@ export default function ProfileStep({ skins, skin, onSkin, username, onUsername,
               type="button" aria-pressed={skin === s.url} onClick={() => onSkin(s.url)}
               className={cn('w-full overflow-hidden rounded-md border-2 bg-surface-raised text-left', skin === s.url ? 'border-hit' : 'border-line')}
             >
-              <img src={s.url} alt={s.name} className="aspect-[5/3] w-full object-cover" />
+              <img src={s.url} alt={s.name} className="aspect-[5/3] w-full object-contain p-1" />
               <span className="block truncate px-3 py-2 text-small">{s.name}</span>
             </button>
           </li>

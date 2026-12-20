@@ -26,6 +26,8 @@ test('multiplayer: two players, lobby, hit and points', async ({ browser }) => {
   const game = await currentGame(host, 'iframe[title="YouTube video player"]');
   await pickOption(host, otherGame(game).game);
   await pickOption(guest, game.game);
+  await host.getByRole('combobox').click();
+  await expect(host.getByRole('combobox')).toHaveValue('');
   await pickOption(host, game.game);
   await pickOption(guest, otherGame(game).game);
 

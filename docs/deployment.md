@@ -23,6 +23,8 @@ Für den Repo-Verantwortlichen. Stand: Phase 1, Schritt 1 (Vite + React 18 + Typ
 
 ## Game-Server `socketio-server/` (Render, https://vmq-server.onrender.com)
 
+Für änderbare Tipps muss auch der Game-Server den Stand ab `49251ff` enthalten. Bei einer Vercel-Preview den aktiven Render-Commit prüfen. Der Server auf `127d6b7` nimmt nur den ersten Tipp an.
+
 | | Ist | Soll |
 | --- | --- | --- |
 | Node | >= 22.18 (seit F08) | >= 22.18 |
