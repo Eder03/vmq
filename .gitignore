@@ -137,3 +137,5 @@ config.env
 /test-results/
 /playwright-report/
 e2e/.cache/
+/build
+/dist

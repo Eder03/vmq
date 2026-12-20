@@ -2,6 +2,8 @@
 
 Fallen, in die wir (oder Claude) schon getappt sind. Neueste oben, eine bis zwei Zeilen pro Punkt.
 
+- **Windows Smart App Control blockiert unsignierte `mongod`-Binaries** (z. B. 8.3.16 von `mongodb-memory-server`, Fehler `spawn UNKNOWN`). Vor jeder Installation oder jedem Download den User fragen, er gibt sie frei. Ob 7.0.14 läuft, ist ungeprüft. (20.12.2026)
+- **Ohne `"type": "module"` lädt Playwright `.ts` als CommonJS, dann wirft `import.meta`.** Seit Vite ist der Root ESM, in `e2e/` deshalb `import.meta.dirname`. (20.12.2026)
 - **Vercel baut mit `CI=true`, dann macht `react-scripts build` jede ESLint-Warnung zum Fehler.** Darum scheitert das Deployment seit 4.10. Lokal nachstellen: `CI=true npm run build`. (20.12.2026)
 - **Semantic UI React läuft nicht unter React 19.** `@fluentui/react-component-ref` ruft `ReactDOM.findDOMNode` auf, das React 19 entfernt hat. (20.12.2026)
 - **Die API-URL `https://vmq.onrender.com` ist fest eingetragen**, im Frontend und in `socketserver.js` (13 Stellen). Für lokale Tests muss sie in Env-Variablen (Schritt 1.1). (20.12.2026)

@@ -5,19 +5,18 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 ## Status (20.12.2026)
 
 - Gearbeitet wird direkt auf `dev`. Nach `main` merged nur der User. Die gh-CLI ist nicht eingeloggt.
-- Vercel-Build scheitert (CRA + `CI=true`), wird bewusst nicht im alten Code gefixt (siehe decisions.md). Kein Deploy bis Phase 1 fertig.
-- Grill-Session erledigt, Phase 1 geplant:
-  - Schritt 1: `.claude/plans/2026-12-20-schritt-1-vite-ts.md` (Vite + React 18 + TS, Logik 1:1, Playwright-Baseline, CI, Test-DB, docs/deployment.md)
-  - Schritt 2: `.claude/plans/2026-12-20-schritt-2-ui-audit.md` (ganzes UI-Audit, i18n EN/DE, React 19)
-- Test-DB: `mongodb-memory-server`, einmal lesend von `https://vmq.onrender.com/getAll` geseedet (Cache gitignored). Kein Atlas-Zugang, kein Drizzle.
-- Risiko: Live-Multiplayer evtl. kaputt (Render-Server neu, Vercel-Frontend alt). 120 Dependabot-Warnungen offen.
-- Claude ist Orchestrator, Subagents konvertieren disjunkte Dateien (Schritt 1) bzw. je einen Screen im Worktree (Schritt 2).
+- Schritt 1 (`.claude/plans/2026-12-20-schritt-1-vite-ts.md`) läuft, **nichts committet**:
+  - 1.1: URLs in Env (`src/config.js` mit `REACT_APP_*`, `API_URL` in `socketserver.js`). `e2e/seed.ts`, `e2e/global-setup.ts` (Ports 5055/5056/3055), `playwright.config.ts`. Devdeps `@playwright/test`, `mongodb-memory-server`, `mongodb`. Chromium ist installiert.
+  - 1.2: Specs `e2e/{home,singleplayer,multiplayer,add}.spec.ts` geschrieben, **noch nie gelaufen**.
+- **Blocker:** Windows Smart App Control blockiert den unsignierten mongod 8.3.16. mongod 7.0.14 liegt in `~/.cache/mongodb-binaries/`, ungeprüft. Der User will vor jeder Installation gefragt werden.
+- Dependency-Bericht (Subagent): Nur semantic-ui-react blockiert React 19. `mongodb` 4.x in `server/` hat eine kritische Advisory (nur bei `mongodb+srv`). Durch das Entfernen von react-scripts und electron fällt fast alles im Root weg. Kommt noch nach docs.
 
 ## Next
 
-1. Schritt 1 starten, beginnend mit 1.1 Test-DB und 1.2 Playwright-Baseline gegen die alte App.
+1. Der User gibt mongod frei (7.0.14 per `MONGOMS_VERSION`, eine Allow-Regel, das signierte MSI oder Docker). Danach `npx playwright test` (Debug: `E2E_DEBUG=1`), Specs fixen, Baseline in `docs/tests/2026-12-19-testphase-1.md`, Commit 1.1+1.2.
+2. Mit 1.3 (Vite-Basis) und 1.4 (Subagents A–E) weitermachen.
 
 ## Offene Fragen an den User
 
-- PO bestätigt Prios F27–F39.
-- Login-Anbieter, öffentlich/privat, Budget Game-Server, Datenmodell (siehe `docs/anforderungen.md`).
+- mongod-Freigabe (siehe oben).
+- PO bestätigt Prios F27–F39. Login-Anbieter, Budget, Datenmodell (`docs/anforderungen.md`).

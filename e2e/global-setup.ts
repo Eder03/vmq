@@ -5,7 +5,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { seed } from './seed';
 
 export const PORTS = { api: 5055, socket: 5056, web: 3055 };
-const root = join(__dirname, '..');
+const root = join(import.meta.dirname, '..');
 
 function start(cwd: string, cmd: string, env: Record<string, string>): ChildProcess {
   const child = spawn(cmd, { cwd: join(root, cwd), shell: true, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -41,7 +41,7 @@ export default async function globalSetup() {
     start('socketio-server', 'node socketserver.js', { API_URL: api, PORT: String(PORTS.socket) }),
     start('', 'npm start', {
       PORT: String(PORTS.web), BROWSER: 'none',
-      REACT_APP_API_URL: api, REACT_APP_SOCKET_URL: `http://localhost:${PORTS.socket}`,
+      
       VITE_API_URL: api, VITE_SOCKET_URL: `http://localhost:${PORTS.socket}`,
     }),
   ];

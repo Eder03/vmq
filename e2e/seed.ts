@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MongoClient, ObjectId } from 'mongodb';
 
-const CACHE_DIR = join(__dirname, '.cache');
+const CACHE_DIR = join(import.meta.dirname, '.cache');
 const CACHE = join(CACHE_DIR, 'music.json');
 const LIVE = 'https://vmq.onrender.com/getAll';
 
