@@ -359,11 +359,11 @@ Decided (PO meeting and team, 20.12.2026). Introduced step by step from Phase 1 
 |---|---|
 | Components | shadcn/ui (Radix primitives), owned in repo, fully restyled |
 | Styling | Tailwind CSS v4 with `@theme` tokens |
-| Motion | Motion (`motion/react`) |
+| Motion | Motion (`motion/react`) (from Signature Moments, not in Phase 1) |
 | Icons | Lucide (`lucide-react`, already installed) |
-| FX components | Magic UI (shine border, border beam, number ticker, particles) |
-| Plexus background | tsParticles (slim bundle, `links`) |
-| Celebrations | canvas-confetti |
+| FX components | Magic UI (shine border, border beam, number ticker, particles) (from Signature Moments, not in Phase 1) |
+| Plexus background | tsParticles (slim bundle, `links`) (from Signature Moments, not in Phase 1) |
+| Celebrations | canvas-confetti (from Signature Moments, not in Phase 1) |
 | Search guess | shadcn Command (cmdk) + fuzzy matching (e.g. `fuse.js`) |
 | Fonts | Fontsource self-hosted |
 | SFX (opt-in) | use-sound (Howler) |

@@ -11,6 +11,18 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Claude Code – dev (Phase 1, Schritt 2 gestartet)
+- Gemacht: Schritt 2 neu geplant und gekürzt (Plan `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md`).
+- Warum: Token-Budget, und das Audit braucht React 19, Motion und i18next nicht.
+- **Bewusst offen (nicht in Schritt 2):**
+  - React-19-Upgrade: eigener Schritt nach dem Deploy (`.claude/plans/2026-12-20-react-19.md`)
+  - Motion, Magic UI, tsParticles, Konfetti: kommen mit den Signature Moments
+  - F26: nur der Sprachumschalter, die Schalter für Bewegung und Sound fehlen noch
+  - Auth für `/approveGame` und `/del` (Leitplanke d): braucht Login, Anbieter offen
+  - Solo lädt weiter `/getAll` für die Songwahl (kein Fair-Play-Thema). Der Audit-P1 „DB im Browser“ ist damit nur teilweise erledigt
+  - i18next: eigenes `t()` reicht, bis Plural- oder Datumsformate gebraucht werden
+- Offene TODOs: Punkte 1–7 des Plans.
+
 ## 2026-12-20 – Claude Code (Orchestrator + 5 Subagents) – dev (Phase 1, Schritt 1)
 - Gemacht: Schritt 1 nach Plan `.claude/plans/2026-12-20-schritt-1-vite-ts.md`:
   - Backend-URLs in Env-Variablen.

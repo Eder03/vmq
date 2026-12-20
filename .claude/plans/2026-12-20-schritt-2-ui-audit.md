@@ -1,5 +1,7 @@
 # Phase 1, Schritt 2: UI-Audit abarbeiten (Neon Arcade)
 
+> **Ersetzt** durch [lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md](lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md) (gekürzt am 20.12.2026: ohne React 19, Motion, Worktrees, i18next). Diese Datei bleibt als Referenz.
+
 ## Context
 Der Vercel-Build scheitert, weil CRA mit `CI=true` Lint-Warnungen als Fehler behandelt. Das ist schon seit 4.10. so. Vercel-Settings kann nur der Repo-Hauptverantwortliche ändern. Deshalb fixen wir den alten Code nicht, sondern bauen das Fundament gleich richtig um und testen lokal. Ziel des nächsten Deploys: Man soll sofort sehen, dass sich etwas getan hat, und neue Feature-Wünsche aus dem Feedback sollen danach schnell umsetzbar sein. Grundlage ist die Grill-Session vom 20.12.2026.
 Voraussetzung: [2026-12-20-schritt-1-vite-ts.md](2026-12-20-schritt-1-vite-ts.md) ist fertig.

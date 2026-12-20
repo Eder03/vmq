@@ -15,9 +15,11 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 
 ## Next
 
-1. Schritt 2: `.claude/plans/2026-12-20-schritt-2-ui-audit.md`. Dazu gehören die `shortcut:`-Stellen (`grep -rn "shortcut:"`), `createRoot` und die Bugliste in `PROGRESS.md`.
+1. Schritt 2 läuft nach `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md` (gekürzt, Komponenten einmal in `src/components/`). Bewusst offene Punkte stehen in PROGRESS.md.
+2. Danach React 19 (`.claude/plans/2026-12-20-react-19.md`).
 
 ## Offene Fragen an den User
 
+- Auth für `/approveGame` und `/del` braucht Login (Anbieter offen).
 - Deploy-Termin bzw. wann der Repo-Verantwortliche Vercel und Render umstellt.
 - PO bestätigt Prios F27–F39. Login-Anbieter, Budget, Datenmodell (`docs/anforderungen.md`).
