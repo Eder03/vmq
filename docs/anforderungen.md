@@ -2,7 +2,7 @@
 
 Dec 19, 2026 · @Simon
 
-> **Entscheidung 20.12.2026:** Bestehender Stack (React/Express/MongoDB/Socket.io) bleibt und wird schrittweise auf TypeScript migriert. Roadmap-Phase 1 (Next.js/Supabase) ist damit überholt. Verbindliche Regeln: [AGENTS.md](../AGENTS.md).
+> **Entscheidung 20.12.2026:** Bestehender Stack (React/Express/MongoDB/Socket.io) bleibt und wird schrittweise auf TypeScript migriert. Die frühere Roadmap (Next.js/Supabase) ist damit überholt; aktuelle Phasen unten unter Roadmap. Verbindliche Regeln: [AGENTS.md](../AGENTS.md).
 
 ## Ziel und Kontext
 
@@ -35,7 +35,7 @@ Die aktuelle App hat vier Seiten, ein REST-Backend und einen Socket-Server. Stan
 
 ## Funktionale Anforderungen
 
-Das MVP umfasst alle Must-Stories: Spielen allein und zu mehreren, Login, ein einziges Eingabeformular und eine Moderations-Queue.
+Das MVP umfasst alle Must-Stories: Spielen allein und zu mehreren, Login, ein einziges Eingabeformular und eine Moderations-Queue. Die Tabelle zeigt den ursprünglichen Stand; den aktuellen Backlog mit Phasen, Status und den Stories F22–F39 führt [user-stories.md](user-stories.md).
 
 | ID | Bereich | User Story | Priorität |
 | --- | --- | --- | --- |
@@ -85,8 +85,8 @@ Sicherheit und Fairness haben Vorrang. Heute kann jeder Daten ändern und im Mul
 | --- | --- |
 | Sicherheit | Schreibende Endpunkte nur mit Login und passender Rolle; Rate-Limit auf Vorschläge; Eingaben serverseitig validieren |
 | Fairness | Lösungen nie vorab an den Client; Punkte nur serverseitig berechnen |
-| UX | Ein Designsystem für alle Seiten; mobile-first; Tastaturbedienung im Spiel (Enter = Tipp abgeben) |
-| Sprache | UI komplett in einer Sprache, Deutsch und Englisch per i18n umschaltbar; Spielnamen in Originalschreibweise |
+| UX | Ein Designsystem für alle Seiten ([DESIGN.md](DESIGN.md)); mobile-first; Tastaturbedienung im Spiel (Enter = Tipp abgeben); WCAG AA |
+| Sprache | UI komplett in einer Sprache, Englisch zuerst, Deutsch per Einstellungen umschaltbar (i18n); Spielnamen in Originalschreibweise |
 | Performance | Erste Seite unter 2 s; Song startet unter 1 s nach Rundenbeginn (Vorladen); kein Laden der ganzen Datenbank |
 | Verfügbarkeit | Kein Kaltstart von 30 s und mehr, wie bei kostenlosen Render-Instanzen üblich |
 | Qualität | TypeScript, Linting, automatische Tests für Punktelogik und API, CI/CD mit Preview-Deployments |
@@ -94,22 +94,20 @@ Sicherheit und Fairness haben Vorrang. Heute kann jeder Daten ändern und im Mul
 
 ## Technik und Architektur
 
-Vorschlag: Next.js auf Vercel, Supabase für Datenbank und Login, ein kleiner Socket.io-Server für den Multiplayer. Wenig Betrieb, gratis startbar, wächst mit.
+Entschieden am 20.12.2026: Der bestehende Stack bleibt und wird schrittweise modernisiert. Kein Neuaufbau mit Next.js/Supabase. Ist-Architektur und Diagramme: [architektur.md](architektur.md).
 
-*Diagram: Web-App und Game-Server teilen sich eine Datenbank (Zielarchitektur · 5 Bausteine)*
+*Diagram: Web-App, REST-API und Game-Server teilen sich eine Datenbank (bestehender Aufbau)*
 
-Der Game-Server ist der einzige Baustein mit dauerhaft laufendem Prozess; alles andere ist Serverless oder Managed Service.
-
-| Schicht | Vorschlag | Grund |
+| Schicht | Ziel 2.0 | Weg dorthin |
 | --- | --- | --- |
-| Frontend | Next.js, TypeScript, Tailwind, shadcn/ui | Ein Designsystem; Hosting bleibt auf Vercel |
-| API | Next.js Route Handlers / Server Actions | Kein separates REST-Projekt mehr |
-| Datenbank + Login | Supabase (Postgres, Auth, Row Level Security) | Rollen direkt in der DB erzwungen; Gratis-Tier reicht zum Start |
-| Echtzeit | Node + Socket.io auf einer Always-on-Instanz (z. B. Fly.io, Railway) | Kein Kaltstart; Server führt Timer und Punkte |
-| Validierung | Zod, geteilt zwischen Client und Server | Ein Schema für Formulare und API |
-| Qualität | Vitest, Playwright, GitHub Actions | Tests + Preview-Deployment pro Pull Request |
+| Frontend | React 18 mit **Vite**, TypeScript, Tailwind CSS v4, shadcn/ui, Motion; Hosting bleibt auf Vercel | Phase 1 (F37). Vite statt Create React App, weil CRA 5 kein Tailwind v4 kann; React 18 statt 19, weil Semantic UI React unter 19 bricht, solange alte Screens parallel laufen |
+| Design | Design System „Neon Arcade" | [DESIGN.md](DESIGN.md), [PRODUCT.md](PRODUCT.md) |
+| REST-API | Express (`server/`), schrittweise TypeScript | Schreibschutz mit Login und Rollen in Phase 4 (F18/F19) |
+| Datenbank | MongoDB Atlas | Ziel-Datenmodell (oben); ob getrennte Collections, ist noch offen |
+| Echtzeit | Socket.io-Game-Server (`socketio-server/`), führt Timer und Punkte | Phase 0 (F08, F38): Server ist die einzige Wahrheit; neue Logik in TypeScript, von Node direkt ausgeführt |
+| Qualität | Jest (Frontend), `node --test` (Server), CI pro PR | Phase 1 (F33) |
 
-Alternative mit noch weniger Betrieb: Multiplayer über Supabase Realtime. Nachteil: Timer und Punkte müssten dann in Datenbankfunktionen laufen, das ist schwerer zu testen.
+Der Game-Server bleibt der einzige Baustein mit dauerhaft laufendem Prozess. Der Kaltstart der Render-Gratisinstanz bleibt ein offenes Thema (Budget-Frage unten).
 
 ## Erkenntnisse aus Live-Test 1
 
@@ -173,19 +171,23 @@ Heute verschluckt die App Fehler oder zeigt rohe Meldungen. Für 2.0 braucht es 
 
 ## Roadmap und offene Fragen
 
-Vier Phasen, jede für sich nutzbar. Die alte App läuft weiter, bis Phase 3 fertig ist.
+Sieben Phasen, entschieden am 20.12.2026: erst Fairness und Sicherheit, dann Fundament und Design, dann die großen Features. Jede Phase ist für sich nutzbar, die App bleibt durchgehend live. Die Stories pro Phase stehen in [user-stories.md](user-stories.md).
 
-1. **Fundament:** Repo, Next.js, Supabase, Login, Datenmodell, Migrationsskript für die bestehenden Daten.
-2. **Content:** Ein Eingabeformular, YouTube-Auto-Erkennung, Duplikatprüfung, Moderations-Queue. Ab hier ist Pflege sicher.
-3. **Singleplayer:** Rundeneinstellungen, Suchfeld mit Aliasnamen, Auflösung nach jedem Song. Danach Umschalten der Domain.
-4. **Multiplayer:** Game-Server, Lobby per Link, serverseitige Punkte, Chat, Reconnect.
+0. **Fair Play:** Der Game-Server prüft Tipps, rechnet Punkte und verrät die Lösung erst nach dem Timer (F08, F38).
+1. **Fundament:** Vite, React 18, Tailwind/shadcn, Tokens und Fonts aus DESIGN.md, i18n (Englisch zuerst), Einstellungen, CI (F37, F33, F26).
+2. **Wow-Update:** Start und Solo im neuen Design: Guess Box, Auflösung, Feedback, kein Laden der ganzen Datenbank (F01, F02, F04, F05, F32, F39).
+3. **Lobby:** Einladen per Link/Code, Chat, Podest, Reconnect, Bereit-Button, Kick (F07, F09, F10, F27–F30).
+4. **Content & Accounts:** Login, Rollen, ein Formular, Moderations-Queue, nur freigegebene Songs, Impressum (F11–F15, F18, F19, F35).
+5. **Extras:** Rundeneinstellungen, Speed-Bonus, Profile, Bestenliste, Playlists, Soundeffekte (F03, F06, F16, F17, F20–F22, F25, F31, F34, F36).
+6. **Battle Royale:** Karte und Items (F23, F24).
 
-Nicht im MVP: Bestenliste, Profile mit Statistik, CSV-Import, automatischer Link-Check.
+**Bewusste Restrisiken bis Phase 4:** Die Schreibrouten der REST-API (`/approveGame`, `/del` usw.) bleiben ohne Login. Die YouTube-ID ist im Browser sichtbar (F36).
 
 **Offene Fragen**
 
 - [ ] Ist der Freund als Entwickler und Moderator dabei, und wem gehört das neue Repo?
-- [ ] Sollen heute ungeprüfte Songs (1.221 von 1.387) beim Start ins Spiel, oder erst nach Freigabe?
+- [x] Ungeprüfte Songs (1.221 von 1.387): laufen weiter mit, bis die Moderations-Queue steht (Phase 4), danach nur freigegebene.
 - [ ] Welcher Login: Discord, Google oder beides?
 - [ ] Bleibt die Seite privat für den Freundeskreis oder wird sie öffentlich? Davon hängen Impressum und Moderation ab.
 - [ ] Budget für die Always-on-Instanz des Game-Servers?
+- [ ] Ziel-Datenmodell als getrennte MongoDB-Collections oder weiter eingebettet?

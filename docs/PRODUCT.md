@@ -109,6 +109,6 @@ None persistent in 2.0. Guest play, avatar selection per session. Gamification i
 - UI sounds: confirmed opt-in, off by default (PO, 20.12.2026).
 - UI language: confirmed English first, German via Settings.
 - Contributor pages: same playful system but calm density (proposed).
-- Framework and component libraries: not decided (see DESIGN.md, Stack Proposal).
-- New modes and items (Playlists, Battle Royale, items) are backlog stories F22–F24 in [user-stories.md](user-stories.md), not commitments.
+- Framework and component libraries: decided, see DESIGN.md, Stack (Vite + React 18 from Phase 1).
+- New modes and items (Playlists, Battle Royale, items) are backlog stories F22–F24 (Phases 5 and 6) in [user-stories.md](user-stories.md), not commitments.
 - Mascot and items must be clearly original: the fairy companion and the red mushroom need a design review against existing game IP.
