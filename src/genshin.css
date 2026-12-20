@@ -142,45 +142,20 @@ html[data-accent="genshin"] {
   .starlight svg { animation: shimmer 5s ease-in-out infinite alternate; }
 }
 @keyframes shimmer { from { opacity: .18; } to { opacity: 1; } }
-.companions img {
-  position: absolute;
-  width: min(34vw, 52svh);
-  left: 2%;
-  bottom: -5%;
-  filter: drop-shadow(0 12px 20px #03102699);
+.night-sky.panorama {
+  background: linear-gradient(#07173120, #08142833), url('/genshin/panorama.jpg') center / cover;
 }
-.companions img + img {
-  left: auto;
-  right: 10%;
+.paimon {
+  position: absolute;
+  left: 10%;
   top: 24%;
   width: min(18vw, 27svh);
+  filter: drop-shadow(0 12px 20px #03102699);
 }
-.scribes img { width: min(33vw, 60svh); left: -4%; }
-.scribes img + img { top: auto; right: -3%; width: min(32vw, 53svh); }
-.night-emblem {
-  width: min(100%, 30rem, 62svh);
-  aspect-ratio: 5/3;
-  position: relative;
-  display: grid;
-  place-items: center;
-  color: #ffe0a6;
-  container-type: inline-size;
-}
-.night-emblem svg { position: absolute; width: 100%; filter: drop-shadow(0 0 6px #93cfff); }
-.night-emblem h1 {
-  position: relative;
-  font: 700 25cqw/1 Cinzel, Georgia, serif;
-  background: linear-gradient(#fff, #fff5d8 50%, #edc483 88%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 6px #061126);
-}
-html[data-accent="genshin"] .night-emblem h1 { text-shadow: none; }
 @media (max-width: 960px) {
-  .scribes { display: none; }
-  .companions img { width: min(45vw, 38svh); left: -7%; bottom: -8%; }
-  .companions img + img { width: min(24vw, 20svh); top: auto; bottom: 3%; right: 3%; }
+  .paimon { width: min(24vw, 20svh); top: auto; bottom: 3%; left: 3%; }
 }
 @media (max-aspect-ratio: 1/1) {
   .night-sky.city { background-position: 41% center; }
+  .night-sky.panorama { background-position: 72% center; }
 }

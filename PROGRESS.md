@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-20 – Codex – dev-eder
+- Standardlogo mit Paimon links im Genshin-Theme. Neues Nachtpanorama ohne Figuren auf beiden Formularseiten und im Multiplayer.
+- Sterne reagieren auf die Maus. Chromium auf Desktop und Mobil mit und ohne reduzierte Bewegung geprüft.
+- Offen bleibt die Rechteprüfung vor Veröffentlichung.
+
+## 2026-12-20 – Codex – dev-eder
 - Optionales Nachtmotiv „Genshin Impact“ für alle Seiten mit Bildern aus genshin.zip, eigener Wortmarke, Sternen und Zifferblatt. Das Standarddesign bleibt auswählbar.
 - Farbschemawechsel, gespeicherte Auswahl und Rückkehr zur vorherigen Darstellung getestet. Offen bleibt die Rechteprüfung der bereitgestellten Bilder vor Veröffentlichung.
 

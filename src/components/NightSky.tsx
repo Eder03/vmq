@@ -1,38 +1,58 @@
 import { Sparkle } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+
+const stars = Array.from({ length: 42 }, (_, i) => ({
+  x: (i * 37 + 3) % 99,
+  y: (i * i * 7 + 13 * i) % 83,
+  size: 5 + i % 4 * 3,
+}));
 
 export function NightSky({ path }: { path: string }) {
   const home = path === '/';
-  const adding = path === '/addsong' || path === '/addgame';
+  const panorama = ['/addsong', '/addgame', '/multiplayer'].includes(path.toLowerCase().replace(/\/$/, ''));
+  const field = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const layer = field.current;
+    if (!layer || !window.matchMedia || !Element.prototype.animate) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const active = new Set<Element>();
+    let previous = 0;
+    function pass(event: PointerEvent) {
+      if (!motion.matches || event.pointerType !== 'mouse' || event.timeStamp - previous < 16) return;
+      previous = event.timeStamp;
+      // Use the resting positions so a moving star cannot retrigger itself.
+      stars.forEach(({ x, y, size }, i) => {
+        const dx = x * innerWidth / 100 + size / 2 - event.clientX;
+        const dy = y * innerHeight / 100 + size / 2 - event.clientY;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 90) return;
+        const star = layer?.children[i];
+        if (!star || active.has(star)) return;
+        const push = (90 - distance) * .28 / Math.max(distance, 1);
+        active.add(star);
+        const animation = star.animate([
+          { transform: 'none' },
+          { transform: `translate(${dx * push}px, ${dy * push}px) scale(1.9) rotate(45deg)`,
+            filter: 'drop-shadow(0 0 7px #ffe4a6) brightness(1.6)', opacity: 1, offset: .28 },
+          { transform: 'none' },
+        ], { duration: 720, easing: 'ease-out' });
+        animation.onfinish = () => active.delete(star);
+      });
+    }
+    window.addEventListener('pointermove', pass);
+    return () => window.removeEventListener('pointermove', pass);
+  }, []);
+
   return (
-    <div aria-hidden className={`night-sky ${home ? 'city' : ''}`}>
-      <div className="starlight">
-        {Array.from({ length: 28 }, (_, i) => (
-          <Sparkle key={i} size={5 + i % 4 * 3} fill="currentColor"
-            style={{ left: (i * 37 + 3) % 99 + '%', top: (i * i * 7 + 13 * i) % 83 + '%', animationDelay: -i * .53 + 's' }} />
+    <div aria-hidden className={`night-sky ${home ? 'city' : panorama ? 'panorama' : ''}`}>
+      <div ref={field} className="starlight">
+        {stars.map(({ x, y, size }, i) => (
+          <Sparkle key={i} size={size} fill="currentColor"
+            style={{ left: x + '%', top: y + '%', animationDelay: -i * .53 + 's' }} />
         ))}
       </div>
-      {(home || adding) && (
-        <div className={home ? 'companions' : 'companions scribes'}>
-          <img alt="" src={home ? '/genshin/venti.png' : '/genshin/kazuha.png'} />
-          <img alt="" src={home ? '/genshin/paimon.png' : '/genshin/hu_tao.png'} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function NightEmblem() {
-  return (
-    <div className="night-emblem">
-      <svg viewBox="0 0 400 240" aria-hidden fill="none" stroke="currentColor">
-        <circle cx="200" cy="120" r="109" strokeDasharray="1 6" />
-        <circle cx="200" cy="120" r="100" />
-        <path d="M92 120L200 12L308 120L200 228Z" opacity=".55" />
-        <path d="M12 120H90M310 120H388M120 59H280M120 181H280" />
-        {[12,90,310,388].map(x => <path key={x} d={`M${x} 111l5 9-5 9-5-9z`} fill="currentColor" />)}
-        <path fill="currentColor" d="M200 25l5 19 13 5-13 5-5 19-5-19-13-5 13-5zM200 168l5 10 10 3-10 3-5 11-5-11-10-3 10-3z" />
-      </svg>
-      <h1>VMQ</h1>
+      {home && <img alt="" className="paimon" src="/genshin/paimon.png" />}
     </div>
   );
 }

@@ -390,8 +390,8 @@ Bildquellen für die Songseite
 
 ## Genshin Impact
 
-Das optionale Nachtmotiv unter Einstellungen → Farbschema nutzt Mondstadt für die Startseite und die zweite Nachtansicht für die übrigen Seiten. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
+Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links neben dem Standardlogo. Add Game, Add Song und Multiplayer nutzen das Nachtpanorama, Solo behält die ursprüngliche Nachtansicht. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
 
-Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Reduzierte Bewegung deaktiviert das Funkeln.
+Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Beim Vorbeifahren mit der Maus weichen Sterne kurz aus. Reduzierte Bewegung deaktiviert beide Effekte.
 
-Die Bilder stammen aus der bereitgestellten Datei `genshin.zip`. Die UI orientiert sich an [Interface In Game](https://interfaceingame.com/games/genshin-impact-mobile/). Cinzel wird lokal mit SIL Open Font License ausgeliefert, siehe `public/genshin/OFL.txt`. Vor einer Veröffentlichung die Nutzungsrechte der Bilder prüfen.
+Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpanorama.zip`. Die UI orientiert sich an [Interface In Game](https://interfaceingame.com/games/genshin-impact-mobile/). Cinzel wird lokal mit SIL Open Font License ausgeliefert, siehe `public/genshin/OFL.txt`. Vor einer Veröffentlichung die Nutzungsrechte der Bilder prüfen.
