@@ -4,7 +4,7 @@
   "description": "server",
   "main": "socketserver.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test",
     "build": "npm i",
     "start": "node socketserver.js"
   },
@@ -14,5 +14,8 @@
     "axios": "^1.7.2",
     "koa": "^2.15.3",
     "socket.io": "^4.5.4"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

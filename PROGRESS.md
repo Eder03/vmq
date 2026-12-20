@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Claude Code – fix/f08-server-authority
+- Gemacht: F08 + F38 per TDD. Spielregeln in `socketio-server/game.ts` (8 Tests, `npm test`). Server sendet nur `{video}`, prüft Tipps normalisiert, bucht Punkte erst bei Timer-Ende (`settleRound`), schickt die Lösung mit `timerFinished` (`roundResult`), während der Runde nur `guessStatus`. `sendPoints`, `sendWinner`, `loadNextSong` entfernt; Reset/Start nur Host; Chat-Absender aus der Session. Client: Tipp geht bei Auswahl sofort raus, Dropdown danach gesperrt; Debug-Button weg. Diagramm in `architektur.md`.
+- Warum: Phase 0 (Fair Play), Leitplanken a und b. Live-Test 1: 17/18 Treffer ohne Ton.
+- Offene TODOs: Render braucht Node >= 22.18 (engines gesetzt, im Dashboard prüfen). Game-Server und Frontend zusammen deployen (Event-Format geändert). In der nächsten Testrunde den Fix live prüfen. UI-Texte bleiben bis i18n gemischt.
+
 ## 2026-12-20 – Claude Code – docs/backlog-phases
 - Gemacht: Backlog in Phasen 0–6 sortiert, Stories F27–F39 ergänzt (Live-Test 1, Audit, Fundament). Roadmap und Technik in `anforderungen.md` auf bestehenden Stack + Vite/React 18 umgeschrieben. Stack in DESIGN.md als entschieden markiert. Plan in `.claude/plans/2026-12-20-backlog-phasen-und-f08.md`.
 - Warum: Grill-Session mit dem User; klare Reihenfolge für mehrere Devs und Agents.

@@ -3,6 +3,7 @@ const axios = require('axios');
 const Koa = require('koa');
 const { createServer } = require('http');
 const { Server } = require('socket.io');
+const { publicSong, newRound, applyGuess, settleRound, roundResult, winners } = require('./game.ts');
 
 const server = new Koa();
 const httpServer = createServer(server.callback());
@@ -102,8 +103,9 @@ async function sendSelectedSong(roomName) {
     currentSong: selectedSongData
 };
 
-room.currentSongData = selectedSong; // <--- HIER SPEICHERN für neue Spieler
-io.to(roomName).emit('gameStarted', selectedSong, room.maxRounds);
+room.currentSongData = selectedSong; // Lösung bleibt auf dem Server (F08)
+room.round = newRound(selectedGame.game);
+io.to(roomName).emit('gameStarted', publicSong(selectedSong), room.maxRounds);
    
   } catch (error) {
     console.log('Error in sendSelectedSong:', error);
@@ -149,7 +151,14 @@ function startTimer(roomName) {
 
         if (remainingTime <= 0) {
             clearInterval(room.timer);
-            io.to(roomName).emit('timerFinished');
+            // Auflösung erst jetzt: Lösung, alle Tipps, neue Punkte (F08)
+            if (room.round && room.currentSongData) {
+                settleRound(room.round, room.clients);
+                io.to(roomName).emit('timerFinished', roundResult(room.currentSongData, room.round, room.clients));
+                io.to(roomName).emit('updatePoints', room.clients);
+            } else {
+                io.to(roomName).emit('timerFinished', null);
+            }
             
             room.currentRound++; // Raumspezifische Runde erhöhen
 
@@ -176,12 +185,7 @@ function announceWinner(roomName) {
     if (!room || !room.clients) return;
 
     // FIX: Nutze room.clients für die Berechnung
-    const allPoints = room.clients.map(c => c.points);
-    const maxPoints = Math.max(...allPoints);
-    const winners = room.clients.filter(c => c.points === maxPoints);
-
-    // FIX: Nur an diesen Raum emittieren
-    io.to(roomName).emit('winnerAnnounced', winners);
+    io.to(roomName).emit('winnerAnnounced', winners(room.clients));
     
     room.isStarted = false;
     room.currentRound = 0;
@@ -335,7 +339,7 @@ socket.on('createLobby', (data) => {
         // Wir senden den 'currentSong', den der Raum gerade spielt
         // Dafür müssen wir den aktuellen Song in room.currentSongData zwischenspeichern (siehe unten)
         if (room.currentSongData) {
-            socket.emit('gameStarted', room.currentSongData, room.maxRounds);
+            socket.emit('gameStarted', publicSong(room.currentSongData), room.maxRounds);
             socket.emit('hideStartButton'); // Damit er den Button nicht sieht
         }
 
@@ -408,48 +412,15 @@ socket.on('createLobby', (data) => {
     }
 });
 
-  socket.on('sendPoints', ({ points }) => {
+  // Nur der Server prüft und punktet. An den Raum geht bis zur Auflösung nur der Status (F08, F38).
+  socket.on('userGuess', ({ guess } = {}) => {
     try {
-     const roomName = socket.roomName; // Raumname vom Socket holen
-    const room = rooms[roomName];
-    
-    if (room) {
-      const client = room.clients.find(c => c.id === socket.id);
-      if (client) {
-        client.points = points;
-        // FIX: Sende NUR room.clients (die Spieler dieser Lobby) 
-        // statt der globalen 'clients' Liste
-        io.to(roomName).emit('updatePoints', room.clients);
-      }
-    }
-    } catch (error) {
-      console.log('Error in sendPoints:', error);
-    }
-  });
-
-  socket.on('loadNextSong', () => {
-    try {
-      sendSelectedSong();
-      startTimer();
-    } catch (error) {
-      console.log('Error in loadNextSong:', error);
-    }
-  });
-
-  socket.on('sendWinner', (winner) => {
-    try {
-      io.emit('winnerAnnounced', winner);
-    } catch (error) {
-      console.log('Error in sendWinner:', error);
-    }
-  });
-
-  socket.on('userGuess', ({ username, guess, isCorrect }) => {
-    try {
-      console.log("UserGuess")
-      const roomName = socket.roomName
-      console.log(roomName)
-      io.to(roomName).emit('updateGuesses', { username, guess, isCorrect });
+      const room = rooms[socket.roomName];
+      const client = room && room.clients.find(c => c.id === socket.id);
+      if (!client || !room.round) return;
+      // Punkte bucht erst settleRound bei Timer-Ende
+      if (!applyGuess(room.round, socket.id, guess).accepted) return;
+      io.to(socket.roomName).emit('guessStatus', { username: client.username, locked: true });
     } catch (error) {
       console.log('Error in userGuess:', error);
     }
@@ -458,6 +429,11 @@ socket.on('createLobby', (data) => {
   socket.on('resetGameAndPoints', () => {
     try {
       const roomName = socket.roomName
+      const room = rooms[roomName];
+      if (!room || socket.id !== room.hostId) return;
+      room.clients.forEach(c => { c.points = 0; });
+      room.round = null;
+      io.to(roomName).emit('updatePoints', room.clients);
       io.to(roomName).emit('resetGameState');
       io.to(roomName).emit('resetPoints');
     } catch (error) {
@@ -468,6 +444,8 @@ socket.on('createLobby', (data) => {
   socket.on('startGameAndHideButton', () => {
     try {
       const roomName = socket.roomName
+      const room = rooms[roomName];
+      if (!room || socket.id !== room.hostId) return;
       io.to(roomName).emit('hideStartButton');
     } catch (error) {
       console.log('Error in startGameAndHideButton:', error);
@@ -477,7 +455,11 @@ socket.on('createLobby', (data) => {
   socket.on('sendMessage', (message) => {
     try {
       const roomName = socket.roomName
-      io.to(roomName).emit('receiveMessage', message);
+      const room = rooms[roomName];
+      const client = room && room.clients.find(c => c.id === socket.id);
+      if (!client) return;
+      // Absender kommt aus der Session, nicht aus der Payload (F38)
+      io.to(roomName).emit('receiveMessage', { username: client.username, message: String((message && message.message) || '').slice(0, 500) });
     } catch (error) {
       console.log('Error in sendMessage:', error);
     }
