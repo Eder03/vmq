@@ -7,7 +7,7 @@ export type Player = { id: string; username: string; points: number };
 export type Round = {
   answer: string;
   finished: boolean;
-  guesses: Record<string, { guess: string; correct: boolean }>;
+  guesses: Record<string, { guess: string; correct: boolean; at: number }>;
 };
 
 // Case, accents, punctuation and spacing do not matter. Aliases come with F02.
@@ -32,11 +32,14 @@ export function newRound(answer: string): Round {
 }
 
 // Last selection per player wins; nothing counts after the timer.
-export function applyGuess(round: Round, playerId: string, guess: string): { accepted: boolean; points: number } {
+// `at` is when the held guess was submitted; re-sending the same guess keeps the earlier time.
+export function applyGuess(round: Round, playerId: string, guess: string, now = Date.now()): { accepted: boolean; points: number } {
   const text = String(guess ?? '').trim();
   if (round.finished || !text) return { accepted: false, points: 0 };
   const correct = normalize(text) === normalize(round.answer);
-  round.guesses[playerId] = { guess: text, correct };
+  const prev = round.guesses[playerId];
+  const at = prev && normalize(prev.guess) === normalize(text) ? prev.at : now;
+  round.guesses[playerId] = { guess: text, correct, at };
   return { accepted: true, points: correct ? POINTS_CORRECT : 0 };
 }
 
@@ -57,8 +60,18 @@ export function roundResult(selected: SelectedSong, round: Round, players: Playe
     composers: selected.currentSong.composers,
     guesses: players
       .filter((p) => round.guesses[p.id])
-      .map((p) => ({ username: p.username, ...round.guesses[p.id] })),
+      .map((p) => ({ username: p.username, guess: round.guesses[p.id].guess, correct: round.guesses[p.id].correct })),
+    fastestId: fastestCorrect(round),
   };
+}
+
+// Id of the player whose held correct guess came in first, or null if nobody was right.
+export function fastestCorrect(round: Round): string | null {
+  let best: string | null = null;
+  for (const [id, g] of Object.entries(round.guesses)) {
+    if (g.correct && (best === null || g.at < round.guesses[best].at)) best = id;
+  }
+  return best;
 }
 
 // Shared first places stay shared.
