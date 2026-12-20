@@ -127,7 +127,7 @@ erDiagram
 
 ## Multiplayer-Ablauf (Ist, seit F08)
 
-Server-Konstanten in `socketserver.js`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Die Spielregeln (Tipp prüfen, Punkte, Auflösung, Sieger) liegen als reine Funktionen in `socketio-server/game.ts` und sind mit `npm test` (`node --test`) abgedeckt. Der Server ist die einzige Wahrheit (Leitplanken a und b).
+Server-Konstanten in `socketserver.ts`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Die Spielregeln (Tipp prüfen, Punkte, Auflösung, Sieger) liegen als reine Funktionen in `socketio-server/game.ts` und sind mit `npm test` (`node --test`) abgedeckt. Der Server ist die einzige Wahrheit (Leitplanken a und b).
 
 ```mermaid
 sequenceDiagram
@@ -145,9 +145,9 @@ sequenceDiagram
   loop pro Runde (maxRounds)
     GS-->>P: startTimer, updateTimer jede Sekunde
     GS-->>P: gameStarted({video}) nur die Video-URL
-    P->>GS: userGuess {guess} (einmal pro Runde, Dropdown danach gesperrt)
-    GS->>GS: applyGuess: normalisiert vergleichen, Punkte setzen
-    GS-->>P: guessStatus {username, locked} (kein Tipp-Text)
+    P->>GS: userGuess {guess} (bis Timer-Ende änderbar)
+    GS->>GS: applyGuess: letzten Tipp speichern, bei Timer-Ende werten
+    GS-->>P: guessStatus {username} (kein Tipp-Text)
     GS-->>P: timerFinished(roundResult) Lösung, alle Tipps, richtig/falsch
     GS-->>P: updatePoints(room.clients)
     GS-->>P: nach 7 s nextSongLoading
@@ -161,17 +161,18 @@ Entfernt mit F08/F38: `sendPoints`, `sendWinner`, `loadNextSong`, `updateGuesses
 
 | Pfad | Inhalt |
 | --- | --- |
-| `src/index.js` | Router und Routen, Semantic-UI-CSS |
-| `src/Sites/` | Seiten: `Home`, `Game` (Singleplayer), `Multiplayer`, `ApiForm` (/addgame), `AddSong_updated.tsx` (/addsong) |
-| `src/Service/` | Ungenutzte Reste, nicht darauf aufbauen |
-| `server/routes/record.js` | Alle REST-Routen |
-| `server/db/conn.js` | MongoDB-Verbindung (`ATLAS_URI` aus `server/config.env`) |
-| `socketio-server/socketserver.js` | Lobbys, Songauswahl, Timer, Punkte, Chat |
-| `public/electron.js` | Electron-Einstieg |
-| `build/` | Committeter Production-Build für Vercel |
+| `src/index.tsx` | Router und Routen, Semantic-UI-CSS |
+| `src/config.ts` | Backend-URLs (`VITE_API_URL`, `VITE_SOCKET_URL`) |
+| `src/Sites/` | Seiten: `Home`, `Game` (Singleplayer), `Multiplayer`, `ApiForm` (/addgame), `AddSong_updated` (/addsong) |
+| `server/routes/record.ts` | Alle REST-Routen |
+| `server/music.ts` | Dokument für `/addMusic` (`approved: false`) |
+| `server/db/conn.ts` | MongoDB-Verbindung (`ATLAS_URI` aus Env oder `server/config.env`) |
+| `socketio-server/socketserver.ts` | Lobbys, Songauswahl, Timer, Punkte, Chat |
+| `socketio-server/game.ts`, `youtube.ts` | Spielregeln, Videolänge (reine Funktionen, getestet) |
+| `e2e/` | Playwright-Tests mit In-Memory-MongoDB |
 
 ## Historie
 
-Das UML-Klassendiagramm aus dem ursprünglichen Schulprojekt (POS). **Nicht mehr aktuell:** Die Socket-Seite (`gameService`, `socketService`, `gameController`, `RoomController`, `MainController`) gibt es so nicht. Heute liegt die ganze Spiellogik in `socketio-server/socketserver.js`, und `src/Service/` ist ungenutzt. Die Frontend-Seiten passen grob, `addGame` heißt heute `ApiForm`.
+Das UML-Klassendiagramm aus dem ursprünglichen Schulprojekt (POS). **Nicht mehr aktuell:** Die Socket-Seite (`gameService`, `socketService`, `gameController`, `RoomController`, `MainController`) gibt es so nicht. Heute liegt die Spiellogik in `socketio-server/socketserver.ts` und `game.ts`. Die Frontend-Seiten passen grob, `addGame` heißt heute `ApiForm`.
 
 ![Altes UML-Klassendiagramm](img/uml-klassendiagramm-alt.png)

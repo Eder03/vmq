@@ -2,23 +2,23 @@
 name: VMQ
 description: "Neon Arcade: dark, electric, rounded, alive. Modern esports polish with arcade soul."
 colors:
-  void: "#07060B"
-  abyss: "#0E0C16"
-  surface: "#15121F"
-  surface-raised: "#1E1A2C"
-  line: "#2C2740"
-  ink: "#F4EFE3"
-  ink-muted: "#A9A3B8"
-  ink-faint: "#6E6882"
-  signal: "#FF4F45"
-  pulse: "#2EE6FF"
-  volt: "#A35BFF"
-  hit: "#7CFF6B"
-  miss: "#FF2E63"
-  streak: "#FFB23E"
-  gold: "#FFD45E"
-  silver: "#D6DCE8"
-  bronze: "#E08A4F"
+  void: "#1C1D21"
+  abyss: "#222327"
+  surface: "#28292E"
+  surface-raised: "#303136"
+  line: "#3B3C42"
+  ink: "#ECECEE"
+  ink-muted: "#A7A8AE"
+  ink-faint: "#74757C"
+  signal: "#F28B82"
+  pulse: "#8AB4F8"
+  volt: "#C58AF9"
+  hit: "#81C995"
+  miss: "#F28B82"
+  streak: "#F6AE6B"
+  gold: "#E3C26F"
+  silver: "#C9CDD3"
+  bronze: "#D9A07A"
 typography:
   hero:
     fontFamily: "Unbounded, system-ui, sans-serif"
@@ -115,53 +115,53 @@ Design principles:
 
 ## Colors
 
-Dark only. All colors defined as tokens, theme-ready for a later light/party theme.
+**Update 20.12.2026 (user):** modern minimal theme with **matte neutral greys** (not black), muted accents, **no neon, no glows, no gradients**; header subtly offset from the background. Dark is default, light mode via the header toggle (Magic UI animated-theme-toggler; light values in `src/index.css` under `html:not(.dark)`). Token names (`signal`, `pulse`, …) stay for now. Surfaces and text are **neutral grey without a color cast** (user feedback 20.12.2026: purple-tinted darks read as AI slop); color comes only from the accent and state colors. All colors defined as tokens, theme-ready for a later light/party theme.
 
 ### Surfaces
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-void` | `#07060B` | App background |
-| `--color-abyss` | `#0E0C16` | Section background |
-| `--color-surface` | `#15121F` | Cards, panels |
-| `--color-surface-raised` | `#1E1A2C` | Popovers, inputs, hover |
-| `--color-line` | `#2C2740` | Dividers (decorative only, see Open Decisions) |
+| `--color-void` | `#1C1D21` | App background |
+| `--color-abyss` | `#222327` | Section background |
+| `--color-surface` | `#28292E` | Cards, panels |
+| `--color-surface-raised` | `#303136` | Popovers, inputs, hover |
+| `--color-line` | `#3B3C42` | Dividers (decorative only, see Open Decisions) |
 
 ### Text
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-ink` | `#F4EFE3` | Primary text (heritage ivory) |
-| `--color-ink-muted` | `#A9A3B8` | Secondary text, input placeholders |
-| `--color-ink-faint` | `#6E6882` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
+| `--color-ink` | `#ECECEE` | Primary text (neutral off-white) |
+| `--color-ink-muted` | `#A7A8AE` | Secondary text, input placeholders |
+| `--color-ink-faint` | `#74757C` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
 
 ### Neon accents
 
 | Token | Hex | Role |
 |---|---|---|
-| `--color-signal` | `#FF4F45` | **Brand / primary CTA.** VMQ red evolved to neon. |
-| `--color-pulse` | `#2EE6FF` | Secondary accent, focus rings, links, plexus lines, timers |
-| `--color-volt` | `#A35BFF` | Tertiary, items, mascot magic, rare moments |
-| `--color-hit` | `#7CFF6B` | Correct answer |
-| `--color-miss` | `#FF2E63` | Wrong answer (always with glitch effect + icon, see Motion) |
-| `--color-streak` | `#FFB23E` | Streaks, fire, speed bonus |
+| `--color-signal` | `#F28B82` | **Brand / primary CTA.** VMQ red evolved to neon. |
+| `--color-pulse` | `#8AB4F8` | Secondary accent, focus rings, links, plexus lines, timers |
+| `--color-volt` | `#C58AF9` | Tertiary, items, mascot magic, rare moments |
+| `--color-hit` | `#81C995` | Correct answer |
+| `--color-miss` | `#F28B82` | Wrong answer (always with glitch effect + icon, see Motion) |
+| `--color-streak` | `#F6AE6B` | Streaks, fire, speed bonus |
 
 ### Podium
 
 | Token | Hex |
 |---|---|
-| `--color-gold` | `#FFD45E` |
-| `--color-silver` | `#D6DCE8` |
-| `--color-bronze` | `#E08A4F` |
+| `--color-gold` | `#E3C26F` |
+| `--color-silver` | `#C9CDD3` |
+| `--color-bronze` | `#D9A07A` |
 
 ### Rules
 
 - Max **two** neon accents visible in one region at a time.
-- Text on `signal`, `hit`, `streak`, `pulse` filled surfaces uses `--color-void` (ivory fails AA there: 2.8:1 on `signal`).
+- Text on `signal`, `hit`, `streak`, `pulse` filled surfaces uses `--color-void` (light text fails AA there).
 - Neon accents as text only at ≥ 16 px semibold, on `void`/`abyss`/`surface`. Not `volt` on `surface-raised` (4.44:1).
 - All text pairs meet **WCAG AA** (4.5:1 body, 3:1 large text and UI parts).
 
-Measured contrast (20.12.2026) on `void` / `surface`: ink 17.6 / 16.1, ink-muted 8.3 / 7.6, signal 6.2 / 5.7, pulse 13.4 / 12.2, volt 5.3 / 4.8, hit 15.7 / 14.4, miss 5.6 / 5.1, streak 11.2 / 10.3.
+Measured contrast (20.12.2026, neutral greys) on `void` / `surface`: ink 17.6 / 15.8, ink-muted 7.7 / 6.9, signal 6.0 / 5.4, pulse 13.0 / 11.7, volt 5.2 / 4.6, hit 15.3 / 13.8, miss 5.5 / 4.9, streak 11.0 / 9.9. `ink-faint` 4.1 / 3.7: decorative only.
 
 ## Typography
 
@@ -209,11 +209,14 @@ Display text may use letter-spacing `-0.02em`; HUD labels uppercase with `0.08em
 All components restyled to these specs.
 
 - **Button**
-  - Primary: pill, `signal` fill, `void` text, `glow-sm` → hover `glow-md` + scale 1.03, press scale 0.97 (`spring-snappy`).
-  - Secondary: pill, transparent, 1.5 px `pulse` border, `ink` text, hover fill `pulse` 10%.
+  - **Accent** (user feedback 20.12.2026): one user-chosen accent color (`--color-accent`, settings: cyan = `pulse` default, red = `signal`, purple = `volt`, green = `hit`, orange = `streak`) drives every interactive glow. Later this becomes a full theme.
+  - Primary: pill, 2 px `accent` border, **text in the same color as the border**, `accent` 10% fill, `glow-sm` → hover `glow-md`, press scale 0.97.
+  - Secondary: pill, 1 px `line` border, `ink` text, hover border and text `accent`.
   - Ghost: text only, hover `surface-raised`.
+  - Confirm / Cancel: always green (`hit`, Check icon) / red (`miss`, X icon), independent of the accent. Never "Yes/OK" for cancelling.
+  - Defined once in `src/components/ui/button.tsx` (`buttonVariants`); screens never style buttons themselves.
   - Sizes: sm 36 / md 44 / lg 56 px height. Touch targets ≥ 44 px.
-- **Focus ring:** 2 px `pulse` + 4 px `pulse` at 30% glow. Always visible on keyboard focus.
+- **Focus ring:** 2 px `accent` + 4 px `accent` at 30% glow. Always visible on keyboard focus.
 - **Card / Panel:** see Elevation & Depth. Interactive cards get a border beam on hover (desktop only).
 - **Guess Box** (core component): large combobox (56 px), Search icon, autofocus on round start, fuzzy results with game cover thumbnail, ↑↓ navigate, **Enter submits**, Esc clears. Locked state after submit (dim + checkmark). Shows correct/wrong state per Signature Moments.
 - **Countdown Ring:** circular SVG, stroke `pulse`, last 5 s switches to `signal` and pulses; number in Chakra Petch centered.
@@ -359,11 +362,11 @@ Decided (PO meeting and team, 20.12.2026). Introduced step by step from Phase 1 
 |---|---|
 | Components | shadcn/ui (Radix primitives), owned in repo, fully restyled |
 | Styling | Tailwind CSS v4 with `@theme` tokens |
-| Motion | Motion (`motion/react`) |
+| Motion | Motion (`motion/react`) (from Signature Moments, not in Phase 1) |
 | Icons | Lucide (`lucide-react`, already installed) |
-| FX components | Magic UI (shine border, border beam, number ticker, particles) |
-| Plexus background | tsParticles (slim bundle, `links`) |
-| Celebrations | canvas-confetti |
+| FX components | Magic UI (shine border, border beam, number ticker, particles) (from Signature Moments, not in Phase 1) |
+| Plexus background | tsParticles (slim bundle, `links`) (from Signature Moments, not in Phase 1) |
+| Celebrations | canvas-confetti (from Signature Moments, not in Phase 1) |
 | Search guess | shadcn Command (cmdk) + fuzzy matching (e.g. `fuse.js`) |
 | Fonts | Fontsource self-hosted |
 | SFX (opt-in) | use-sound (Howler) |

@@ -1,13 +1,97 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/onest";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
+
+/* Single source of colors, radii and fonts: docs/DESIGN.md frontmatter.
+   Matte neutral greys, muted accents, no glows (user feedback 20.12.2026). Dark is default (class `dark` on <html>), light overrides below. */
+@theme {
+  --color-void: #1C1D21;
+  --color-abyss: #222327;
+  --color-surface: #28292E;
+  --color-surface-raised: #303136;
+  --color-line: #3B3C42;
+  --color-ink: #ECECEE;
+  --color-ink-muted: #A7A8AE;
+  --color-ink-faint: #74757C;
+  --color-signal: #F28B82;
+  --color-pulse: #8AB4F8;
+  --color-volt: #C58AF9;
+  --color-hit: #81C995;
+  --color-miss: #F28B82;
+  --color-streak: #F6AE6B;
+  --color-gold: #E3C26F;
+  --color-silver: #C9CDD3;
+  --color-bronze: #D9A07A;
+  /* User-chosen accent (settings); everything interactive uses it. */
+  --color-accent: var(--color-pulse);
+
+  --font-display: "Unbounded Variable", system-ui, sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+  --font-hud: "Chakra Petch", ui-monospace, monospace;
+
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1;
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.1;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.2;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.4;
+  --text-hud: 1.25rem;
+  --text-hud--line-height: 1;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+html:not(.dark) {
+  --color-void: #DCDEE2;
+  --color-abyss: #E2E4E8;
+  --color-surface: #EAEBEE;
+  --color-surface-raised: #F1F2F4;
+  --color-line: #C1C4CB;
+  --color-ink: #1C1D21;
+  --color-ink-muted: #55565C;
+  --color-ink-faint: #8A8B91;
+  --color-signal: #C0352B;
+  --color-pulse: #1A5FC8;
+  --color-volt: #7B3FC4;
+  --color-hit: #1E7A3C;
+  --color-miss: #C0352B;
+  --color-streak: #A8520E;
+  --color-gold: #8A6400;
+  --color-silver: #5F6368;
+  --color-bronze: #8F4A1C;
+}
+
+html:not(.dark) .home-logo {
+  filter: drop-shadow(0 1px 1px #232530) drop-shadow(0 3px 5px #23253066);
+}
+
+html[data-accent='red'] { --color-accent: var(--color-signal); }
+html[data-accent='purple'] { --color-accent: var(--color-volt); }
+html[data-accent='green'] { --color-accent: var(--color-hit); }
+html[data-accent='orange'] { --color-accent: var(--color-streak); }
+
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  body { @apply bg-void text-ink font-sans text-body antialiased min-h-dvh; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+}
+
+/* Theme switch (Magic UI animated-theme-toggler): the new theme is revealed as a circle from the button. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-magicui-theme-vt="active"]::view-transition-group(root) { animation-duration: var(--magicui-theme-toggle-vt-duration); }
+html[data-magicui-theme-vt="active"]::view-transition-new(root) { clip-path: var(--magicui-theme-vt-clip-from); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

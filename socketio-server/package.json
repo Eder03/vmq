@@ -2,11 +2,13 @@
   "name": "socketio-server",
   "version": "1.0.0",
   "description": "server",
-  "main": "socketserver.js",
+  "type": "module",
+  "main": "socketserver.ts",
   "scripts": {
     "test": "node --test",
+    "typecheck": "tsc --noEmit",
     "build": "npm i",
-    "start": "node socketserver.js"
+    "start": "node socketserver.ts"
   },
   "author": "",
   "license": "ISC",
@@ -17,5 +19,10 @@
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/koa": "^2.15.4",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
   }
 }

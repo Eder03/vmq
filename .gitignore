@@ -132,3 +132,10 @@ config.env
 # Claude Code local
 .claude/settings.local.json
 .claude/worktrees/
+
+# Playwright / e2e
+/test-results/
+/playwright-report/
+e2e/.cache/
+/build
+/dist

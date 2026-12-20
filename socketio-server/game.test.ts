@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners } from './game.ts';
+import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners, validateName, allReady } from './game.ts';
 
 const zelda = {
   game: 'The Legend of Zelda: Breath of the Wild',
@@ -32,11 +32,6 @@ test('applyGuess: correct guess scores 1, wrong guess scores 0', () => {
   assert.deepEqual(applyGuess(round, 'p2', 'Super Mario 64'), { accepted: true, points: 0 });
 });
 
-test('applyGuess: second guess in the same round is ignored', () => {
-  const round = newRound(zelda.game);
-  applyGuess(round, 'p1', 'Super Mario 64');
-  assert.deepEqual(applyGuess(round, 'p1', zelda.game), { accepted: false, points: 0 });
-});
 
 test('applyGuess: guesses after the timer and empty guesses are ignored', () => {
   const round = newRound(zelda.game);
@@ -51,6 +46,8 @@ test('settleRound books points only at the end and closes the round', () => {
     { id: 'p1', username: 'Ana', points: 2 },
     { id: 'p2', username: 'Ben', points: 2 },
   ];
+  applyGuess(round, 'p1', 'Super Mario 64');
+  applyGuess(round, 'p2', zelda.game);
   applyGuess(round, 'p1', zelda.game);
   applyGuess(round, 'p2', 'Super Mario 64');
   assert.deepEqual(players.map((p) => p.points), [2, 2], 'no points visible during the round');
@@ -90,4 +87,20 @@ test('winners returns every player with the top score', () => {
   ];
   assert.deepEqual(winners(clients).map((c) => c.id), ['b', 'c']);
   assert.deepEqual(winners([]), []);
+});
+
+test('validateName accepts trimmed 1-24 char strings only', () => {
+  assert.equal(validateName('  Ann '), 'Ann');
+  assert.equal(validateName('a'.repeat(24)), 'a'.repeat(24));
+  assert.equal(validateName('a'.repeat(25)), null);
+  assert.equal(validateName('   '), null);
+  assert.equal(validateName(42), null);
+  assert.equal(validateName(undefined), null);
+});
+
+test('allReady: the round may start once every player in the lobby reported the song playing', () => {
+  const players = [{ id: 'a', username: 'A', points: 0 }, { id: 'b', username: 'B', points: 0 }];
+  assert.equal(allReady(new Set(['a']), players), false);
+  assert.equal(allReady(new Set(['a', 'b', 'gone']), players), true);
+  assert.equal(allReady(new Set(), []), true);
 });

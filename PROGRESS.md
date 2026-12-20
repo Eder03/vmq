@@ -11,6 +11,84 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Codex – dev
+- Erneuter Klick leert die Suche, der letzte gewählte Tipp bleibt gültig. Skins in der Auswahl vollständig eingepasst.
+- Zwei lokale Chromium-Spieler mit Testdaten und echtem Socket-Server auf dev. Falsch → richtig ergab 1 Punkt, richtig → falsch 0 Punkte.
+- Render bestätigt: vmq-server läuft auf main (127d6b7) und verwirft weitere Tipps. Der bisherige Startpfad socketserver.js verweist jetzt auf socketserver.ts. Start lokal geprüft. Merge und Live-Test stehen aus.
+
+## 2026-12-20 – Codex – dev
+- Helles Design abgedunkelt und das weiße Logo mit Schatten abgesetzt.
+- Im Multiplayer zählt der letzte ausgewählte Tipp bis zum Timer-Ende. Bei der Auflösung läuft das Video ohne Klickziel weiter.
+- Offen bleibt ein Live-Test mit zwei Spielern und YouTube.
+
+## 2026-12-20 – Claude Code (Orchestrator + 3 Sonnet-Subagents) – dev (Phase 1, Schritt 2)
+- Gemacht:
+  - **Basis:** Tailwind-Tokens aus DESIGN.md, eigene Schriften, `src/components/ui/*` (Button, Input, Label, Card, Dialog) und die Spiel-Bausteine einmal gebaut (GuessBox, CountdownRing, Hud, RoundResult, PlayArea, SongPlayer, PlayerCard, AppShell, SettingsDialog). Dazu i18n EN/DE mit eigenem `t()` und `createRoot`.
+  - **Screens neu als Funktionskomponenten:** Home, Solo, Multiplayer (Chat als Log am rechten Rand, Podium) und AddFlow (ein Stepper für `/addgame` und `/addsong`). 2.900 Zeilen werden zu etwa 1.000. Semantic UI ist komplett raus.
+  - **Server-Bugs:** keine Crashes mehr bei DB-Fehlern, Namen werden validiert, `updateClients` geht nur an die eigene Lobby, Videos ab 1 h werden richtig gelesen, `startGame` wartet auf den Song.
+  - **User-Feedback eingebaut:**
+    - Akzentfarbe mit Farbvorschau in den Einstellungen
+    - Neon-Outline-Buttons, Bestätigen grün und Abbrechen rot
+    - schlanker Header und eine Aktionsleiste mit Zurück
+    - der Countdown startet erst, wenn die Musik spielt (Server wartet auf `songReady`, höchstens 6 s)
+  - **Gefixt:** schwarzer Text und blaue Links (Semantic-CSS), `tailwind-merge` hat Textfarben gelöscht, grauer `body` in `index.html`.
+  - **Design-Check:** `SHOTS=1 npx playwright test e2e/screens.spec.ts`
+- Warum: UI-Audit (5/20) und Phase 1. Beim nächsten Deploy soll man sofort sehen, dass sich etwas getan hat.
+- **Bewusst offen:**
+  - React 19 (`.claude/plans/2026-12-20-react-19.md`)
+  - Motion, Magic UI, Konfetti
+  - F26: Schalter für Bewegung und Sound
+  - Auth für `/approveGame` und `/del`
+  - Solo lädt weiter `/getAll`
+  - i18next
+- Offene TODOs:
+  - **User-Feedback:** Look wirkt „vibe-coded / KI-Slop“. Der User liefert 2–3 Referenzen, dann den Look schärfen. Die Akzentfarbe soll später ein ganzes Theme werden.
+  - **IP:** Das Home-Logo zeigt fremde Figuren (FNAF, TF2, Club Penguin). Die Skins sind ebenfalls fremd. Der PO muss entscheiden.
+  - Impeccable-Audit erneut laufen lassen (nicht gemacht) und den Score mit 5/20 vergleichen.
+  - Im Multiplayer sind laut User Icons in den Kacheln abgeschnitten. Auf den Screenshots war das nicht zu sehen, ein Screenshot vom User fehlt noch.
+  - Den Countdown-Fix live zu zweit mit Ton prüfen.
+  - Deploy wie gehabt, alle drei zusammen (das Event `songReady` ist neu).
+
+## 2026-12-20 – Claude Code – dev (Phase 1, Schritt 2 gestartet)
+- Gemacht: Schritt 2 neu geplant und gekürzt (Plan `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md`).
+- Warum: Token-Budget, und das Audit braucht React 19, Motion und i18next nicht.
+- **Bewusst offen (nicht in Schritt 2):**
+  - React-19-Upgrade: eigener Schritt nach dem Deploy (`.claude/plans/2026-12-20-react-19.md`)
+  - Motion, Magic UI, tsParticles, Konfetti: kommen mit den Signature Moments
+  - F26: nur der Sprachumschalter, die Schalter für Bewegung und Sound fehlen noch
+  - Auth für `/approveGame` und `/del` (Leitplanke d): braucht Login, Anbieter offen
+  - Solo lädt weiter `/getAll` für die Songwahl (kein Fair-Play-Thema). Der Audit-P1 „DB im Browser“ ist damit nur teilweise erledigt
+  - i18next: eigenes `t()` reicht, bis Plural- oder Datumsformate gebraucht werden
+- Offene TODOs: Punkte 1–7 des Plans.
+
+## 2026-12-20 – Claude Code (Orchestrator + 5 Subagents) – dev (Phase 1, Schritt 1)
+- Gemacht: Schritt 1 nach Plan `.claude/plans/2026-12-20-schritt-1-vite-ts.md`:
+  - Backend-URLs in Env-Variablen.
+  - Playwright-Baseline gegen die alte App mit In-Memory-MongoDB 7.0.14.
+  - CRA und Electron raus, dafür Vite 8 + React 18 + Vitest + ESLint 9.
+  - Frontend, `server/` und `socketio-server/` nach TS strict (Server per Node-Type-Stripping).
+  - CI-Workflow, `vercel.json`, `docs/deployment.md`, `docs/dependencies.md`.
+  - Playwright bleibt wie die Baseline 10/10.
+- Warum: Phase 1 Fundament, Vercel-Build war mit CRA kaputt.
+- Offene TODOs:
+  - **Deploy:** Vercel (Vite, `dist`) und Render (Start-Commands `npm start`, Node >= 22.18) umstellen, siehe `docs/deployment.md`. Alle drei zusammen deployen.
+  - CI auf GitHub ist grün (erster Lauf nach dem Push).
+  - Schritt 2: 29 `shortcut:` auflösen, auf `createRoot` umstellen (Achtung Batching, siehe learnings).
+  - Bugs, die die Agents gefunden und nicht gefixt haben:
+    - `/approveGame` und `/del` ohne Auth (Leitplanke d)
+    - `if (err) throw err` crasht den REST-Server
+    - Videos ab 1 h haben die Länge 0
+    - Icon „crown“ gibt es nicht
+    - Socket wird beim Unmount nicht getrennt
+    - `updateConnectedClients` sendet über Lobbys hinweg
+    - `startGame` wartet nicht auf `sendSelectedSong`
+    - AddSong-CSS gilt global
+
+## 2026-12-20 – Claude Code – dev (Planung Phase 1)
+- Gemacht: Den Fehler im Vercel-Build analysiert (CRA + `CI=true`). Grill-Session zu Phase 1 gehalten, Pläne für Schritt 1 (Vite + React 18 + TS, Logik 1:1) und Schritt 2 (ganzes UI-Audit, i18n EN/DE, React 19) in `.claude/plans/2026-12-20-schritt-*.md` abgelegt. Test-DB läuft als `mongodb-memory-server`, einmal lesend von `/getAll` geseedet. Kein Drizzle, weil Drizzle kein MongoDB kann.
+- Warum: Kein Deploy möglich, ohne dass der Repo-Verantwortliche etwas ändert. Deshalb gleich das Fundament richtig umbauen und lokal mit Playwright absichern.
+- Offene TODOs: Schritt 1 starten. GitHub meldet 120 Dependabot-Warnungen (2 kritisch), die prüft der Dependency-Subagent in Schritt 1. Live-Multiplayer kann gerade kaputt sein, falls Render den F08-Server schon deployt hat, Vercel aber das alte Frontend ausliefert.
+
 ## 2026-12-20 – Claude Code – fix/f08-server-authority
 - Gemacht: F08 + F38 per TDD. Spielregeln in `socketio-server/game.ts` (8 Tests, `npm test`). Server sendet nur `{video}`, prüft Tipps normalisiert, bucht Punkte erst bei Timer-Ende (`settleRound`), schickt die Lösung mit `timerFinished` (`roundResult`), während der Runde nur `guessStatus`. `sendPoints`, `sendWinner`, `loadNextSong` entfernt; Reset/Start nur Host; Chat-Absender aus der Session. Client: Tipp geht bei Auswahl sofort raus, Dropdown danach gesperrt; Debug-Button weg. Diagramm in `architektur.md`.
 - Warum: Phase 0 (Fair Play), Leitplanken a und b. Live-Test 1: 17/18 Treffer ohne Ton.

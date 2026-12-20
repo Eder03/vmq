@@ -31,10 +31,10 @@ export function newRound(answer: string): Round {
   return { answer, finished: false, guesses: {} };
 }
 
-// One guess per player and round; nothing counts after the timer.
+// Last selection per player wins; nothing counts after the timer.
 export function applyGuess(round: Round, playerId: string, guess: string): { accepted: boolean; points: number } {
   const text = String(guess ?? '').trim();
-  if (round.finished || !text || round.guesses[playerId]) return { accepted: false, points: 0 };
+  if (round.finished || !text) return { accepted: false, points: 0 };
   const correct = normalize(text) === normalize(round.answer);
   round.guesses[playerId] = { guess: text, correct };
   return { accepted: true, points: correct ? POINTS_CORRECT : 0 };
@@ -66,4 +66,16 @@ export function winners<T extends Player>(players: T[]): T[] {
   if (players.length === 0) return [];
   const top = Math.max(...players.map((p) => p.points));
   return players.filter((p) => p.points === top);
+}
+
+// Trust boundary for usernames and room names: trimmed string of 1-24 chars, else null.
+export function validateName(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const name = value.trim();
+  return name.length >= 1 && name.length <= 24 ? name : null;
+}
+
+/** True once every player in the lobby has reported the song playing (left players don't block). */
+export function allReady(ready: Set<string>, players: Pick<Player, 'id'>[]): boolean {
+  return players.every((p) => ready.has(p.id));
 }

@@ -31,6 +31,11 @@ In `inbox/` werfen Devs rohen Kontext ab (Screenshots, Notizen, Dokumente). Lieg
 ## Code-Konventionen
 
 - Code, Bezeichner, Commit-Messages: Englisch. UI-Texte zuerst Englisch, Deutsch per Spracheinstellung (i18n); keine Sprachmischung auf einem Screen.
+- Commit-Messages nach [Conventional Commits](https://www.conventionalcommits.org): `<typ>(<scope>): <was passiert>`. Das Präfix zeigt sofort, um welche Art von Änderung es geht. Der Scope ist optional (`client`, `server`, `game-server`, `e2e`).
+  - `feat` neues Feature, `fix` Bugfix, `refactor` Umbau ohne Verhaltensänderung
+  - `test` Tests, `docs` Doku, `ci` Workflows
+  - `build` Build-Tooling und Dependencies, `chore` Sonstiges (Memory, Config)
+  - Beispiel: `feat(game-server): settle points only when the timer ends`.
 - Neue Dateien in TypeScript (`.ts`/`.tsx`). Bestehende JS-Dateien nur migrieren, wenn man sie ohnehin anfasst.
 - Scope klein halten: nur ändern, was die Aufgabe braucht.
 - UI und Design folgen [docs/PRODUCT.md](docs/PRODUCT.md) und [docs/DESIGN.md](docs/DESIGN.md). Der Stack dort ist entschieden (Vite + React 18 ab Phase 1). Eine Library kommt mit dem ersten Screen, der sie braucht; Libraries außerhalb dieser Liste nur nach Rückfrage.
@@ -38,7 +43,7 @@ In `inbox/` werfen Devs rohen Kontext ab (Screenshots, Notizen, Dokumente). Lieg
 ## Test-Driven Development
 
 Neue Logik und Bugfixes: **erst ein roter Test, dann der Code, dann aufräumen.**
-- Frontend: `npm test` (Jest). Server und Game-Server: `node --test` (eingebaut, keine neue Dependency).
+- Frontend: `npm test` (Vitest). Server und Game-Server: `npm test` (`node --test`). End-to-End: `npm run e2e` (Playwright, lokal).
 - Testbare Logik (Tipp prüfen, Punkte rechnen) als reine Funktion herausziehen, Handler bleiben dünn.
 - Live-Testrunden: eine Datei pro Runde in `docs/tests/`.
 
@@ -56,30 +61,30 @@ Story-Status in `docs/user-stories.md` nachziehen. Wer ein Socket-Event, eine Ro
 
 ## Commands
 
-Root (React-Frontend, Create React App):
-- `npm i`, dann `npm run vmq`: CRA-Dev-Server auf :3000 plus Electron-Fenster (Windows-Syntax: `SET BROWSER=none`).
-- `npm start`: nur Browser, http://localhost:3000.
-- `npm run build`: Production-Build nach `build/`.
-- `npm test`: Jest über react-scripts. Einzelne Datei: `npm test -- src/Foo.test.js`.
+Root (React-Frontend, Vite + React 18 + TypeScript strict):
+- `npm i`, dann `npm start`: Vite-Dev-Server auf http://localhost:3000.
+- `npm run build`: Production-Build nach `dist/` (nicht eingecheckt).
+- `npm test` (Vitest), `npm run lint` (ESLint, 0 Warnungen), `npm run typecheck` (tsc).
+- `npm run e2e`: Playwright gegen localhost. Startet In-Memory-MongoDB 7.0.14 (einmal lesend aus `/getAll` geseedet, Cache in `e2e/.cache/`), beide Server und Vite. Debug-Ausgabe: `E2E_DEBUG=1`.
 
-Backends (je eigenes `package.json` und `node_modules`):
-- `server/`: `node server.js`. Braucht `server/config.env` mit `ATLAS_URI` (MongoDB Atlas). `PORT` ist standardmäßig 5000.
-- `socketio-server/`: `npm start`, Port `PORT` oder 5002. Braucht die Env-Variable `ytapi` (YouTube Data API Key). `npm test` führt `node --test` aus; neue Logik als `.ts`, Node führt sie ohne Build aus (Node >= 22.18).
+Backends (je eigenes `package.json` und `node_modules`, TypeScript per Node-Type-Stripping, Node >= 22.18, kein Build):
+- `server/`: `npm start` (`node server.ts`). Braucht `ATLAS_URI` (Env oder `server/config.env`). `PORT` ist standardmäßig 5000. `npm test`, `npm run typecheck`.
+- `socketio-server/`: `npm start` (`node socketserver.ts`), Port `PORT` oder 5002. Env: `ytapi` (YouTube Data API Key), optional `API_URL`. `npm test`, `npm run typecheck`.
+- Nur löschbare TS-Syntax (`erasableSyntaxOnly`), relative Imports mit `.ts`-Endung.
+
+CI (`.github/workflows/ci.yml`): Lint, tsc, Vitest, `node --test` in beiden Servern, `vite build`. Deployment-Settings: [docs/deployment.md](docs/deployment.md).
 
 ## Architektur
 
 Drei getrennte Deployables:
 
-1. **Frontend** (`src/`): React 17 + react-router v6, Semantic UI React (CSS per CDN in `src/index.js`), `react-youtube`. Die Routen stehen in `src/index.js`: `/` Home, `/singleplayer` Game, `/multiplayer` Multiplayer, `/addgame` ApiForm, `/addsong` AddSong_updated.tsx. `src/Sites/AddSong.js` ist alt und nicht mehr geroutet. Deploy auf Vercel. `build/` ist absichtlich committet, also bei Frontend-Änderungen neu bauen.
-2. **REST API** (`server/`): Express + MongoDB native driver, DB `VMQ`, Collection `Music`. Alle Routen liegen in `server/routes/record.js`: `/getAll`, `/getGames`, `/addMusic`, `/update`, `/editSong`, `/editGameInfo`, `/approveGame`, `/del`. Ein Dokument pro Spiel: `{game, series, songs[], platforms[], genres[], publisher, developer, approved}`. Neue Spiele starten mit `approved: false`. Gehostet auf https://vmq.onrender.com.
-3. **Socket.IO-Game-Server** (`socketio-server/socketserver.js`): Koa + socket.io. Die Lobbys liegen im Speicher (`rooms`). Songauswahl, Timer (20 s Runde, 7 s Pause, 20 Runden), Punkte, Tipps und Chat laufen auf dem Server. Gehostet auf https://vmq-server.onrender.com.
+1. **Frontend** (`src/`): Vite + React 18 + TypeScript, react-router v6, Semantic UI React (CSS per CDN in `src/index.tsx`), `react-youtube`. Die Routen stehen in `src/index.tsx`: `/` Home, `/singleplayer` Game, `/multiplayer` Multiplayer, `/addgame` ApiForm, `/addsong` AddSong_updated. Backend-URLs aus `src/config.ts` (`VITE_API_URL`, `VITE_SOCKET_URL`, Defaults sind die Live-URLs). Deploy auf Vercel (`dist/`, `vercel.json`).
+2. **REST API** (`server/`): Express + MongoDB native driver, DB `VMQ`, Collection `Music`. Alle Routen liegen in `server/routes/record.ts`: `/getAll`, `/getGames`, `/addMusic`, `/update`, `/editSong`, `/editGameInfo`, `/approveGame`, `/del`. Ein Dokument pro Spiel: `{game, series, songs[], platforms[], genres[], publisher, developer, approved}`. Neue Spiele starten mit `approved: false`. Gehostet auf https://vmq.onrender.com.
+3. **Socket.IO-Game-Server** (`socketio-server/socketserver.ts`, Regeln in `game.ts`): Koa + socket.io. Die Lobbys liegen im Speicher (`rooms`). Songauswahl, Timer (20 s Runde, 7 s Pause, 20 Runden), Punkte, Tipps und Chat laufen auf dem Server. Gehostet auf https://vmq-server.onrender.com.
 
 Wichtig:
-- Die Backend-URLs sind im Frontend **hardcodiert** (`axios.get('https://vmq.onrender.com/...')`, `io('https://vmq-server.onrender.com')` in `Multiplayer.js`). Lokale Entwicklung trifft also Produktion. Eine auskommentierte `localhost:5002`-Zeile steht in `Multiplayer.js`.
-- Socket-Events: Die `socket.on`/`io.to(room).emit`-Namen in `socketserver.js` müssen zu denen in `Multiplayer.js` passen. Beide Seiten immer gemeinsam ändern.
-- `src/Service/socketService` und `src/Service/gameService` sind ungenutzte Reste.
-- `axios` ist keine direkte Dependency im Root-`package.json`, es wird nur transitiv aufgelöst.
-- Electron-Einstieg: `public/electron.js`.
+- Socket-Events: Die `socket.on`/`io.to(room).emit`-Namen in `socketserver.ts` müssen zu denen in `Multiplayer.tsx` passen. Beide Seiten immer gemeinsam ändern.
+- `// shortcut:`-Kommentare markieren `!`/`as`-Stellen aus der TS-Migration, die in Phase 1, Schritt 2 aufgelöst werden.
 
 ## Empfohlene Claude-Skills/Plugins
 

@@ -9,3 +9,5 @@
 | [architektur.md](architektur.md) | Architektur, ER-Diagramme, Multiplayer-Ablauf (Mermaid) |
 | [anforderungen.md](anforderungen.md) | Vollständiges Anforderungsdokument |
 | [tests/](tests/README.md) | Testphasen, eine Datei pro Runde |
+| [deployment.md](deployment.md) | Vercel- und Render-Settings, Env-Variablen, CI |
+| [dependencies.md](dependencies.md) | Dependency-Audit (20.12.2026), React-19-Tauglichkeit |
