@@ -22,11 +22,11 @@ export default function AppShell() {
       <MusicBackdrop />
       <header className="flex h-20 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm" aria-label={t('nav.home')}>
-          <AudioLines aria-hidden className="size-11 text-accent" />
+          <AudioLines aria-hidden className="size-9 text-accent" />
           {/* WebGL neon heat map; glows up under the cursor. Hot to cold: theme colour 2, primary, 3. */}
           {/* NeonLogo fills its parent (h-full), so the parent needs a fixed size. */}
           {accent && (
-            <div className="h-16 w-40">
+            <div className="h-12 w-32">
             <NeonLogo
               text="VMQ"
               fontFamily='"Unbounded Variable", system-ui, sans-serif'
