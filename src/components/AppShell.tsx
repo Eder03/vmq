@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ArrowLeft, Music, Plus, UserRound } from 'lucide-react';
+import { MusicBackdrop } from './MusicBackdrop';
+import { AudioLines, ArrowLeft, Music, Plus, UserRound } from 'lucide-react';
 import { useT } from '../i18n';
 import SettingsDialog from './SettingsDialog';
 import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
@@ -14,10 +15,11 @@ export default function AppShell() {
   const [theme, setTheme] = useState(getTheme);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="isolate flex min-h-dvh flex-col">
+      <MusicBackdrop />
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
-        <Link to="/" className="rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
-          VMQ
+        <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
+          <AudioLines aria-hidden className="size-7 text-accent" />VMQ
         </Link>
         <div className="flex items-center gap-1">
           <AnimatedThemeToggler
@@ -29,7 +31,13 @@ export default function AppShell() {
           <SettingsDialog />
           {/* shortcut: profile is a placeholder until login exists (F18/F19). */}
           <Button variant="ghost" size="icon" disabled aria-label={t('nav.profile')} title={t('nav.profileSoon')}>
-            <UserRound aria-hidden />
+            <span className="relative block" aria-hidden>
+              <svg viewBox="0 0 40 16" className="absolute -top-3 left-1/2 h-4! w-9! -translate-x-1/2 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M5 5Q20 14 35 5L31 11Q20 16 9 11Z" />
+                <path d="M20 0L22 5L27 6L22 7L20 12L18 7L13 6L18 5Z" fill="currentColor" stroke="none" />
+              </svg>
+              <UserRound className="block" />
+            </span>
           </Button>
         </div>
       </header>
@@ -39,7 +47,7 @@ export default function AppShell() {
             <Link to="/"><ArrowLeft aria-hidden />{t('nav.back')}</Link>
           </Button>
         )}
-        <div className="ml-auto flex flex-wrap gap-3">
+        <div className="ml-auto flex flex-wrap justify-end gap-2 max-sm:[&_a]:px-3 max-sm:[&_a]:text-xs">
           <Button asChild variant="secondary" size="sm">
             <Link to="/addgame"><Plus aria-hidden />{t('nav.addGame')}</Link>
           </Button>

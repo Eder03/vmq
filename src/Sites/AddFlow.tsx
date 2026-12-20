@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import axios from 'axios';
 import Field from '../components/Field';
+import { SongArt } from '../components/MusicBackdrop';
 import GuessBox from '../components/GuessBox';
 import SongPlayer from '../components/SongPlayer';
 import { Button } from '../components/ui/button';
@@ -101,8 +102,9 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
   };
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-8">
-      <h1 className="font-display text-display">{t('add.title')}</h1>
+    <section className="relative mx-auto flex max-w-2xl flex-col gap-6 py-6 sm:px-4 md:pt-14">
+      {mode === 'song' && <SongArt />}
+      <h1 className="text-center font-display text-title sm:text-display">{t(mode === 'song' ? 'add.songTitle' : 'add.title')}</h1>
       {message && (
         <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? 'text-miss' : 'text-hit'}>
           {message.text}
@@ -169,6 +171,6 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
           {playing && <SongPlayer src={`https://www.youtube.com/embed/${playing}?autoplay=1`} />}
         </Card>
       )}
-    </main>
+    </section>
   );
 }

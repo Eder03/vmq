@@ -11,6 +11,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Codex – dev-eder
+- Gemeinsames Musikmotiv mit Wellenform, Notenlinien und Profilsymbol. Auf /addsong stehen zwei Platten mit den verlinkten Bildern und animierten Noten. Farbtokens bleiben unverändert.
+- Die Figuren sind statisch. Für Paimon gibt es eine Anspielung am Profilsymbol. Bildrechte vor Veröffentlichung prüfen.
+
 ## 2026-12-20 – Codex – dev
 - Timer, Ziffern und Video vergrößert. Die gemeinsame Fläche skaliert mit der Fensterhöhe und der verfügbaren Breite.
 - In Chromium mit simulierten Runden auf drei Bildschirmgrößen geprüft. Kein Versatz beim Wechsel. Live-Video weiter offen.
