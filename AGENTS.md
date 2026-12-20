@@ -7,7 +7,7 @@ Einzige Quelle der Wahrheit für alle Coding-Agents (Claude Code, Codex, Gemini,
 VMQ = Videospielmusik-Quiz (https://vmq.vercel.app): Ein Songausschnitt läuft, Spieler erraten das Spiel. Single- und Multiplayer. Wir bauen **Version 2.0** auf dem bestehenden Stack, mit **schrittweiser TypeScript-Migration** (kein Neuaufbau auf einem anderen Framework).
 
 - Was gerade läuft: [PROGRESS.md](PROGRESS.md)
-- Backlog mit Status: [docs/user-stories.md](docs/user-stories.md)
+- Backlog nach Phasen mit Status: [docs/user-stories.md](docs/user-stories.md). Gearbeitet wird in Phasen-Reihenfolge, PRs gehen nach `dev`.
 - Architektur und Diagramme: [docs/architektur.md](docs/architektur.md)
 - Alles weitere (Anforderungen, Tests): [docs/README.md](docs/README.md)
 
@@ -33,7 +33,7 @@ In `inbox/` werfen Devs rohen Kontext ab (Screenshots, Notizen, Dokumente). Lieg
 - Code, Bezeichner, Commit-Messages: Englisch. UI-Texte zuerst Englisch, Deutsch per Spracheinstellung (i18n); keine Sprachmischung auf einem Screen.
 - Neue Dateien in TypeScript (`.ts`/`.tsx`). Bestehende JS-Dateien nur migrieren, wenn man sie ohnehin anfasst.
 - Scope klein halten: nur ändern, was die Aufgabe braucht.
-- UI und Design folgen [docs/PRODUCT.md](docs/PRODUCT.md) und [docs/DESIGN.md](docs/DESIGN.md). Neue Libraries aus dem Stack-Vorschlag dort erst nach Entscheidung einbauen.
+- UI und Design folgen [docs/PRODUCT.md](docs/PRODUCT.md) und [docs/DESIGN.md](docs/DESIGN.md). Der Stack dort ist entschieden (Vite + React 18 ab Phase 1). Eine Library kommt mit dem ersten Screen, der sie braucht; Libraries außerhalb dieser Liste nur nach Rückfrage.
 
 ## Test-Driven Development
 
@@ -64,7 +64,7 @@ Root (React-Frontend, Create React App):
 
 Backends (je eigenes `package.json` und `node_modules`):
 - `server/`: `node server.js`. Braucht `server/config.env` mit `ATLAS_URI` (MongoDB Atlas). `PORT` ist standardmäßig 5000.
-- `socketio-server/`: `npm start`, Port `PORT` oder 5002. Braucht die Env-Variable `ytapi` (YouTube Data API Key).
+- `socketio-server/`: `npm start`, Port `PORT` oder 5002. Braucht die Env-Variable `ytapi` (YouTube Data API Key). `npm test` führt `node --test` aus; neue Logik als `.ts`, Node führt sie ohne Build aus (Node >= 22.18).
 
 ## Architektur
 

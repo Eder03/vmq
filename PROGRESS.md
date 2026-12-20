@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Claude Code – docs/backlog-phases
+- Gemacht: Backlog in Phasen 0–6 sortiert, Stories F27–F39 ergänzt (Live-Test 1, Audit, Fundament). Roadmap und Technik in `anforderungen.md` auf bestehenden Stack + Vite/React 18 umgeschrieben. Stack in DESIGN.md als entschieden markiert. Plan in `.claude/plans/2026-12-20-backlog-phasen-und-f08.md`.
+- Warum: Grill-Session mit dem User; klare Reihenfolge für mehrere Devs und Agents.
+- Offene TODOs: PO bestätigt die Prios F27–F39. Nächster PR: `fix/f08-server-authority` (Phase 0).
+
 ## 2026-12-20 – Claude Code – chore/agent-setup (Design)
 - Gemacht: Design-Grundlage aus dem PO-Termin eingepflegt: `docs/PRODUCT.md` und `docs/DESIGN.md` ("Neon Arcade", Impeccable-Format mit Token-Frontmatter), `docs/design-guide/` mit PO-Briefing, Stories F22–F25, Verweis in AGENTS.md.
 - Warum: Vor Audit und TS-Rework braucht es ein verbindliches Design System.

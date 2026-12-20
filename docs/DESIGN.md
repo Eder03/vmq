@@ -351,11 +351,11 @@ Goal: one release where everyone instantly sees "the UI got a glow-up".
 
 Everything else follows in later phases.
 
-## Stack Proposal (not decided)
+## Stack
 
-From the PO meeting. **The framework and library choice is still open** (see AGENTS.md); this list is a proposal, not a decision. Each new dependency needs its own OK.
+Decided (PO meeting and team, 20.12.2026). Introduced step by step from Phase 1 (story F37); a library joins the codebase with the first screen that needs it.
 
-| Purpose | Proposed library |
+| Purpose | Library |
 |---|---|
 | Components | shadcn/ui (Radix primitives), owned in repo, fully restyled |
 | Styling | Tailwind CSS v4 with `@theme` tokens |
@@ -369,10 +369,9 @@ From the PO meeting. **The framework and library choice is still open** (see AGE
 | SFX (opt-in) | use-sound (Howler) |
 | BR map (Phase 3) | PixiJS |
 
-Known constraint: Create React App 5 only supports Tailwind v3; current shadcn targets Tailwind v4 and React 19; Semantic UI React breaks on React 19.
+Build basis: **Vite + React 18**. Create React App 5 cannot run Tailwind v4, and Semantic UI React breaks on React 19 while old screens still use it. React 19 follows once Semantic UI is gone.
 
 ## Open Decisions
 
-- **Stack:** see Stack Proposal. Not decided.
 - **Borders and inputs:** `line` has 1.2–1.4:1 against surfaces. WCAG 1.4.11 needs 3:1 where a border is the only thing that identifies a control (inputs, secondary cards). Check in the audit; likely a stronger input border token.
 - **IP check for mascot and items:** "Fairy companion" and "red lucky mushroom" are close to known characters and items of other publishers. Final art must be clearly distinct (own design review before release).
