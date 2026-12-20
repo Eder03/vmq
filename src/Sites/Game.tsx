@@ -27,7 +27,8 @@ export default function Game() {
   const [options, setOptions] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
-  const [remaining, setRemaining] = useState(ROUND_S);
+  const [remaining, setRemaining] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [locked, setLocked] = useState(false);
   const [points, setPoints] = useState(0);
   const [played, setPlayed] = useState(0);
@@ -38,7 +39,8 @@ export default function Game() {
   const start = useCallback((d: MusicEntry[]) => {
     guess.current = '';
     setLocked(false);
-    setRemaining(ROUND_S);
+    setRemaining(0); // ring shows "loading" until the song plays
+    setPlaying(false);
     setRound(pickRound(d));
   }, []);
 
@@ -49,9 +51,9 @@ export default function Game() {
     return () => { alive = false; };
   }, [start]);
 
-  // One round: tick every second, score after 20 s, next song after the 5 s pause.
+  // One round: starts when the song plays, ticks every second, scores after 20 s, next song after the 5 s pause.
   useEffect(() => {
-    if (!round) return;
+    if (!round || !playing) return;
     const tick = setInterval(() => setRemaining((r) => Math.max(0, r - 1)), 1000);
     let pause: ReturnType<typeof setTimeout>;
     const end = setTimeout(() => {
@@ -65,7 +67,7 @@ export default function Game() {
       pause = setTimeout(() => start(data), PAUSE_MS);
     }, ROUND_S * 1000);
     return () => { clearInterval(tick); clearTimeout(end); clearTimeout(pause); };
-  }, [round, data, start]);
+  }, [round, playing, data, start]);
 
   const onGuess = (game: string) => { guess.current = game; setLocked(true); };
 
@@ -80,7 +82,7 @@ export default function Game() {
           <p className="text-small text-ink-muted">{t('solo.rate', { rate: guessingRate(points, played) })}</p>
         </PlayerCard>
       </div>
-      {round && <SongPlayer src={round.video} />}
+      {round && <SongPlayer src={round.video} onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }} />}
     </div>
   );
 }

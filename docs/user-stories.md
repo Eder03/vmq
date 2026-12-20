@@ -27,14 +27,14 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 | --- | --- | --- | --- | --- | --- |
 | F37 | Fundament | Umstieg auf Vite + React 18, Tailwind v4, shadcn, Tokens und Fonts aus DESIGN.md, i18n-Gerüst | Must | teilweise | Vite 8 + React 18 + TS strict erledigt (Schritt 1). Tailwind, shadcn, Tokens und i18n folgen in Schritt 2 |
 | F33 | Qualität | CI pro PR: Lint, Typen, Tests | Must | erledigt | `.github/workflows/ci.yml` (Lint, tsc, Vitest, `node --test`, Build). Playwright nur lokal |
-| F26 | Spielen | Einstellungen im Header: Sprache (EN/DE), Bewegung reduzieren, Soundeffekte; gespeichert und erweiterbar | Should | offen | – |
+| F26 | Spielen | Einstellungen im Header: Sprache (EN/DE), Bewegung reduzieren, Soundeffekte; gespeichert und erweiterbar | Should | teilweise | Sprache und Akzentfarbe fertig, Bewegung und Sound offen |
 
 ## Phase 2: Wow-Update
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
 | F01 | Spielen | Gast startet ohne Account sofort eine Singleplayer-Runde | Must | teilweise | Geht, es gibt gar keinen Login |
-| F02 | Spielen | Spiel per Suchfeld mit Autocomplete raten, tolerant bei Tippfehlern/Aliasnamen | Must | offen | Dropdown mit ~460 Einträgen |
+| F02 | Spielen | Spiel per Suchfeld mit Autocomplete raten, tolerant bei Tippfehlern/Aliasnamen | Must | erledigt | Guess Box (cmdk + fuse.js), Aliasnamen offen |
 | F04 | Spielen | Ausschnitt startet an zufälliger Stelle (nur Singleplayer) | Should | offen | Singleplayer immer ab Sekunde 10 (Multiplayer hat Zufall) |
 | F05 | Spielen | Nach jedem Song Auflösung: Spiel, Song, Komponist, Videolink | Must | teilweise | Multiplayer zeigt das vorige Spiel und den Song |
 | F32 | Qualität | Fehler abfangen: Retry bei Timeout/Kaltstart, tote Videos überspringen und als `broken` markieren, definierte Leerzustände | Must | offen | Fehler werden verschluckt oder roh angezeigt |
@@ -58,7 +58,7 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 | --- | --- | --- | --- | --- | --- |
 | F18 | Accounts | Login per Discord oder Google | Must | offen | – |
 | F19 | Accounts | Rollen: Gast, Nutzer, Moderator, Admin (schützt auch die REST-Schreibrouten, bis dahin offen: bewusstes Restrisiko) | Must | offen | – |
-| F11 | Content | Eingeloggt Songs über EIN Formular vorschlagen (Spiel suchen, sonst neu anlegen) | Must | teilweise | Zwei Formulare (/addgame, /addsong), kein Login |
+| F11 | Content | Eingeloggt Songs über EIN Formular vorschlagen (Spiel suchen, sonst neu anlegen) | Must | teilweise | Ein Stepper-Ablauf (AddFlow), Login fehlt noch |
 | F12 | Content | YouTube-Link einfügen, ID/Titel/Länge automatisch, Vorschau-Player | Must | teilweise | ID aus URL und Vorschau in /addsong, Titel/Länge fehlen |
 | F13 | Content | Duplikat-Warnung (gleiche YouTube-ID, ähnlicher Name) | Must | offen | – |
 | F14 | Moderation | Moderator prüft Vorschläge in Queue: freigeben/ablehnen/bearbeiten | Must | teilweise | Approved-Häkchen in /addsong, keine Queue, keine Rollen |

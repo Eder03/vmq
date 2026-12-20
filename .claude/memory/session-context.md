@@ -5,21 +5,25 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 ## Status (20.12.2026)
 
 - Gearbeitet wird direkt auf `dev`. Nach `main` merged nur der User.
-- **Phase 1, Schritt 1 ist fertig und committet:**
-  - Vite 8 + React 18 + TS strict in `src/`, `server/` und `socketio-server/`, keine `.js` mehr.
-  - Playwright 10/10 wie die Baseline.
-  - Lint, tsc, Vitest, `node --test` und Build sind grün.
-- `npm run e2e` braucht mongod 7.0.14 (vom User freigegeben). Vor jeder neuen Installation mit nativen Binaries den User fragen (Smart App Control).
-- Deploy steht aus: Vercel- und Render-Settings ändert der Repo-Verantwortliche (`docs/deployment.md`). Bis dahin ist live noch die alte CRA-Version.
-- CI (`.github/workflows/ci.yml`) läuft auf GitHub grün (erster Lauf 20.12.2026). Die gh-CLI ist eingeloggt.
+- **Phase 1, Schritt 2 ist fertig** (Plan `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md`):
+  - Das neue UI steht auf Tailwind-Tokens. Semantic UI ist raus.
+  - Alle Screens sind neu: Home, Solo, Multiplayer und AddFlow.
+  - Server-Bugs sind gefixt. Der Countdown wartet auf die Musik.
+  - Lint, Typecheck, Vitest 18, `node --test` (3 + 13), Build und e2e 6/6 sind grün.
+- **UI-Regel:** Jede Grundform gibt es einmal in `src/components/` (`ui/*` + Spiel-Bausteine). Screens setzen sie nur zusammen. Buttons nur über `buttonVariants`, Farben nur über Tokens, die Akzentfarbe über `--color-accent`.
+- **Nach jeder UI-Änderung** `SHOTS=1 npx playwright test e2e/screens.spec.ts` laufen lassen und die Bilder in `test-results/screens/` ansehen.
+- `npm run e2e` braucht mongod 7.0.14 und läuft dank `--bypass-lock` neben `npm start`. Vor jeder neuen Installation mit nativen Binaries den User fragen.
+- Deploy steht aus. Vercel und Render stellt der Repo-Verantwortliche um (`docs/deployment.md`), alle drei Dienste zusammen deployen.
 
 ## Next
 
-1. Schritt 2 läuft nach `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md` (gekürzt, Komponenten einmal in `src/components/`). Bewusst offene Punkte stehen in PROGRESS.md.
-2. Danach React 19 (`.claude/plans/2026-12-20-react-19.md`).
+1. **Feedback-Runde 2 mit dem User:** Der Look wirkt „KI-Slop“. Der User bringt 2–3 Referenzen (gefällt mir / gefällt mir nicht), dann DESIGN.md und die Komponenten schärfen. Die Akzentfarbe wird später ein Theme.
+2. Den Impeccable-Audit erneut laufen lassen und mit 5/20 vergleichen.
+3. Danach React 19 (`.claude/plans/2026-12-20-react-19.md`).
 
 ## Offene Fragen an den User
 
+- IP: Home-Logo und Skins zeigen fremde Figuren. Wie geht es damit weiter?
+- Abgeschnittene Icons im Multiplayer: Ein Screenshot fehlt.
 - Auth für `/approveGame` und `/del` braucht Login (Anbieter offen).
-- Deploy-Termin bzw. wann der Repo-Verantwortliche Vercel und Render umstellt.
-- PO bestätigt Prios F27–F39. Login-Anbieter, Budget, Datenmodell (`docs/anforderungen.md`).
+- Deploy-Termin, Prios F27–F39 (PO).

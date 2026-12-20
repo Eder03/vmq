@@ -4,6 +4,9 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 
 | Datum | Entscheidung | Grund |
 | --- | --- | --- |
+| 20.12.2026 | UI-Feedback des Users: **eine Akzentfarbe** (in den Einstellungen wählbar, später ein ganzes Theme), Buttons als Neon-Outline mit Textfarbe = Randfarbe, Bestätigen grün mit Haken und Abbrechen rot mit X. Header schlank (Name links, Zahnrad und Profil rechts), die Aktionen in einer Leiste darunter, „Spiel hinzufügen“ und „Song hinzufügen“ getrennt. Steht in DESIGN.md (Components > Button) | User-Feedback nach dem ersten Blick auf das neue UI |
+| 20.12.2026 | Countdown startet erst, wenn der Song spielt. Multiplayer: Der Server wartet auf `songReady` aller Spieler, höchstens 6 s. Solo: `SongPlayer.onPlaying`, ebenfalls mit 6 s Fallback | Live-Feedback: Die Zeit lief, bevor Musik kam |
+| 20.12.2026 | Kein neuer Endpunkt für Spielnamen, die Guess Box nutzt das bestehende `GET /getGames` | Gab es schon |
 | 20.12.2026 | Schritt 2 gekürzt: **React 19, Motion, Magic UI, tsParticles, Konfetti verschoben** (React 19 als eigener Schritt nach dem Deploy, FX mit den Signature Moments). Keine Worktrees, Subagents nur token-sparend. Eigenes `t()` statt i18next, Upgrade sobald Plural/Datumsformat gebraucht wird. UI komponentenbasiert: jede Grundform einmal in `src/components/`. Plan: `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md` | Budget, Audit braucht nichts davon; React 19 ist ohne Semantic UI später ein kleiner Schritt |
 | 20.12.2026 | Test-DB nutzt mongod **7.0.14** (vom User freigegeben). Vor jeder Installation, die native Binaries mitbringt, den User fragen | Windows Smart App Control blockiert unsignierte Binaries (mongod 8.3) |
 | 20.12.2026 | TypeScript bleibt auf **6.x** (Root und Server), ESLint auf **9** | TS 7 bringt ein natives Go-Binary mit, jsx-a11y kann ESLint 10 noch nicht |

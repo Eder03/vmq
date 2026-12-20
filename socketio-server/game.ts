@@ -74,3 +74,8 @@ export function validateName(value: unknown): string | null {
   const name = value.trim();
   return name.length >= 1 && name.length <= 24 ? name : null;
 }
+
+/** True once every player in the lobby has reported the song playing (left players don't block). */
+export function allReady(ready: Set<string>, players: Pick<Player, 'id'>[]): boolean {
+  return players.every((p) => ready.has(p.id));
+}

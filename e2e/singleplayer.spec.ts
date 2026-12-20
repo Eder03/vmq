@@ -7,7 +7,7 @@ test('singleplayer: correct guess scores a point after the round', async ({ page
   await page.goto('/singleplayer');
   const game = await currentGame(page, FRAME);
   await pickOption(page, game.game);
-  await expect(page.getByText('Correct!')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Correct!')).toBeVisible({ timeout: 40_000 });
   await expect(page.getByText('Points', { exact: true }).locator('..')).toContainText('1');
   await expect(page.getByText('Last song')).toBeVisible();
 });
@@ -22,5 +22,5 @@ test('singleplayer: guess by keyboard', async ({ page }) => {
   await box.press('ArrowUp');
   await box.press('Enter');
   await expect(box).toBeDisabled();
-  await expect(page.getByText('Correct!')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('Correct!')).toBeVisible({ timeout: 40_000 });
 });

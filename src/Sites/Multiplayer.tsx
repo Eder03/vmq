@@ -75,9 +75,9 @@ export default function Multiplayer() {
     socket.on('updatePoints', applyClients);
     socket.on('updateClients', applyClients);
     socket.on('gameStarted', (song: { video?: string }, max: number) => {
-      setVideo(song.video ?? ''); setLocked(false); setFinished(false); setMaxRounds(max); setRound((r) => r + 1); resetRound();
+      setVideo(song.video ?? ''); setRemaining(0); setLocked(false); setFinished(false); setMaxRounds(max); setRound((r) => r + 1); resetRound();
     });
-    socket.on('nextSongLoaded', (song: { video?: string }) => { setVideo(song.video ?? ''); setRound((r) => r + 1); resetRound(); });
+    socket.on('nextSongLoaded', (song: { video?: string }) => { setVideo(song.video ?? ''); setRemaining(0); setRound((r) => r + 1); resetRound(); });
     socket.on('winnerAnnounced', () => { setPodium(rankClients(clientsRef.current)); setRemaining(0); });
     socket.on('startTimer', ({ remainingTime }: { remainingTime: number }) => { setRemaining(remainingTime); setFinished(false); resetRound(); });
     socket.on('updateTimer', ({ remainingTime }: { remainingTime: number }) => setRemaining(remainingTime));
@@ -123,7 +123,7 @@ export default function Multiplayer() {
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
         <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
         <PlayArea remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={locked || !video} result={result} />
-        <SongPlayer src={video} volume={volume} visible={finished} />
+        <SongPlayer src={video} volume={volume} visible={finished} onPlaying={() => emit('songReady')} />
         {showStart && isHost && <div className="flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
         <section aria-label={t('mp.players')}>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

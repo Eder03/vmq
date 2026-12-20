@@ -26,3 +26,15 @@ Read-only-Bericht eines Subagents aus Phase 1, Schritt 1 (`npm outdated`, `npm a
 | lucide-react, socket.io-client | ja |
 
 Fazit: React 19 geht erst, wenn semantic-ui-react ersetzt ist. Das gehört zur UI-Entscheidung in Schritt 2.
+
+## Neu in Schritt 2 (20.12.2026)
+
+| Paket | Wofür |
+| --- | --- |
+| tailwindcss, @tailwindcss/vite | Styling mit `@theme`-Tokens (die nativen Binaries lightningcss/oxide laufen unter Smart App Control) |
+| @fontsource-variable/unbounded, @fontsource-variable/onest, @fontsource/chakra-petch | Schriften, selbst gehostet |
+| @radix-ui/react-dialog, -label, -slot, class-variance-authority, clsx, tailwind-merge | shadcn-Basis (Komponenten liegen im Repo unter `src/components/ui/`) |
+| cmdk, fuse.js | Guess Box (Combobox und Fuzzy-Suche) |
+| dev: @testing-library/react, -user-event, -jest-dom, jsdom | Komponententests mit Vitest |
+
+Entfernt: semantic-ui-react, semantic-ui-css, react-countdown-circle-timer. Damit ist der React-19-Blocker weg.

@@ -8,11 +8,38 @@ interface Props {
   volume?: number;
   /** Show the video (e.g. after the round), otherwise audio only. */
   visible?: boolean;
+  /** Called once per song when YouTube reports it playing (or after a 6 s fallback, e.g. autoplay blocked). */
+  onPlaying?: () => void;
 }
 
+const PLAYING = 1;
+const FALLBACK_MS = 6000;
+
 // The one YouTube embed of the app; volume goes through the iframe API.
-export default function SongPlayer({ src, volume, visible = false }: Props) {
+export default function SongPlayer({ src, volume, visible = false, onPlaying }: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
+  const onPlayingRef = useRef(onPlaying);
+  useEffect(() => { onPlayingRef.current = onPlaying; });
+
+  // YouTube iframe API: say "listening", then wait for playerState 1 from this iframe.
+  useEffect(() => {
+    if (!src) return;
+    let done = false;
+    const fire = () => { clearInterval(hello); if (!done) { done = true; onPlayingRef.current?.(); } };
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== ref.current?.contentWindow || typeof e.data !== 'string') return;
+      try {
+        const msg = JSON.parse(e.data) as { event?: string; info?: number | { playerState?: number } };
+        const state = typeof msg.info === 'number' ? msg.info : msg.info?.playerState;
+        if ((msg.event === 'onStateChange' || msg.event === 'infoDelivery') && state === PLAYING) fire();
+      } catch { /* not a player message */ }
+    };
+    const listen = () => ref.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+    window.addEventListener('message', onMessage);
+    const hello = setInterval(listen, 500);
+    const fallback = setTimeout(fire, FALLBACK_MS);
+    return () => { done = true; window.removeEventListener('message', onMessage); clearInterval(hello); clearTimeout(fallback); };
+  }, [src]);
 
   useEffect(() => {
     if (volume === undefined) return;

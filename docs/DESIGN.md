@@ -209,11 +209,14 @@ Display text may use letter-spacing `-0.02em`; HUD labels uppercase with `0.08em
 All components restyled to these specs.
 
 - **Button**
-  - Primary: pill, `signal` fill, `void` text, `glow-sm` → hover `glow-md` + scale 1.03, press scale 0.97 (`spring-snappy`).
-  - Secondary: pill, transparent, 1.5 px `pulse` border, `ink` text, hover fill `pulse` 10%.
+  - **Accent** (user feedback 20.12.2026): one user-chosen accent color (`--color-accent`, settings: cyan = `pulse` default, red = `signal`, purple = `volt`, green = `hit`, orange = `streak`) drives every interactive glow. Later this becomes a full theme.
+  - Primary: pill, 2 px `accent` border, **text in the same color as the border**, `accent` 10% fill, `glow-sm` → hover `glow-md`, press scale 0.97.
+  - Secondary: pill, 1 px `line` border, `ink` text, hover border and text `accent`.
   - Ghost: text only, hover `surface-raised`.
+  - Confirm / Cancel: always green (`hit`, Check icon) / red (`miss`, X icon), independent of the accent. Never "Yes/OK" for cancelling.
+  - Defined once in `src/components/ui/button.tsx` (`buttonVariants`); screens never style buttons themselves.
   - Sizes: sm 36 / md 44 / lg 56 px height. Touch targets ≥ 44 px.
-- **Focus ring:** 2 px `pulse` + 4 px `pulse` at 30% glow. Always visible on keyboard focus.
+- **Focus ring:** 2 px `accent` + 4 px `accent` at 30% glow. Always visible on keyboard focus.
 - **Card / Panel:** see Elevation & Depth. Interactive cards get a border beam on hover (desktop only).
 - **Guess Box** (core component): large combobox (56 px), Search icon, autofocus on round start, fuzzy results with game cover thumbnail, ↑↓ navigate, **Enter submits**, Esc clears. Locked state after submit (dim + checkmark). Shows correct/wrong state per Signature Moments.
 - **Countdown Ring:** circular SVG, stroke `pulse`, last 5 s switches to `signal` and pulses; number in Chakra Petch centered.

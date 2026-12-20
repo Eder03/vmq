@@ -4,7 +4,7 @@ import Koa from 'koa';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import type { Socket } from 'socket.io';
-import { validateName, publicSong, newRound, applyGuess, settleRound, roundResult, winners } from './game.ts';
+import { validateName, publicSong, newRound, applyGuess, settleRound, roundResult, winners, allReady } from './game.ts';
 import type { Game, Player, Round, SelectedSong } from './game.ts';
 import { getVideoDuration } from './youtube.ts';
 
@@ -29,6 +29,9 @@ type Room = {
   currentRound?: number;
   round?: Round | null;
   currentSongData?: SelectedSong;
+  /** Players whose player reported the song playing; set while waiting to start the timer. */
+  ready?: Set<string>;
+  readyTimeout?: ReturnType<typeof setTimeout>;
 };
 
 const server = new Koa();
@@ -45,6 +48,8 @@ let musicData: Game[] = [];
 let clients: Client[] = [];
 const countdownDuration = 20;
 const pauseDuration = 7;
+// Max wait for slow players before the countdown starts anyway.
+const readyMaxMs = 6000;
 
 const API_URL = process.env.API_URL || 'https://vmq.onrender.com';
 const port = process.env.PORT || 5002;
@@ -122,6 +127,23 @@ function updateConnectedClients(socket: Socket) {
   }
 }
 
+// Countdown starts once every player hears the song (or after readyMaxMs), not when the song is sent.
+function startWhenReady(roomName: string) {
+    const room = rooms[roomName];
+    if (!room) return;
+    if (room.readyTimeout) clearTimeout(room.readyTimeout);
+    room.ready = new Set();
+    room.readyTimeout = setTimeout(() => beginRound(roomName), readyMaxMs);
+}
+
+function beginRound(roomName: string) {
+    const room = rooms[roomName];
+    if (!room || !room.ready) return;
+    clearTimeout(room.readyTimeout);
+    room.ready = undefined;
+    startTimer(roomName);
+}
+
 function startTimer(roomName: string) {
     const room = rooms[roomName];
     if (!room) return;
@@ -159,9 +181,9 @@ function startTimer(roomName: string) {
             if (room.currentRound < room.maxRounds) {
                 setTimeout(() => {
                     io.to(roomName).emit('nextSongLoading');
-                    setTimeout(() => {
-                        sendSelectedSong(roomName); 
-                        startTimer(roomName);
+                    setTimeout(async () => {
+                        await sendSelectedSong(roomName);
+                        startWhenReady(roomName);
                     }, pauseDuration * 1000);
                 }, 0);
             } else {
@@ -384,6 +406,13 @@ socket.on('createLobby', (data: unknown) => {
     broadcastLobbyList();
 });
 
+  socket.on('songReady', () => {
+    const room = roomOf(socket);
+    if (!room || !room.ready) return;
+    room.ready.add(socket.id);
+    if (allReady(room.ready, room.clients)) beginRound(room.roomName);
+  });
+
   socket.on('startGame', async () => {
     const room = roomOf(socket);
     if (!room || socket.id !== room.hostId) return;
@@ -400,7 +429,7 @@ socket.on('createLobby', (data: unknown) => {
         }
 
         await sendSelectedSong(room.roomName);
-        startTimer(room.roomName);
+        startWhenReady(room.roomName);
     } catch (error) {
         console.error("Fehler beim Starten des Spiels:", error);
     }
@@ -427,6 +456,8 @@ socket.on('createLobby', (data: unknown) => {
       if (!room || socket.id !== room.hostId) return;
       room.clients.forEach(c => { c.points = 0; });
       room.round = null;
+      clearTimeout(room.readyTimeout); // a pending round start must not fire after a reset
+      room.ready = undefined;
       io.to(room.roomName).emit('updatePoints', room.clients);
       io.to(room.roomName).emit('resetGameState');
       io.to(room.roomName).emit('resetPoints');

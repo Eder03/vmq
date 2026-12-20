@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners, validateName } from './game.ts';
+import { normalize, publicSong, newRound, applyGuess, settleRound, roundResult, winners, validateName, allReady } from './game.ts';
 
 const zelda = {
   game: 'The Legend of Zelda: Breath of the Wild',
@@ -99,4 +99,11 @@ test('validateName accepts trimmed 1-24 char strings only', () => {
   assert.equal(validateName('   '), null);
   assert.equal(validateName(42), null);
   assert.equal(validateName(undefined), null);
+});
+
+test('allReady: the round may start once every player in the lobby reported the song playing', () => {
+  const players = [{ id: 'a', username: 'A', points: 0 }, { id: 'b', username: 'B', points: 0 }];
+  assert.equal(allReady(new Set(['a']), players), false);
+  assert.equal(allReady(new Set(['a', 'b', 'gone']), players), true);
+  assert.equal(allReady(new Set(), []), true);
 });

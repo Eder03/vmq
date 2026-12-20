@@ -11,6 +11,34 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Claude Code (Orchestrator + 3 Sonnet-Subagents) – dev (Phase 1, Schritt 2)
+- Gemacht:
+  - **Basis:** Tailwind-Tokens aus DESIGN.md, eigene Schriften, `src/components/ui/*` (Button, Input, Label, Card, Dialog) und die Spiel-Bausteine einmal gebaut (GuessBox, CountdownRing, Hud, RoundResult, PlayArea, SongPlayer, PlayerCard, AppShell, SettingsDialog). Dazu i18n EN/DE mit eigenem `t()` und `createRoot`.
+  - **Screens neu als Funktionskomponenten:** Home, Solo, Multiplayer (Chat als Log am rechten Rand, Podium) und AddFlow (ein Stepper für `/addgame` und `/addsong`). 2.900 Zeilen werden zu etwa 1.000. Semantic UI ist komplett raus.
+  - **Server-Bugs:** keine Crashes mehr bei DB-Fehlern, Namen werden validiert, `updateClients` geht nur an die eigene Lobby, Videos ab 1 h werden richtig gelesen, `startGame` wartet auf den Song.
+  - **User-Feedback eingebaut:**
+    - Akzentfarbe mit Farbvorschau in den Einstellungen
+    - Neon-Outline-Buttons, Bestätigen grün und Abbrechen rot
+    - schlanker Header und eine Aktionsleiste mit Zurück
+    - der Countdown startet erst, wenn die Musik spielt (Server wartet auf `songReady`, höchstens 6 s)
+  - **Gefixt:** schwarzer Text und blaue Links (Semantic-CSS), `tailwind-merge` hat Textfarben gelöscht, grauer `body` in `index.html`.
+  - **Design-Check:** `SHOTS=1 npx playwright test e2e/screens.spec.ts`
+- Warum: UI-Audit (5/20) und Phase 1. Beim nächsten Deploy soll man sofort sehen, dass sich etwas getan hat.
+- **Bewusst offen:**
+  - React 19 (`.claude/plans/2026-12-20-react-19.md`)
+  - Motion, Magic UI, Konfetti
+  - F26: Schalter für Bewegung und Sound
+  - Auth für `/approveGame` und `/del`
+  - Solo lädt weiter `/getAll`
+  - i18next
+- Offene TODOs:
+  - **User-Feedback:** Look wirkt „vibe-coded / KI-Slop“. Der User liefert 2–3 Referenzen, dann den Look schärfen. Die Akzentfarbe soll später ein ganzes Theme werden.
+  - **IP:** Das Home-Logo zeigt fremde Figuren (FNAF, TF2, Club Penguin). Die Skins sind ebenfalls fremd. Der PO muss entscheiden.
+  - Impeccable-Audit erneut laufen lassen (nicht gemacht) und den Score mit 5/20 vergleichen.
+  - Im Multiplayer sind laut User Icons in den Kacheln abgeschnitten. Auf den Screenshots war das nicht zu sehen, ein Screenshot vom User fehlt noch.
+  - Den Countdown-Fix live zu zweit mit Ton prüfen.
+  - Deploy wie gehabt, alle drei zusammen (das Event `songReady` ist neu).
+
 ## 2026-12-20 – Claude Code – dev (Phase 1, Schritt 2 gestartet)
 - Gemacht: Schritt 2 neu geplant und gekürzt (Plan `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md`).
 - Warum: Token-Budget, und das Audit braucht React 19, Motion und i18next nicht.
