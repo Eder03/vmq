@@ -1,12 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { gameByVideo, readCache, type Game } from './seed';
 
-// Semantic UI search dropdown: type, then click the exact option.
+// cmdk combobox: type, then click the exact option.
 export async function pickOption(page: Page, text: string) {
-  const box = page.getByRole('combobox').first();
-  await box.click();
-  await box.getByRole('textbox').fill(text);
-  await box.getByRole('option', { name: text, exact: true }).first().click();
+  await page.getByRole('combobox').fill(text);
+  await page.getByRole('option', { name: text, exact: true }).first().click();
 }
 
 export async function currentGame(page: Page, selector: string): Promise<Game> {

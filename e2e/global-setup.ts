@@ -39,7 +39,8 @@ export default async function globalSetup() {
   const procs = [
     start('server', 'npm start', { ATLAS_URI: mongo.getUri(), PORT: String(PORTS.api) }),
     start('socketio-server', 'npm start', { API_URL: api, PORT: String(PORTS.socket) }),
-    start('', 'npm start', {
+    // --bypass-lock: Vite 8 refuses a second dev server per project, e2e must run next to `npm start`
+    start('', 'npm start -- --bypass-lock', {
       PORT: String(PORTS.web), BROWSER: 'none',
       
       VITE_API_URL: api, VITE_SOCKET_URL: `http://localhost:${PORTS.socket}`,
