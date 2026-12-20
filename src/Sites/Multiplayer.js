@@ -188,13 +188,9 @@ previousClients: [],
     });
 });
 
+    // selectedSong enthält nur { video }; die Lösung kommt erst mit timerFinished (F08)
     this.socket.on('gameStarted', (selectedSong, maxRounds) => {
-      if (Object.keys(this.state.selectedsong).length != 0) {
-        this.setState({ gameBefore: this.state.selectedsong.currentGame })
-        this.setState({ songBefore: this.state.selectedsong.currentSong.name })
-      }
-
-      this.setState({ selectedsong: selectedSong, loadingNextSong: false });
+      this.setState({ selectedsong: selectedSong, loadingNextSong: false, guessLocked: false });
       this.setState({ maxRounds: maxRounds });
       this.setState(prevState => ({
         roundCount: prevState.roundCount + 1
@@ -242,10 +238,16 @@ previousClients: [],
       this.setState({ remainingTime });
     });
 
-    this.socket.on('timerFinished', () => {
-      this.setState({ countdownPlaying: false, loadingNextSong: true, timerFinished: true });
-      this.guessSong();
-      this.sendPoints();
+    this.socket.on('timerFinished', (result) => {
+      this.setState({ countdownPlaying: false, loadingNextSong: true, timerFinished: true, guessLocked: true });
+      if (!result) return;
+      const guesses = {};
+      result.guesses.forEach(g => { guesses[g.username] = { guess: g.guess, isCorrect: g.correct }; });
+      this.setState({
+        gameBefore: { game: result.game, series: result.series },
+        songBefore: result.song,
+        guesses
+      });
     });
 
     this.socket.on('nextSongLoading', () => {
@@ -255,8 +257,9 @@ previousClients: [],
       }, 7000);
     });
 
-    this.socket.on('updateGuesses', ({ username, guess, isCorrect }) => {
-      this.updateGuesses(username, guess, isCorrect);
+    // Während der Runde nur der Status, kein Tipp-Text (F38)
+    this.socket.on('guessStatus', ({ username }) => {
+      this.updateGuesses(username, null, null);
     });
 
     this.socket.on('resetGameState', () => {
@@ -421,37 +424,6 @@ this.socket.on('error_message', (msg) => {
     this.setState({ timerInterval });
   };
 
-  guessSong = () => {
-    const { userGuess, selectedsong, username } = this.state;
-    const isCorrect = userGuess === selectedsong.currentGame.game;
-
-    if (isCorrect) {
-      this.setState(prevState => ({
-        points: prevState.points + 1
-      }), () => {
-        this.sendPoints(); // Send points after state update
-      });
-    } else {
-      this.sendPoints(); // Also send points if guess is incorrect
-    }
-
-
-    this.setState({ gameBefore: this.state.selectedsong.currentGame })
-    this.setState({ songBefore: this.state.selectedsong.currentSong.name })
-
-    // Guesses aktualisieren
-    this.updateGuesses(username, userGuess, isCorrect);
-
-    // Informiere den Server über den Guess
-    this.socket.emit('userGuess', { username, guess: userGuess, isCorrect });
-  };
-
-  sendPoints = () => {
-    const points = this.state.points;
-    this.socket.emit('sendPoints', { points });
-  }
-
-
   scrollToBottom = () => {
     this.messagesEnd.scrollIntoView({ behavior: 'smooth' });
   };
@@ -505,7 +477,12 @@ this.socket.on('error_message', (msg) => {
     });
 };
 
-  onChangeDropdown = (e, { value }) => this.setState({ userGuess: value });
+  // Ein Tipp pro Runde: sofort an den Server, danach gesperrt
+  onChangeDropdown = (e, { value }) => {
+    if (this.state.guessLocked || !value) return;
+    this.setState({ userGuess: value, guessLocked: true });
+    this.socket.emit('userGuess', { guess: value });
+  };
 
   onSubmit(e) { }
 
@@ -529,16 +506,15 @@ this.socket.on('error_message', (msg) => {
         countdownPlaying: false,
         isPaused: false,
         circleProgress: 0,
-        selectedsong: {}
+        selectedsong: {},
+        guessLocked: false
     });
-    this.sendPoints();
   }
 
   resetPoints = () => {
     this.setState({
       points: 0
     });
-    this.sendPoints();
   }
 
   renderResult() {
@@ -641,7 +617,6 @@ this.socket.on('error_message', (msg) => {
   if (showLobbyModal) {
     return (
       <Modal open={true} size="large">
-        <Button onClick={() => console.log("Aktueller State:", this.state)}>Debug State</Button>
         <Modal.Header>Lobby-Auswahl</Modal.Header>
         <Modal.Content scrolling>
           <Grid columns={2} divided stackable>
@@ -714,6 +689,7 @@ this.socket.on('error_message', (msg) => {
               options={this.state.dropdownOptions}
               value={this.state.userGuess}
               onChange={this.onChangeDropdown}
+              disabled={this.state.guessLocked}
               className="guess-dropdown"
               style={{ backgroundColor: "#36343B", color: "#FFFFF0" }}
             />
@@ -737,8 +713,8 @@ this.socket.on('error_message', (msg) => {
                 <Card.Description><h2 style={{ color: "#FFFFF0" }}>Punkte: {client.points}</h2></Card.Description>
               </Card.Content>
               {guesses[client.username] && (
-                <Label pointing color={guesses[client.username].isCorrect ? 'green' : 'red'}>
-                  {guesses[client.username].guess}
+                <Label pointing color={guesses[client.username].isCorrect === null ? 'grey' : guesses[client.username].isCorrect ? 'green' : 'red'}>
+                  {guesses[client.username].guess ?? 'Tipp abgegeben'}
                 </Label>
               )}
             </Card>

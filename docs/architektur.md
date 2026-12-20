@@ -125,9 +125,9 @@ erDiagram
   }
 ```
 
-## Multiplayer-Ablauf (Ist)
+## Multiplayer-Ablauf (Ist, seit F08)
 
-Server-Konstanten in `socketserver.js`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Mit ⚠ markiert sind die Stellen, die F08 bzw. die Leitplanken (a) und (b) verletzen.
+Server-Konstanten in `socketserver.js`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Die Spielregeln (Tipp prüfen, Punkte, Auflösung, Sieger) liegen als reine Funktionen in `socketio-server/game.ts` und sind mit `npm test` (`node --test`) abgedeckt. Der Server ist die einzige Wahrheit (Leitplanken a und b).
 
 ```mermaid
 sequenceDiagram
@@ -140,21 +140,22 @@ sequenceDiagram
   GS-->>H: lobbyCreated, updateClients
   P->>GS: joinLobby {roomName, password, username, skin}
   GS-->>P: updateClients (an den Raum)
-  H->>GS: resetGameAndPoints, startGameAndHideButton, startGame
+  H->>GS: resetGameAndPoints, startGameAndHideButton, startGame (nur Host)
   GS->>API: GET /getAll (einmal, dann im Speicher)
   loop pro Runde (maxRounds)
-    GS-->>P: gameStarted(selectedSong) ⚠ enthält currentGame = Lösung
     GS-->>P: startTimer, updateTimer jede Sekunde
-    P->>P: isCorrect = guess == currentGame.game ⚠ Client prüft selbst
-    P->>GS: userGuess {guess, isCorrect}
-    P->>GS: sendPoints {points} ⚠ Server übernimmt den Wert ungeprüft
-    GS-->>P: updateGuesses, updatePoints
-    GS-->>P: timerFinished, nach 7 s nextSongLoading
+    GS-->>P: gameStarted({video}) nur die Video-URL
+    P->>GS: userGuess {guess} (einmal pro Runde, Dropdown danach gesperrt)
+    GS->>GS: applyGuess: normalisiert vergleichen, Punkte setzen
+    GS-->>P: guessStatus {username, locked} (kein Tipp-Text)
+    GS-->>P: timerFinished(roundResult) Lösung, alle Tipps, richtig/falsch
+    GS-->>P: updatePoints(room.clients)
+    GS-->>P: nach 7 s nextSongLoading
   end
-  GS-->>P: winnerAnnounced(winners)
+  GS-->>P: winnerAnnounced(winners) alle mit Höchstpunktzahl
 ```
 
-**Ziel (F08):** `gameStarted` schickt nur die Video-URL. Der Client sendet nur `userGuess {guess}`. Der Server prüft, rechnet die Punkte und schickt die Lösung erst mit `timerFinished`. Das ist der erste Kandidat für TDD.
+Entfernt mit F08/F38: `sendPoints`, `sendWinner`, `loadNextSong`, `updateGuesses`. Namen und Chat-Absender kommen aus der Server-Session, nicht aus der Payload. Bekanntes Restrisiko: Die YouTube-ID in der Video-URL ist sichtbar (F36).
 
 ## Ordnerstruktur
 
