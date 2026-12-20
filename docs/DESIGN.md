@@ -383,6 +383,8 @@ Build basis: **Vite + React 18**. Create React App 5 cannot run Tailwind v4, and
 
 Die VMQ-Wortmarke trägt eine Wellenform. Punktraster und fünf geschwungene Linien am Rand greifen die gewählte Akzentfarbe auf. Auf `/addsong` stehen die beiden Platten neben dem Formular, unter 1024 px darüber. Nur die Rillenmarkierungen und Noten bewegen sich. Die Einstellung für reduzierte Bewegung gilt auch hier.
 
+- Die Wortmarke im Header (Icon und „VMQ“) ist die einzige erlaubte Ausnahme von „matt, keine Glows“: ein dezenter Schein in der Akzentfarbe mit seltenem, kurzem Flackern, bei reduzierter Bewegung statisch.
+
 Bildquellen für die Songseite
 
 - [Goro](https://github.com/Eder03/vmq_skins/blob/main/naur/goro.png) aus dem Skin-Repository
