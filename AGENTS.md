@@ -48,7 +48,7 @@ Story-Status in `docs/user-stories.md` nachziehen. Wer ein Socket-Event, eine Ro
 
 ## Zusammenarbeit (mehrere Agents und Devs)
 
-- Immer auf einem eigenen Branch arbeiten, nie direkt auf `main`.
+- Direkt auf `dev` arbeiten, nie auf `main`. Eigene Branches oder Worktrees nur, wenn der User das ausdrücklich sagt; nach dem Merge in `dev` lokal und remote löschen.
 - Kleine, fokussierte Commits und PRs mit klarer Message.
 - Keine großflächigen Auto-Refactors (Formatierung, Umbenennungen, Ordner-Umbau) ohne Absprache.
 - Generierten Code vor dem Mergen reviewen.
