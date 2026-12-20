@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import Field from '../../components/Field';
 import { Button } from '../../components/ui/button';
-import { Dialog, DialogContent, DialogTrigger } from '../../components/ui/dialog';
+import { Check, X } from 'lucide-react';
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '../../components/ui/dialog';
 import { useT } from '../../i18n';
 import GameFields from './GameFields';
 import type { GameInfo, SongRow } from './types';
@@ -31,7 +32,10 @@ function EditDialog<T>({ title, trigger, initial, onSave, children }: Props<T>) 
           }}
         >
           {children(value, setValue)}
-          <Button type="submit">{t('add.save')}</Button>
+          <div className="flex flex-wrap justify-end gap-3">
+            <DialogClose asChild><Button type="button" variant="cancel"><X aria-hidden />{t('add.cancel')}</Button></DialogClose>
+            <Button type="submit" variant="confirm"><Check aria-hidden />{t('add.save')}</Button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -57,7 +61,7 @@ export function EditSongDialog({ song, onSave }: { song: SongRow; onSave: (s: So
           <Field label={t('add.id')} value={v.link} onChange={(e) => set({ ...v, link: e.target.value })} />
           <Field label={t('add.composers')} value={v.composers} onChange={(e) => set({ ...v, composers: e.target.value })} />
           <label className="flex items-center gap-3 text-ink">
-            <input type="checkbox" className="size-5 accent-signal" checked={v.approved} onChange={(e) => set({ ...v, approved: e.target.checked })} />
+            <input type="checkbox" className="size-5 accent-accent" checked={v.approved} onChange={(e) => set({ ...v, approved: e.target.checked })} />
             {t('add.approved')}
           </label>
         </>

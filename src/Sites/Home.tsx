@@ -5,9 +5,9 @@ import { useT } from '../i18n';
 export default function Home() {
   const { t } = useT();
   return (
-    <main className="mx-auto flex max-w-xl flex-col items-center gap-8 px-4 py-10">
+    <div className="mx-auto flex max-w-xl flex-col items-center gap-10 py-6">
       <img src="/logo.webp" alt="VMQ" width={896} height={565} className="h-auto w-full max-w-md" />
-      <div className="flex w-full max-w-xs flex-col gap-4">
+      <div className="flex w-full max-w-xs flex-col gap-6">
         <Button asChild size="lg">
           <Link to="/singleplayer">{t('home.play')}</Link>
         </Button>
@@ -15,6 +15,6 @@ export default function Home() {
           <Link to="/multiplayer">{t('home.multiplayer')}</Link>
         </Button>
       </div>
-    </main>
+    </div>
   );
 }

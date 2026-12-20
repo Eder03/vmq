@@ -15,11 +15,11 @@ import { extractYoutubeId, splitList } from './add/youtube';
 type Message = { kind: 'success' | 'error'; text: string } | null;
 
 // One flow for /addgame and /addsong: 1) pick or create the game, 2) add a song.
-export default function AddFlow() {
+export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
   const { t } = useT();
   const [games, setGames] = useState<MusicGame[]>([]);
   const [step, setStep] = useState<1 | 2>(1);
-  const [isNew, setIsNew] = useState(false);
+  const [isNew, setIsNew] = useState(mode === 'game');
   const [game, setGame] = useState<GameInfo>(emptyGame);
   const [songs, setSongs] = useState<SongRow[]>([]);
   const [songname, setSongname] = useState('');

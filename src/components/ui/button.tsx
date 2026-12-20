@@ -5,13 +5,17 @@ import { cn } from '../../lib/utils';
 
 // The only place button looks are defined (DESIGN.md, Components > Button).
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color] duration-150 hover:scale-[1.02] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        primary: 'bg-signal text-void shadow-glow-sm hover:shadow-glow-md hover:scale-[1.03]',
-        secondary: 'border-[1.5px] border-pulse text-ink hover:bg-pulse/10',
+        // Neon outline: text and border share one color (user feedback 20.12.2026).
+        primary: 'border-2 border-accent bg-accent/10 text-accent shadow-glow-sm hover:bg-accent/20 hover:shadow-glow-md',
+        secondary: 'border border-line text-ink hover:border-accent hover:text-accent',
         ghost: 'text-ink hover:bg-surface-raised',
+        // Confirm/cancel always green/red, independent of the accent; pair with a Check/X icon.
+        confirm: 'border-2 border-hit bg-hit/10 text-hit hover:bg-hit/20',
+        cancel: 'border-2 border-miss bg-miss/10 text-miss hover:bg-miss/20',
       },
       size: {
         sm: 'h-11 px-4 text-small', // touch target stays >= 44 px

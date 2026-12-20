@@ -22,7 +22,7 @@ export default function CountdownRing({ remaining, total }: Props) {
         <circle
           cx="50" cy="50" r={R} fill="none" strokeWidth="8" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={C * (1 - progress)}
-          className={cn('transition-[stroke-dashoffset] duration-1000 ease-linear', urgent ? 'stroke-signal animate-pulse' : 'stroke-pulse')}
+          className={cn('transition-[stroke-dashoffset] duration-1000 ease-linear', urgent ? 'stroke-signal animate-pulse' : 'stroke-accent')}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">

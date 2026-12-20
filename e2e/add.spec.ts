@@ -5,7 +5,6 @@ const API = 'http://localhost:5055';
 
 test('add game writes an unapproved game to the test DB', async ({ page, request }) => {
   await page.goto('/addgame');
-  await page.getByRole('button', { name: 'Add a new game instead' }).click();
   await page.getByPlaceholder('Game e.g. Mario Kart 8').fill('E2E Test Game');
   await page.getByPlaceholder('Gameseries e.g. Mario Kart').fill('E2E Series');
   await page.getByRole('button', { name: 'Next' }).click();

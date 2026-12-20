@@ -34,7 +34,7 @@ export default function LobbyStep({ lobbies, onCreate, onJoin }: Props) {
           <h2 className="font-display text-title">{t('mp.lobby.create')}</h2>
           <div className="space-y-1">
             <Label htmlFor={`${id}n`}>{t('mp.lobby.name')}</Label>
-            <Input id={`${id}n`} placeholder="Cool Room" value={name} onChange={(e) => setName(e.target.value)} />
+            <Input id={`${id}n`} placeholder={t('mp.lobby.namePlaceholder')} value={name} onChange={(e) => setName(e.target.value)} />
             {missing && <p role="alert" className="text-small text-miss">{t('mp.lobby.needName')}</p>}
           </div>
           <div className="space-y-1">

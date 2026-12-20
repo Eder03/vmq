@@ -119,8 +119,8 @@ export default function Multiplayer() {
   if (step === 'lobby') return <>{errorLine}<LobbyStep lobbies={lobbies} onCreate={create} onJoin={join} /></>;
 
   return (
-    <div className="mx-auto w-full max-w-6xl gap-6 lg:grid lg:grid-cols-[1fr_20rem]">
-      <div className="min-w-0 space-y-6">
+    <div className="w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]">
+      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-8">
         <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
         <PlayArea remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={locked || !video} result={result} />
         <SongPlayer src={video} volume={volume} visible={finished} />

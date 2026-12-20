@@ -36,7 +36,7 @@ export default function Hud({ round, maxRounds, points, volume, onVolume }: Prop
           <input
             id={volId} type="range" min={0} max={100} value={volume}
             onChange={(e) => onVolume(Number(e.target.value))}
-            className="w-28 accent-pulse"
+            className="w-28 accent-accent"
           />
           <span className="w-10 font-hud text-small tabular-nums">{volume}%</span>
         </div>

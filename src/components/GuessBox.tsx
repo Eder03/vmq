@@ -43,7 +43,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
       <label htmlFor={id} className="sr-only">{label ?? t('guess.label')}</label>
       <div
         className={cn(
-          'flex h-14 items-center gap-3 rounded-pill border border-line bg-surface-raised px-5 focus-within:border-pulse',
+          'flex h-14 items-center gap-3 rounded-pill border border-line bg-surface-raised px-5 focus-within:border-accent focus-within:shadow-glow-sm',
           locked && 'opacity-70',
         )}
       >
@@ -56,7 +56,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
           ref={inputRef}
           placeholder={t('guess.placeholder')}
           onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
-          className="h-full w-full bg-transparent text-ink outline-none placeholder:text-ink-muted"
+          className="h-full w-full bg-transparent text-ink placeholder:text-ink-muted focus-visible:shadow-none focus-visible:outline-none"
         />
       </div>
       {locked && picked && <p className="mt-2 text-small text-ink-muted">{t('guess.locked', { game: picked })}</p>}
@@ -68,7 +68,7 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
               key={game}
               value={game}
               onSelect={() => submit(game)}
-              className="cursor-pointer rounded-sm px-4 py-3 data-[selected=true]:bg-pulse/15 data-[selected=true]:text-ink"
+              className="cursor-pointer rounded-sm px-4 py-3 data-[selected=true]:bg-accent/15 data-[selected=true]:text-ink"
             >
               {game}
             </Command.Item>
