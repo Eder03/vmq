@@ -11,6 +11,29 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-20 – Claude Code (Orchestrator + 5 Subagents) – dev (Phase 1, Schritt 1)
+- Gemacht: Schritt 1 nach Plan `.claude/plans/2026-12-20-schritt-1-vite-ts.md`:
+  - Backend-URLs in Env-Variablen.
+  - Playwright-Baseline gegen die alte App mit In-Memory-MongoDB 7.0.14.
+  - CRA und Electron raus, dafür Vite 8 + React 18 + Vitest + ESLint 9.
+  - Frontend, `server/` und `socketio-server/` nach TS strict (Server per Node-Type-Stripping).
+  - CI-Workflow, `vercel.json`, `docs/deployment.md`, `docs/dependencies.md`.
+  - Playwright bleibt wie die Baseline 10/10.
+- Warum: Phase 1 Fundament, Vercel-Build war mit CRA kaputt.
+- Offene TODOs:
+  - **Deploy:** Vercel (Vite, `dist`) und Render (Start-Commands `npm start`, Node >= 22.18) umstellen, siehe `docs/deployment.md`. Alle drei zusammen deployen.
+  - Die CI läuft erst nach dem Push auf GitHub. Lokal ist alles grün, auf GitHub ungeprüft.
+  - Schritt 2: 29 `shortcut:` auflösen, auf `createRoot` umstellen (Achtung Batching, siehe learnings).
+  - Bugs, die die Agents gefunden und nicht gefixt haben:
+    - `/approveGame` und `/del` ohne Auth (Leitplanke d)
+    - `if (err) throw err` crasht den REST-Server
+    - Videos ab 1 h haben die Länge 0
+    - Icon „crown“ gibt es nicht
+    - Socket wird beim Unmount nicht getrennt
+    - `updateConnectedClients` sendet über Lobbys hinweg
+    - `startGame` wartet nicht auf `sendSelectedSong`
+    - AddSong-CSS gilt global
+
 ## 2026-12-20 – Claude Code – dev (Planung Phase 1)
 - Gemacht: Den Fehler im Vercel-Build analysiert (CRA + `CI=true`). Grill-Session zu Phase 1 gehalten, Pläne für Schritt 1 (Vite + React 18 + TS, Logik 1:1) und Schritt 2 (ganzes UI-Audit, i18n EN/DE, React 19) in `.claude/plans/2026-12-20-schritt-*.md` abgelegt. Test-DB läuft als `mongodb-memory-server`, einmal lesend von `/getAll` geseedet. Kein Drizzle, weil Drizzle kein MongoDB kann.
 - Warum: Kein Deploy möglich, ohne dass der Repo-Verantwortliche etwas ändert. Deshalb gleich das Fundament richtig umbauen und lokal mit Playwright absichern.

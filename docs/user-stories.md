@@ -25,8 +25,8 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F37 | Fundament | Umstieg auf Vite + React 18, Tailwind v4, shadcn, Tokens und Fonts aus DESIGN.md, i18n-Gerüst | Must | offen | CRA 5, React 17, Semantic UI |
-| F33 | Qualität | CI pro PR: Lint, Typen, Tests | Must | offen | – |
+| F37 | Fundament | Umstieg auf Vite + React 18, Tailwind v4, shadcn, Tokens und Fonts aus DESIGN.md, i18n-Gerüst | Must | teilweise | Vite 8 + React 18 + TS strict erledigt (Schritt 1). Tailwind, shadcn, Tokens und i18n folgen in Schritt 2 |
+| F33 | Qualität | CI pro PR: Lint, Typen, Tests | Must | erledigt | `.github/workflows/ci.yml` (Lint, tsc, Vitest, `node --test`, Build). Playwright nur lokal |
 | F26 | Spielen | Einstellungen im Header: Sprache (EN/DE), Bewegung reduzieren, Soundeffekte; gespeichert und erweiterbar | Should | offen | – |
 
 ## Phase 2: Wow-Update

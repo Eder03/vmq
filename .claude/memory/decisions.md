@@ -4,6 +4,9 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 
 | Datum | Entscheidung | Grund |
 | --- | --- | --- |
+| 20.12.2026 | Test-DB nutzt mongod **7.0.14** (vom User freigegeben). Vor jeder Installation, die native Binaries mitbringt, den User fragen | Windows Smart App Control blockiert unsignierte Binaries (mongod 8.3) |
+| 20.12.2026 | TypeScript bleibt auf **6.x** (Root und Server), ESLint auf **9** | TS 7 bringt ein natives Go-Binary mit, jsx-a11y kann ESLint 10 noch nicht |
+| 20.12.2026 | `@testing-library/*` entfernt, Vitest läuft mit `passWithNoTests` | Es gab keine Frontend-Tests; die Pakete kommen mit dem ersten Komponententest zurück (jest-dom 8 braucht Vitest 5) |
 | 20.12.2026 | Vercel-Build (CRA + `CI=true` → Lint-Warnungen als Fehler) wird **nicht** im alten Code gefixt, er erledigt sich mit Vite. Bis dahin lokal testen (localhost + Playwright), Deploy erst nach Phase 1 Schritt 2 | Fix im CRA-Code wäre Wegwerfarbeit; Vercel-Settings ändert nur der Repo-Hauptverantwortliche |
 | 20.12.2026 | Phase 1 = Schritt 1 (Vite + TS für `src/`, `server/`, `socketio-server/`, Logik 1:1) und dann Schritt 2 (ganzes UI-Audit inkl. F02 Guess Box und F11 Stepper). Keine Screens parallel: neu bauen, alt löschen. Pläne: `.claude/plans/2026-12-20-schritt-*.md` | Sichtbarer Fortschritt beim nächsten Deploy, danach Features aus Feedback leicht umsetzbar |
 | 20.12.2026 | Einstellungen in Phase 1: nur Sprache (EN/DE, i18n). Bewegung reduzieren und Sound kommen später | i18n gehört zum Fundament, der Rest von F26 ist Feature |
