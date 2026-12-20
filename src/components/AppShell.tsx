@@ -22,11 +22,11 @@ export default function AppShell() {
       <MusicBackdrop />
       <header className="flex h-20 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm" aria-label={t('nav.home')}>
-          <AudioLines aria-hidden className="size-9 text-accent" />
+          <AudioLines aria-hidden className="size-7 text-accent sm:size-9" />
           {/* WebGL neon heat map; glows up under the cursor. Hot to cold: theme colour 2, primary, 3. */}
           {/* NeonLogo fills its parent (h-full), so the parent needs a fixed size. */}
           {accent && (
-            <div className="h-12 w-32">
+            <div className="h-12 w-24 sm:w-32">
             <NeonLogo
               text="VMQ"
               fontFamily='"Unbounded Variable", system-ui, sans-serif'
@@ -58,13 +58,13 @@ export default function AppShell() {
           </Button>
         </div>
       </header>
-      <nav aria-label={t('nav.actions')} className="flex flex-wrap items-center gap-3 px-4 pt-2 md:px-8">
+      <nav aria-label={t('nav.actions')} className="flex items-center gap-2 px-4 pt-2 md:gap-3 md:px-8">
         {pathname !== '/' && (
           <Button asChild variant="secondary" size="sm">
-            <Link to="/"><ArrowLeft aria-hidden />{t('nav.back')}</Link>
+            <Link to="/" className="max-sm:px-3"><ArrowLeft aria-hidden /><span className="max-sm:sr-only">{t('nav.back')}</span></Link>
           </Button>
         )}
-        <div className="ml-auto flex flex-wrap justify-end gap-2 max-sm:[&_a]:px-3 max-sm:[&_a]:text-xs">
+        <div className="ml-auto flex justify-end gap-2 max-sm:[&_a]:px-3 max-sm:[&_a]:text-xs">
           <Button asChild variant="secondary" size="sm">
             <Link to="/addgame"><Plus aria-hidden />{t('nav.addGame')}</Link>
           </Button>
