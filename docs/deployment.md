@@ -43,3 +43,15 @@ Alle neuen Variablen haben die Live-URLs als Default. Für Live muss man also ni
 
 - GitHub Actions (`.github/workflows/ci.yml`) bei Push und PR auf `dev`/`main`: Lint, `tsc`, Vitest, `node --test` in beiden Servern, `vite build`.
 - Playwright (`npm run e2e`) läuft nur lokal, gegen eine In-Memory-MongoDB, die aus `/getAll` geseedet wird. Die Live-DB wird nie beschrieben.
+
+## Beachten beim Deploy nach Schritt 2 (Stand 20.12.2026)
+
+- **Alle drei Dienste zusammen deployen.** Neu ist das Socket-Event `songReady`: Der Server startet den Countdown erst, wenn alle Spieler den Song hören. Mit einem alten Frontend wartet er pro Runde die vollen 6 s Fallback, das Spiel läuft aber trotzdem.
+- **Render, REST-API:** Ohne `ATLAS_URI` bricht der Server jetzt beim Start mit einer Fehlermeldung ab. Die Variable im Dashboard prüfen.
+- **Render, Game-Server:** Benutzernamen und Lobbynamen müssen 1–24 Zeichen lang sein, sonst schickt der Server `error_message`.
+- **Vercel:** Keine neuen Env-Variablen. Der Build braucht die nativen Tailwind-Binaries (lightningcss, oxide), Linux-Builds holen sie automatisch über npm.
+- **Nach dem Deploy testen**, mit zwei Geräten und Ton:
+  - Startet der Countdown erst mit der Musik?
+  - Öffnet das Video nach der Runde an der Stelle des Timers?
+  - Funktioniert der Light/Dark-Umschalter?
+  - Sind die Schriften sichtbar?

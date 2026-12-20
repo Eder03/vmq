@@ -13,7 +13,8 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 - **UI-Regel:** Jede Grundform gibt es einmal in `src/components/` (`ui/*` + Spiel-Bausteine). Screens setzen sie nur zusammen. Buttons nur über `buttonVariants`, Farben nur über Tokens, die Akzentfarbe über `--color-accent`.
 - **Nach jeder UI-Änderung** `SHOTS=1 npx playwright test e2e/screens.spec.ts` laufen lassen und die Bilder in `test-results/screens/` ansehen.
 - `npm run e2e` braucht mongod 7.0.14 und läuft dank `--bypass-lock` neben `npm start`. Vor jeder neuen Installation mit nativen Binaries den User fragen.
-- Deploy steht aus. Vercel und Render stellt der Repo-Verantwortliche um (`docs/deployment.md`), alle drei Dienste zusammen deployen.
+- Deploy steht aus. Vercel und Render stellt der Repo-Verantwortliche um. **Vorher `docs/deployment.md` lesen, Abschnitt „Beachten beim Deploy nach Schritt 2“**: alle drei Dienste zusammen, `ATLAS_URI` ist Pflicht, das Event `songReady` ist neu. Danach zu zweit mit Ton testen.
+- Stand auf `dev` (gepusht): `cf2c179`. Nach `main` merged der User.
 
 ## Next
 
