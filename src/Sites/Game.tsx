@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import axios from 'axios';
 import { API_URL } from '../config';
 import { useT } from '../i18n';
@@ -22,6 +23,7 @@ function pickRound(data: MusicEntry[]): Round {
 
 export default function Game() {
   const { t } = useT();
+  const night = useOutletContext<boolean>();
   const [data, setData] = useState<MusicEntry[]>([]);
   const [options, setOptions] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
@@ -80,7 +82,7 @@ export default function Game() {
         onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }}
       />
       <div className="mx-auto w-full max-w-xl">
-        <PlayerCard skin={skin} name={t('solo.you')}>
+        <PlayerCard skin={night ? '/genshin/portrait.webp' : skin} name={t('solo.you')}>
           <p className="text-small text-ink-muted">{t('solo.played', { n: played })}</p>
           <p className="text-small text-ink-muted">{t('solo.rate', { rate: guessingRate(points, played) })}</p>
         </PlayerCard>

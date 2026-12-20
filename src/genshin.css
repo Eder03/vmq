@@ -1,0 +1,186 @@
+@font-face {
+  font-family: Cinzel;
+  src: url('/genshin/cinzel.ttf') format('truetype');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* The scheme picker is visible before the night theme is selected. */
+[data-scheme="genshin"] {
+  color: #ffe6ad;
+  background: linear-gradient(110deg, #13223bde, #25477fcc), url('/genshin/sky.jpg') center / cover;
+  border-color: #bca57b;
+}
+[data-scheme="genshin"]:has(:checked) { box-shadow: inset 0 0 0 2px #f7d999; }
+.moon-swatch { background: #ffe6ad; mask: radial-gradient(circle at 72% 30%, transparent 42%, black 46%); }
+
+html[data-accent="genshin"] {
+  color-scheme: dark;
+  --color-void: #081428;
+  --color-abyss: #111f37;
+  --color-surface: #1b2c47;
+  --color-surface-raised: #2a4160;
+  --color-line: #687994;
+  --color-ink: #fff7e6;
+  --color-ink-muted: #d3def1;
+  --color-ink-faint: #afbdd5;
+  --color-accent: #f6d79d;
+  --color-hit: #90e7c7;
+  --color-signal: #ff9a91;
+  --color-miss: #ff9a91;
+  --color-gold: #ffdc8c;
+  --color-silver: #d6e5fe;
+  --color-bronze: #f1b18e;
+  --font-display: Cinzel, Georgia, serif;
+  --font-hud: Georgia, serif;
+  --radius-lg: 12px;
+  --radius-md: 8px;
+  --radius-sm: 5px;
+
+  & header {
+    background: linear-gradient(180deg, #061326ed, #0b1c3885);
+    border-color: #edd5a34d;
+    color: var(--color-accent);
+  }
+  & header button:disabled { opacity: 1; }
+  & :is(h1,h2,[role=dialog] h2) {
+    color: var(--color-accent);
+    text-shadow: 0 2px 6px #030e26;
+    letter-spacing: .025em;
+    text-wrap: balance;
+  }
+  & :is(.vmq-card, [role=dialog], .bg-surface.border) {
+    background: linear-gradient(140deg, #263d5bf7, #101d35f7);
+    border: 1px solid #d5bc8da8;
+    box-shadow: inset 0 0 0 3px #16223c, inset 0 0 0 4px #f7e3b52b, 0 8px 26px #020b1e54;
+  }
+  & :is(.vmq-card,[role=dialog]) h2::before {
+    content: '✦';
+    margin-right: .4em;
+    font-size: .8em;
+  }
+  & :is(input:not([type]),input[type=text],input[type=password],input[type=number],select,[cmdk-root] > .border) {
+    background-color: #0c1932c9;
+    border-color: #a4b9d180;
+  }
+  & [cmdk-root] input { background: transparent; }
+  & [cmdk-root] > .border:focus-within { border-color: var(--color-accent); }
+  & [cmdk-list] { background: #192b47; border-color: #dbbf8f; }
+  & :is(.vmq-primary,.vmq-secondary) {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    letter-spacing: .02em;
+    box-shadow: inset 0 0 0 3px #11213d, inset 0 0 0 4px #eed8ab40, 0 3px 8px #08112255;
+    background: #172945ef;
+    border: 1px solid #d2bf98;
+    color: #fff3d8;
+  }
+  & :is(.vmq-primary,.vmq-secondary:hover) {
+    background: linear-gradient(#fff9eb, #e6dac4);
+    box-shadow: inset 0 0 0 3px #f9f0dd, inset 0 0 0 4px #c9b894, 0 4px 14px #07122c70;
+    color: #36435b;
+    border-color: #fff6d8;
+  }
+  & .vmq-primary:hover { filter: brightness(1.09); outline: 2px solid #ffe6aa; outline-offset: 3px; }
+  & .vmq-button:focus-visible { outline: 3px solid #fff1a7; outline-offset: 3px; }
+  & .home-screen { padding-top: clamp(1rem, 6svh, 6rem); gap: 1.5rem; }
+  & .home-screen .vmq-primary { font-size: 1.4rem; }
+  & .home-screen .vmq-primary::after { content: '✦'; font-size: 1rem; color: #88744f; margin-left: .5rem; }
+  & .home-screen .vmq-primary svg { margin-right: .5rem; }
+  & [role=dialog] { max-height: 90dvh; overflow-y: auto; }
+  & [role=timer] {
+    border-radius: 50%;
+    color: #fff0c9;
+    background: radial-gradient(circle, #15294bfa 48%, #2f4d70 60%, #0c1930 69%);
+    box-shadow: 0 0 0 1px #e6c891, 0 0 20px #70bfff66;
+  }
+  & [role=timer] circle { stroke-width: 3; }
+  & [role=timer]::before {
+    content: '';
+    position: absolute;
+    inset: 9%;
+    border-radius: inherit;
+    background: repeating-conic-gradient(#ffe1a0 0deg 1deg, transparent 1deg 6deg);
+    mask: radial-gradient(closest-side, transparent 91%, black 92%);
+  }
+  & [role=timer]::after {
+    content: '✦';
+    position: absolute;
+    top: 11%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-accent);
+  }
+  & [role=timer] span { max-width: 80%; }
+}
+.night-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(#07173155, #0c1a34b5), url('/genshin/sky.jpg') center / cover;
+}
+.night-sky.city {
+  background: linear-gradient(#07173844, #06153738 32%, #07183688 88%, #051330ef), url('/genshin/city.png') center 40% / cover;
+}
+.night-sky.city::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 43%, #071534c9, transparent 48%);
+}
+.starlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(1px 1px at 10% 18%, #fff, transparent) 0 0 / 67px 103px,
+              radial-gradient(1.4px 1.4px at 62% 80%, #dff4ff, transparent) 0 0 / 131px 117px;
+  mask-image: linear-gradient(black, transparent 86%);
+}
+.starlight svg { position: absolute; color: #ffedc8; filter: drop-shadow(0 0 4px #c1eaff); }
+@media (prefers-reduced-motion: no-preference) {
+  .starlight svg { animation: shimmer 5s ease-in-out infinite alternate; }
+}
+@keyframes shimmer { from { opacity: .18; } to { opacity: 1; } }
+.companions img {
+  position: absolute;
+  width: min(34vw, 52svh);
+  left: 2%;
+  bottom: -5%;
+  filter: drop-shadow(0 12px 20px #03102699);
+}
+.companions img + img {
+  left: auto;
+  right: 10%;
+  top: 24%;
+  width: min(18vw, 27svh);
+}
+.scribes img { width: min(33vw, 60svh); left: -4%; }
+.scribes img + img { top: auto; right: -3%; width: min(32vw, 53svh); }
+.night-emblem {
+  width: min(100%, 30rem, 62svh);
+  aspect-ratio: 5/3;
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: #ffe0a6;
+  container-type: inline-size;
+}
+.night-emblem svg { position: absolute; width: 100%; filter: drop-shadow(0 0 6px #93cfff); }
+.night-emblem h1 {
+  position: relative;
+  font: 700 25cqw/1 Cinzel, Georgia, serif;
+  background: linear-gradient(#fff, #fff5d8 50%, #edc483 88%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 6px #061126);
+}
+html[data-accent="genshin"] .night-emblem h1 { text-shadow: none; }
+@media (max-width: 960px) {
+  .scribes { display: none; }
+  .companions img { width: min(45vw, 38svh); left: -7%; bottom: -8%; }
+  .companions img + img { width: min(24vw, 20svh); top: auto; bottom: 3%; right: 3%; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .night-sky.city { background-position: 41% center; }
+}

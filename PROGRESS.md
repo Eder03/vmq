@@ -12,6 +12,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-20 – Codex – dev-eder
+- Optionales Nachtmotiv „Genshin Impact“ für alle Seiten mit Bildern aus genshin.zip, eigener Wortmarke, Sternen und Zifferblatt. Das Standarddesign bleibt auswählbar.
+- Farbschemawechsel, gespeicherte Auswahl und Rückkehr zur vorherigen Darstellung getestet. Offen bleibt die Rechteprüfung der bereitgestellten Bilder vor Veröffentlichung.
+
+## 2026-12-20 – Codex – dev-eder
 - Gemeinsames Musikmotiv mit Wellenform, Notenlinien und Profilsymbol. Auf /addsong stehen zwei Platten mit den verlinkten Bildern und animierten Noten. Farbtokens bleiben unverändert.
 - Die Figuren sind statisch. Für Paimon gibt es eine Anspielung am Profilsymbol. Bildrechte vor Veröffentlichung prüfen.
 

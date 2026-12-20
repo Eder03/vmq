@@ -1,0 +1,21 @@
+import { expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import AppShell from './AppShell';
+import { getAccent } from '../lib/accent';
+
+it('persists the night theme and restores the previous light mode when switching colors', async () => {
+  localStorage.setItem('theme', 'light');
+  const user = userEvent.setup();
+  render(<MemoryRouter><AppShell /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('radio', { name: 'Genshin Impact' }));
+  expect(getAccent()).toBe('genshin');
+  expect(document.documentElement.dataset.accent).toBe('genshin');
+  expect(document.querySelector('.night-sky')).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: 'Purple' }));
+  expect(document.querySelector('.night-sky')).toBeNull();
+  expect(getAccent()).toBe('purple');
+  expect(localStorage.getItem('theme')).toBe('light');
+});
