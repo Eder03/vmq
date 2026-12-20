@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-20 – Codex – dev-eder
+- Neuer Modus Battle Royale unter /royale mit Raumcode, Bots, Sturm, Items und Musikquiz aus gesammelten Spielen. Eigener Socket.IO-Namespace für getrennte Räume und Wertung.
+- Lokaler Fünf-Runden-Test und Playwright mit zwei Browsern, Testkatalog und simuliertem Player.
+- Offen bleiben der gemeinsame Deploy von Frontend und Spielserver und ein Test mit echtem YouTube-Ton.
+
+## 2026-12-20 – Codex – dev-eder
 - Der Countdown leert sich in beiden Spielmodi ab 12 Uhr im Uhrzeigersinn. Test für die Richtung ergänzt. Keine offenen Punkte.
 
 ## 2026-12-20 – Codex – dev-eder

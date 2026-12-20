@@ -390,7 +390,7 @@ Bildquellen für die Songseite
 
 ## Genshin Impact
 
-Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links neben dem Standardlogo. Add Game, Add Song und Multiplayer nutzen das Nachtpanorama, Solo behält die ursprüngliche Nachtansicht. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
+Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links neben dem Standardlogo. Add Game, Add Song, Battle Royale und Multiplayer nutzen das Nachtpanorama, Solo behält die ursprüngliche Nachtansicht. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
 
 Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Beim Vorbeifahren mit der Maus weichen Sterne kurz aus. Reduzierte Bewegung deaktiviert beide Effekte.
 

@@ -1,3 +1,4 @@
+import Royale from './Sites/Royale';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
@@ -21,6 +22,7 @@ export default function Routing() {
             <Route index element={<Home />} />
             <Route path="/singleplayer" element={<Game />} />
             <Route path="/multiplayer" element={<Multiplayer />} />
+            <Route path="/royale" element={<Royale />} />
             <Route path="/addgame" element={<AddFlow key="game" mode="game" />} />
             <Route path="/addsong" element={<AddFlow key="song" mode="song" />} />
           </Route>

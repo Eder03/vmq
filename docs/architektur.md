@@ -176,3 +176,31 @@ Entfernt mit F08/F38: `sendPoints`, `sendWinner`, `loadNextSong`, `updateGuesses
 Das UML-Klassendiagramm aus dem ursprünglichen Schulprojekt (POS). **Nicht mehr aktuell:** Die Socket-Seite (`gameService`, `socketService`, `gameController`, `RoomController`, `MainController`) gibt es so nicht. Heute liegt die Spiellogik in `socketio-server/socketserver.ts` und `game.ts`. Die Frontend-Seiten passen grob, `addGame` heißt heute `ApiForm`.
 
 ![Altes UML-Klassendiagramm](img/uml-klassendiagramm-alt.png)
+
+## Battle Royale
+
+Die Seite `/royale` nutzt den separaten Socket.IO-Namespace `/royale` auf dem vorhandenen Spielserver. `royale.ts` hält Räume, Songkatalog, Lösungen und Tipps im Speicher. Nur der öffentliche Zustand aus `arena.ts` wird übertragen. Der erste verbundene Mensch ist Host. Beim Verlassen übernimmt der nächste Mensch. Ohne menschliche Spieler wird der Raum gelöscht.
+
+```mermaid
+sequenceDiagram
+  participant P as Browser
+  participant S as Spielserver /royale
+  P->>S: enter {name,code} (leer erzeugt Raum)
+  S-->>P: arena (lobby, sechsstelliger Code)
+  P->>S: launch (Host)
+  S->>S: Katalog aus /getAll laden, Bots ergänzen
+  loop 5 Runden
+    P->>S: move {x,y,target} (Richtung oder Ziel)
+    S-->>P: arena (hunt, 10 Hz, 16 s)
+    S-->>P: arena (listen, Video und Optionen)
+    P->>S: ready (max. 6 s warten)
+    S-->>P: arena (quiz, 14 s)
+    P->>S: pick (Titel, bis zum Ablauf änderbar)
+    S-->>P: Bestätigung nur an den Absender
+    S-->>P: arena (reveal, Lösung und Punkte, 5 s)
+  end
+  S-->>P: arena (end, Rangliste)
+  P->>S: launch (Revanche mit denselben Spielern)
+```
+
+Jede eingesammelte Platte zählt als Los für die Songauswahl. Ohne Fund zieht der Server aus allen angebotenen Titeln. Eine Platte bringt 10 Punkte, ein richtiger Tipp 100 und ein selbst gesammelter Treffer weitere 50. Ein Fehlversuch kostet 35 HP. Schilde blocken Schaden. Der Sturm kostet 3 HP pro Tick. Bei 0 HP verliert der Spieler bis zu 30 Punkte und kehrt nach zwei Sekunden zurück. Zu Rundenbeginn gibt es 25 HP zurück, bei K. o. volle HP. Gleichstände bleiben geteilt.
