@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 import { Form, GridRow, Label, Grid, Icon, Input, Message, Header, Button, Visibility, Card, Image, GridColumn, Segment } from 'semantic-ui-react'
 import { CountdownCircleTimer } from 'react-countdown-circle-timer'
 import axios from 'axios';
+import { API_URL } from '../config';
 import "../Timer.css";
 
 
@@ -39,7 +40,7 @@ export default class ApiForm extends Component {
     //Random Skin wird gesetzt
     this.setState({ skin: "./skins/" + Math.floor(Math.random() * (4 - 1) + 1) + ".png" })
     //Get Request für alle Daten
-    axios.get('https://vmq.onrender.com/getAll')
+    axios.get(`${API_URL}/getAll`)
       .then(res => {
         this.setState({ musicData: res.data });
 

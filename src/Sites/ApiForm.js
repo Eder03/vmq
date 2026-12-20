@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { Form, Label, Dropdown, Icon, Container, Header, Segment, Message } from 'semantic-ui-react';
 import axios from 'axios';
+import { API_URL } from '../config';
 
 // Extended data for genres and platforms
 const genreOptions = [
@@ -164,7 +165,7 @@ export default class ApiForm extends Component {
 
     this.setState({ loading: true });
 
-    axios.post('https://vmq.onrender.com/addMusic', musicObject)
+    axios.post(`${API_URL}/addMusic`, musicObject)
       .then((res) => {
         console.log(res.data);
         this.setState({

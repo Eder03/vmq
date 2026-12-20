@@ -1,6 +1,7 @@
 import React, { Component, SyntheticEvent, ChangeEvent } from 'react';
 import { Form, Label, Grid, Table, Button, Container, Header, Segment, Message, Input, Dropdown, DropdownProps } from 'semantic-ui-react';
 import axios from 'axios';
+import { API_URL } from '../config';
 import YouTube from 'react-youtube';
 import { Play, Tv, Check, X, Pencil } from 'lucide-react';
 
@@ -138,7 +139,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
   }
 
   componentDidMount() {
-    axios.get('https://vmq.onrender.com/getAll')
+    axios.get(`${API_URL}/getAll`)
       .then(res => {
         const dropdownOptions = res.data.map((game: any) => ({
           key: game.game,
@@ -260,7 +261,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
       }
     };
 
-    axios.post('https://vmq.onrender.com/editGameInfo', payload)
+    axios.post(`${API_URL}/editGameInfo`, payload)
       .then(res => {
         const newGameName = editGameFormData.game;
         
@@ -335,7 +336,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
       }
     };
 
-    axios.post('https://vmq.onrender.com/editSong', songObject)
+    axios.post(`${API_URL}/editSong`, songObject)
       .then(res => {
         const updatedSongs = songs.map(song => 
           song.id === songId ? { ...song, ...editFormData } as Song : song
@@ -373,7 +374,7 @@ export default class AddSongNew extends Component<{}, AddSongState> {
       },
     };
 
-    axios.post('https://vmq.onrender.com/update', songObject)
+    axios.post(`${API_URL}/update`, songObject)
       .then(res => {
         console.log(res.data);
 

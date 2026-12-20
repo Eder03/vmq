@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { Card, Form, Grid, Image, Modal, Button, Label, Input, Segment, Icon, Pagination, Dropdown, Header, List } from 'semantic-ui-react';
 import axios from 'axios';
+import { API_URL, SOCKET_URL } from '../config';
 import { io } from 'socket.io-client';
 import "../styles/customCss.css"
 
@@ -74,7 +75,7 @@ previousClients: [],
     };
 
     //this.socket = io('localhost:5002');
-    this.socket = io('https://vmq-server.onrender.com');
+    this.socket = io(SOCKET_URL);
     this.startGame = this.startGame.bind(this);
 
     this.handleUsernameSubmit = this.handleUsernameSubmit.bind(this);
@@ -149,7 +150,7 @@ previousClients: [],
 
 
   fetchInitialData() {
-    axios.get('https://vmq.onrender.com/getAll')
+    axios.get(`${API_URL}/getAll`)
       .then(res => {
         this.setState({ musicData: res.data });
 

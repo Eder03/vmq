@@ -24,6 +24,7 @@ let currentRound = 0;
 const maxRounds = 20;
 let playedSongs = [];
 
+const API_URL = process.env.API_URL || 'https://vmq.onrender.com';
 const port = process.env.PORT || 5002;
 const YOUTUBE_API_KEY = process.env.ytapi; // Füge hier deinen YouTube API-Schlüssel ein
 
@@ -67,7 +68,7 @@ async function sendSelectedSong(roomName) {
     
     if (data.length === 0) {
         console.log("Fehler: musicData ist leer. Lade Daten nach...");
-        const res = await axios.get('https://vmq.onrender.com/getAll');
+        const res = await axios.get(`${API_URL}/getAll`);
         musicData = res.data;
     }
 
@@ -407,7 +408,7 @@ socket.on('createLobby', (data) => {
     try {
         // Global laden, falls noch nicht geschehen
         if (musicData.length === 0) {
-            const res = await axios.get('https://vmq.onrender.com/getAll');
+            const res = await axios.get(`${API_URL}/getAll`);
             musicData = res.data;
         }
 
