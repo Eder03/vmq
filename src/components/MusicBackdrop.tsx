@@ -38,9 +38,10 @@ export function MusicBackdrop() {
           ctx.beginPath();
           for (let x = -20; x <= w + 20; x += 12) {
             const u = x / w;
-            // Ribbon centre waves; its width folds with cos(), which bunches wires into bright creases.
-            const mid = h * (0.55 + 0.22 * Math.sin(u * 5 + t * 0.35 * dir + r * 2));
-            const width = h * 0.32 * Math.cos(u * 3.2 * dir + t * 0.25 + r);
+            // Centre runs from mid-left down to bottom-right (chat sits right) and waves more on the left.
+            // Its width folds with cos(), which bunches wires into bright creases.
+            const mid = h * (0.3 + 0.55 * u + 0.18 * (1 - 0.6 * u) * Math.sin(u * 5 + t * 0.5 * dir + r * 2));
+            const width = h * 0.2 * Math.cos(u * 3.2 * dir + t * 0.25 + r);
             const y = mid + o * width + h * 0.04 * Math.sin(u * 9 - t * 0.6 + i * 0.15);
             if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
