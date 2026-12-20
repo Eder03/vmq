@@ -6,7 +6,7 @@ export default function Home() {
   const { t } = useT();
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-10 py-6">
-      <img src="/logo.webp" alt="VMQ" width={896} height={565} className="h-auto w-full max-w-md" />
+      <img src="/logo.webp" alt="VMQ" width={896} height={565} className="home-logo h-auto w-full max-w-md" />
       <div className="flex w-full max-w-xs flex-col gap-6">
         <Button asChild size="lg">
           <Link to="/singleplayer">{t('home.play')}</Link>

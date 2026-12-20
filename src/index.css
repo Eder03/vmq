@@ -52,11 +52,11 @@
 }
 
 html:not(.dark) {
-  --color-void: #F3F3F4;
-  --color-abyss: #FAFAFA;
-  --color-surface: #FFFFFF;
-  --color-surface-raised: #ECECEE;
-  --color-line: #DCDCE0;
+  --color-void: #DCDEE2;
+  --color-abyss: #E2E4E8;
+  --color-surface: #EAEBEE;
+  --color-surface-raised: #F1F2F4;
+  --color-line: #C1C4CB;
   --color-ink: #1C1D21;
   --color-ink-muted: #55565C;
   --color-ink-faint: #8A8B91;
@@ -69,6 +69,10 @@ html:not(.dark) {
   --color-gold: #8A6400;
   --color-silver: #5F6368;
   --color-bronze: #8F4A1C;
+}
+
+html:not(.dark) .home-logo {
+  filter: drop-shadow(0 1px 1px #232530) drop-shadow(0 3px 5px #23253066);
 }
 
 html[data-accent='red'] { --color-accent: var(--color-signal); }
