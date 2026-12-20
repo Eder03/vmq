@@ -25,3 +25,8 @@ Status: **offen** · **teilweise** (gibt es in der alten App, reicht aber nicht 
 | F19 | Accounts | Rollen: Gast, Nutzer, Moderator, Admin | Must | offen | – |
 | F20 | Accounts | Profil mit Statistik und Skin | Could | teilweise | Skin-Wahl im Multiplayer, kein Profil |
 | F21 | Accounts | Bestenliste pro Woche und gesamt | Could | offen | – |
+| F22 | Spielen | Playlists/Kategorien: nach Spiel, Konsole, Jahrzehnt, eigene Listen (PO-Roadmap Phase 2) | Could | offen | – |
+| F23 | Multiplayer | Battle Royale: 2D-Karte, Songs einsammeln, daraus Quiz, Bestenliste, kein Ausscheiden (PO-Roadmap Phase 3) | Could | offen | – |
+| F24 | Multiplayer | Items (Power-ups, Sabotage, Karten-, Meme-Items) wirken nur auf Match-Punkte | Could | offen | – |
+| F25 | Spielen | Soundeffekte opt-in mit eigenem Lautstärkeregler, Musik bleibt Vorrang | Could | offen | – |
+| F26 | Spielen | Einstellungen im Header: Sprache (EN/DE), Bewegung reduzieren, Soundeffekte; gespeichert und erweiterbar | Should | offen | – |

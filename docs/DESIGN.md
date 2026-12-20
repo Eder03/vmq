@@ -1,0 +1,378 @@
+---
+name: VMQ
+description: "Neon Arcade: dark, electric, rounded, alive. Modern esports polish with arcade soul."
+colors:
+  void: "#07060B"
+  abyss: "#0E0C16"
+  surface: "#15121F"
+  surface-raised: "#1E1A2C"
+  line: "#2C2740"
+  ink: "#F4EFE3"
+  ink-muted: "#A9A3B8"
+  ink-faint: "#6E6882"
+  signal: "#FF4F45"
+  pulse: "#2EE6FF"
+  volt: "#A35BFF"
+  hit: "#7CFF6B"
+  miss: "#FF2E63"
+  streak: "#FFB23E"
+  gold: "#FFD45E"
+  silver: "#D6DCE8"
+  bronze: "#E08A4F"
+typography:
+  hero:
+    fontFamily: "Unbounded, system-ui, sans-serif"
+    fontSize: "3.5rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+  display:
+    fontFamily: "Unbounded, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Onest, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  body:
+    fontFamily: "Onest, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  small:
+    fontFamily: "Onest, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  hud:
+    fontFamily: "Chakra Petch, ui-monospace, monospace"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1
+    fontFeature: "tnum"
+rounded:
+  sm: "10px"
+  md: "14px"
+  lg: "20px"
+  xl: "28px"
+  pill: "999px"
+spacing:
+  unit: "4px"
+  gutter-mobile: "16px"
+  gutter-desktop: "32px"
+  card: "24px"
+components:
+  button-primary:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.void}"
+    rounded: "{rounded.pill}"
+    height: "44px"
+  button-secondary:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "44px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "44px"
+  card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "24px"
+  guess-box:
+    backgroundColor: "{colors.surface-raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    height: "56px"
+  badge:
+    textColor: "{colors.ink}"
+    typography: "{typography.hud}"
+    rounded: "{rounded.pill}"
+---
+
+# VMQ — Design System
+
+Codename: **Neon Arcade**. Read [PRODUCT.md](PRODUCT.md) first. This file defines how VMQ looks, moves and feels. Tokens in the frontmatter are normative; the prose explains how to apply them.
+
+Source: PO meeting, 20.12.2026. Open points are listed under [Open Decisions](#open-decisions).
+
+## Overview
+
+Design principles:
+
+1. **The song is the hero.** The play screen centers on the music moment: countdown + guess box. Everything else is peripheral.
+2. **Calm UI, loud events.** Idle state is clean and readable. Correct guesses, streaks, podiums and item hits explode.
+3. **Light is the material.** Depth comes from glow, not shadows. Neon edges, soft bloom, light trails.
+4. **Rounded and tactile.** No sharp corners. Buttons feel pressable (scale, glow, spring).
+5. **Feedback within 100 ms.** Every input gets an immediate visual response.
+6. **Never color alone.** States combine color + icon + motion + text.
+
+## Colors
+
+Dark only. All colors defined as tokens, theme-ready for a later light/party theme.
+
+### Surfaces
+
+| Token | Hex | Use |
+|---|---|---|
+| `--color-void` | `#07060B` | App background |
+| `--color-abyss` | `#0E0C16` | Section background |
+| `--color-surface` | `#15121F` | Cards, panels |
+| `--color-surface-raised` | `#1E1A2C` | Popovers, inputs, hover |
+| `--color-line` | `#2C2740` | Dividers (decorative only, see Open Decisions) |
+
+### Text
+
+| Token | Hex | Use |
+|---|---|---|
+| `--color-ink` | `#F4EFE3` | Primary text (heritage ivory) |
+| `--color-ink-muted` | `#A9A3B8` | Secondary text, input placeholders |
+| `--color-ink-faint` | `#6E6882` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
+
+### Neon accents
+
+| Token | Hex | Role |
+|---|---|---|
+| `--color-signal` | `#FF4F45` | **Brand / primary CTA.** VMQ red evolved to neon. |
+| `--color-pulse` | `#2EE6FF` | Secondary accent, focus rings, links, plexus lines, timers |
+| `--color-volt` | `#A35BFF` | Tertiary, items, mascot magic, rare moments |
+| `--color-hit` | `#7CFF6B` | Correct answer |
+| `--color-miss` | `#FF2E63` | Wrong answer (always with glitch effect + icon, see Motion) |
+| `--color-streak` | `#FFB23E` | Streaks, fire, speed bonus |
+
+### Podium
+
+| Token | Hex |
+|---|---|
+| `--color-gold` | `#FFD45E` |
+| `--color-silver` | `#D6DCE8` |
+| `--color-bronze` | `#E08A4F` |
+
+### Rules
+
+- Max **two** neon accents visible in one region at a time.
+- Text on `signal`, `hit`, `streak`, `pulse` filled surfaces uses `--color-void` (ivory fails AA there: 2.8:1 on `signal`).
+- Neon accents as text only at ≥ 16 px semibold, on `void`/`abyss`/`surface`. Not `volt` on `surface-raised` (4.44:1).
+- All text pairs meet **WCAG AA** (4.5:1 body, 3:1 large text and UI parts).
+
+Measured contrast (20.12.2026) on `void` / `surface`: ink 17.6 / 16.1, ink-muted 8.3 / 7.6, signal 6.2 / 5.7, pulse 13.4 / 12.2, volt 5.3 / 4.8, hit 15.7 / 14.4, miss 5.6 / 5.1, streak 11.2 / 10.3.
+
+## Typography
+
+| Role | Font | Notes |
+|---|---|---|
+| Display | **Unbounded** (600–800) | Logo-adjacent headlines, reveal text, podium, mode titles |
+| UI / body | **Onest** (400–600) | Everything readable: labels, chat, forms, tables |
+| HUD / numbers | **Chakra Petch** (500–700) | Scores, timer, ranks, streak counter; `font-variant-numeric: tabular-nums` |
+
+Fixed rem scale (app UI, no fluid type):
+
+| Token | Size / line | Use |
+|---|---|---|
+| `text-hero` | 3.5rem / 1 | Reveal game title, victory |
+| `text-display` | 2.25rem / 1.1 | Screen titles |
+| `text-title` | 1.5rem / 1.2 | Card titles |
+| `text-body` | 1rem / 1.5 | Default |
+| `text-small` | 0.875rem / 1.4 | Meta, chat timestamps |
+| `text-hud` | 1.25rem / 1 | Score, timer (Chakra Petch) |
+
+Display text may use letter-spacing `-0.02em`; HUD labels uppercase with `0.08em` tracking. Fonts are self-hosted.
+
+## Layout
+
+- **Spacing:** 4 px base grid. Card padding 20–24 px, screen gutter 16 px mobile / 32 px desktop.
+- Mobile-first; desktop equally polished. Chat becomes a side panel from 1024 px.
+- No absolutely pinned widgets; HUD elements live in the HUD bar.
+
+## Elevation & Depth
+
+- **Elevation = light:**
+  - `glow-sm`: `0 0 12px color-mix(in oklab, var(--accent) 35%, transparent)`
+  - `glow-md`: `0 0 24px … 45%`, plus 1 px inner border in accent at 60%
+  - `glow-lg`: `0 0 48px … 55%` — events only
+- Cards: `surface` fill, 1 px `line` border, subtle top-edge highlight (`inset 0 1px 0 rgb(255 255 255 / .04)`). Glow only on interactive or active cards.
+- No glassmorphism except the in-game HUD bar (blur 12px, `void` at 70%).
+
+## Shapes
+
+- **Radius:** `--radius-sm 10px`, `--radius-md 14px`, `--radius-lg 20px`, `--radius-xl 28px`, buttons `--radius-pill 999px`. No square corners anywhere.
+- **Badges:** hexagon-rounded shape.
+
+## Components
+
+All components restyled to these specs.
+
+- **Button**
+  - Primary: pill, `signal` fill, `void` text, `glow-sm` → hover `glow-md` + scale 1.03, press scale 0.97 (`spring-snappy`).
+  - Secondary: pill, transparent, 1.5 px `pulse` border, `ink` text, hover fill `pulse` 10%.
+  - Ghost: text only, hover `surface-raised`.
+  - Sizes: sm 36 / md 44 / lg 56 px height. Touch targets ≥ 44 px.
+- **Focus ring:** 2 px `pulse` + 4 px `pulse` at 30% glow. Always visible on keyboard focus.
+- **Card / Panel:** see Elevation & Depth. Interactive cards get a border beam on hover (desktop only).
+- **Guess Box** (core component): large combobox (56 px), Search icon, autofocus on round start, fuzzy results with game cover thumbnail, ↑↓ navigate, **Enter submits**, Esc clears. Locked state after submit (dim + checkmark). Shows correct/wrong state per Signature Moments.
+- **Countdown Ring:** circular SVG, stroke `pulse`, last 5 s switches to `signal` and pulses; number in Chakra Petch centered.
+- **Settings button:** gear icon (`Settings`) in the top-right of the header on every screen. Opens a sheet (side sheet desktop, bottom sheet mobile), not a pop-up chain. Contents: Language (English / Deutsch), Reduce motion, Sound effects (opt-in) + volume. Built to take more settings later; changes apply instantly and persist.
+- **HUD Bar:** sticky top in game: round x/y, score, streak flame, volume. Glass treatment (see Elevation & Depth).
+- **Score Ticker:** animated number ticker, Chakra Petch, tabular nums.
+- **Player Chip:** avatar (circle, 2 px ring in rank color), name, live status (guessing / locked / correct). Used in lobby, live guesses, chat, podium — avatars are part of identity.
+- **Chat:** persistent side panel on desktop (≥ 1024 px), bottom sheet with unread badge on mobile. Never hidden behind a modal. Messages with player chip, system events (joins, correct guesses) as subtle `pulse` lines.
+- **Podium:** three columns, heights 100/75/60%, metallic gradient fills (gold/silver/bronze tokens), avatars on top, Unbounded rank numerals.
+- **Toast:** bottom-center mobile, top-right desktop, rounded-lg, icon + text, auto-dismiss 4 s.
+- **Dialog:** only for destructive or blocking decisions. No pop-up chains — prefer inline panels and sheets.
+- **Data Table (contributor pages):** `surface` rows, `line` dividers, sticky header, inline status badges (Approved = `hit`, Pending = `streak`). Same tokens, no FX.
+- **Badge / Rank chip:** pill, uppercase HUD label, tinted fill at 15% + text in accent.
+
+## Do's and Don'ts
+
+Don't:
+
+- Square corners, Semantic UI remnants, default system font.
+- Glow on everything (glow is earned by interaction or events).
+- More than two neon accents in one region.
+- Effects during song playback that compete with the guess box.
+- Pop-up chains, modal chat, pinned absolute widgets.
+- Mixed German/English copy on one screen. English is the default UI language, German via Settings.
+- Any third-party character, logo or item art.
+- Old and new components mixed on one screen.
+
+## Background: Plexus Field
+
+Signature ambient layer, After-Effects-plexus style.
+
+- ~60 nodes desktop / ~30 mobile, links on, link color `pulse` at 15% opacity, node color `ink` at 30%, slow drift (speed 0.3).
+- Subtle radial vignette from `abyss` center to `void` edges; one large blurred `volt` and `signal` color blob drifting very slowly (opacity ≤ 12%).
+- **Music-reactive (Phase 1+):** link opacity and node speed pulse gently with audio amplitude, capped so it never distracts.
+- During the guess phase, background dims by 30% to focus the play area.
+- Reduced motion: static plexus render, no drift, no pulse.
+- Performance: pause when tab hidden; static on low-power devices.
+
+## Motion
+
+### Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `dur-instant` | 100ms | Press feedback |
+| `dur-fast` | 180ms | Hover, toggles |
+| `dur-base` | 280ms | Panels, page elements |
+| `dur-slow` | 500ms | Screen transitions |
+| `dur-epic` | 900–1400ms | Reveal, podium, victory |
+| `ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Default |
+| `spring-snappy` | stiffness 500, damping 30 | Buttons, chips |
+| `spring-bouncy` | stiffness 300, damping 14 | Rewards, badges |
+
+### Motion Blur & Light Trails
+
+- Fast entrances (score fly-ins, cards sliding in) use **motion blur**: `blur(8px) → blur(0)` combined with x/scale, duration ≤ 300ms.
+- Points earned fly from the guess box to the score HUD with a neon light trail.
+- Screen transitions: zoom-through (scale 1 → 1.04 + blur out, new screen scale 0.96 → 1 + blur in).
+
+### Signature Moments
+
+| Moment | Effect |
+|---|---|
+| **Correct** | Guess box border flashes `hit`, `glow-lg`, score ticker counts up, +points fly to HUD, small confetti burst (hit + pulse) |
+| **Speed bonus** | Extra "⚡ +X" chip in `streak` with spring-bouncy |
+| **Streak (3+)** | Flame icon on HUD intensifies per step; at 5 and 10, banner sweep across screen |
+| **Wrong** | Screen shake (x: 0, -8, 8, -6, 6, 0 over 400ms), **glitch** on guess box (RGB split, `miss` + `pulse` offset layers, 250ms), X icon, correct answer revealed |
+| **Reveal** | Game cover/title card flips in (3D rotateY, `dur-epic`), title in `text-hero` Unbounded, song name below |
+| **Podium** | Players rise in order bronze → silver → gold, gold gets confetti + shine border + mascot cheer |
+| **Item hit (BR)** | Volt-colored shockwave ring + item icon pop + short shake |
+
+### Reduced Motion (`prefers-reduced-motion: reduce`)
+
+- No shake, no glitch, no confetti, no blur, no plexus drift.
+- Replace with: instant color + icon + text state change, 150ms opacity fades.
+- Every motion component checks reduced motion itself; never rely on CSS alone.
+- Triggered by the OS setting **or** the in-app toggle "Reduce motion" in Settings (in-app toggle wins).
+
+## Sound
+
+The game already plays music. Default: **UI sounds off**, opt-in in Settings (confirmed by PO, 20.12.2026).
+
+- Settings toggle "Sound effects" (opt-in) with its own volume slider.
+- When on: short correct/wrong blips and the meme **fail sound** on wrong answers (synced with shake).
+- SFX auto-duck: max −12 dB below current music volume, never longer than 1.2 s.
+- Music volume control is always visible during play (HUD), not pinned in a random corner.
+
+## Iconography & Illustration
+
+- Lucide, 20 px default / 24 px HUD, stroke 2. Icons inherit text color; accent color only for state.
+- Key icons: `Play`, `Users`, `Timer`, `Flame`, `Zap`, `Trophy`, `Crown`, `Check`, `X`, `Volume2`, `MessageCircle`, `Search`, `Music`, `Gamepad2`, `Sparkles`.
+- **Mascot:** original fairy-companion. Flat vector with neon rim light, 3–5 expressions (idle float, cheer, shock, smug, sleepy). Appears in: loading, empty states, reveal reactions, victory, 404/errors. Never blocks gameplay. Placeholder silhouette until final art exists.
+- **Item icons:** chunky, rounded, 2-tone neon on dark, readable at 32 px.
+
+## Screens
+
+- **Start:** big VMQ logo with slow shine sweep, plexus background, two hero CTAs ("Play Solo" primary, "Multiplayer" secondary), mascot idle-floating. Secondary nav minimal; remove "API" from user nav.
+- **Solo Game:** HUD top; center stack: countdown ring → guess box → last-round reveal card. Mobile: everything in one column, guess box above keyboard-safe area.
+- **Lobby list:** cards per lobby (name, players avatars stack, mode, status), "Create lobby" primary CTA, join via code.
+- **Lobby room / Multiplayer game:** center = play area (same as solo), right = chat + live player list (desktop), mobile = tabs/sheet. No debug state visible in production.
+- **Podium / Results:** full-screen moment, then scrollable leaderboard with per-round breakdown.
+- **Battle Royale (Phase 3):** 2D map in neon-on-dark style (glowing paths, song pickups as pulsing music notes, items as volt orbs), mini-map + collected-songs tray, then transitions into quiz screen.
+- **Contributor pages:** single merged "Add game / song" flow, stepper form, same components, no ambient FX beyond background.
+
+## Gamification Visuals
+
+Visual language only; mechanics live in the backlog ([docs/user-stories.md](user-stories.md)).
+
+- **Points:** Chakra Petch, fly-in with light trail, `ink` → flash `hit`.
+- **Speed bonus:** `streak` ⚡ chip.
+- **Streak:** flame icon, 3 intensity levels (size + glow + flicker).
+- **Match rank:** #1 crown icon gold, #2/#3 silver/bronze ring on avatar.
+- **Badges:** hexagon-rounded shape, 2-tone neon, unlock = spring-bouncy pop + shine sweep.
+
+## Accessibility
+
+- WCAG AA contrast throughout; verify every token pair.
+- Fully keyboard-operable; logical tab order; Enter submits guess; visible focus.
+- Correct/wrong never conveyed by color alone (icon + text + motion).
+- `aria-live="polite"` for round results and score changes; chat as `role="log"`.
+- Reduced motion per Motion.
+- Minimum 16 px body on mobile; touch targets ≥ 44 px.
+
+## Phase 0 — Wow Update Checklist
+
+Goal: one release where everyone instantly sees "the UI got a glow-up".
+
+1. Tokens (Colors, Typography, Layout, Shapes) + self-hosted fonts.
+2. Base components restyled: Button, Card, Input, Guess Box (combobox), Dialog, Toast.
+3. Plexus background on all screens.
+4. Start screen redesign (see Screens).
+5. Solo game: HUD, countdown ring, new guess box, correct/wrong/reveal moments (see Signature Moments).
+6. Reduced-motion fallbacks for all of the above.
+7. Remove Semantic UI from these screens.
+
+Everything else follows in later phases.
+
+## Stack Proposal (not decided)
+
+From the PO meeting. **The framework and library choice is still open** (see AGENTS.md); this list is a proposal, not a decision. Each new dependency needs its own OK.
+
+| Purpose | Proposed library |
+|---|---|
+| Components | shadcn/ui (Radix primitives), owned in repo, fully restyled |
+| Styling | Tailwind CSS v4 with `@theme` tokens |
+| Motion | Motion (`motion/react`) |
+| Icons | Lucide (`lucide-react`, already installed) |
+| FX components | Magic UI (shine border, border beam, number ticker, particles) |
+| Plexus background | tsParticles (slim bundle, `links`) |
+| Celebrations | canvas-confetti |
+| Search guess | shadcn Command (cmdk) + fuzzy matching (e.g. `fuse.js`) |
+| Fonts | Fontsource self-hosted |
+| SFX (opt-in) | use-sound (Howler) |
+| BR map (Phase 3) | PixiJS |
+
+Known constraint: Create React App 5 only supports Tailwind v3; current shadcn targets Tailwind v4 and React 19; Semantic UI React breaks on React 19.
+
+## Open Decisions
+
+- **Stack:** see Stack Proposal. Not decided.
+- **Borders and inputs:** `line` has 1.2–1.4:1 against surfaces. WCAG 1.4.11 needs 3:1 where a border is the only thing that identifies a control (inputs, secondary cards). Check in the audit; likely a stronger input border token.
+- **IP check for mascot and items:** "Fairy companion" and "red lucky mushroom" are close to known characters and items of other publishers. Final art must be clearly distinct (own design review before release).
