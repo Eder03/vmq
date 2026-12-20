@@ -2,14 +2,14 @@
 name: VMQ
 description: "Neon Arcade: dark, electric, rounded, alive. Modern esports polish with arcade soul."
 colors:
-  void: "#07060B"
-  abyss: "#0E0C16"
-  surface: "#15121F"
-  surface-raised: "#1E1A2C"
-  line: "#2C2740"
-  ink: "#F4EFE3"
-  ink-muted: "#A9A3B8"
-  ink-faint: "#6E6882"
+  void: "#0B0B0C"
+  abyss: "#111113"
+  surface: "#18181B"
+  surface-raised: "#222226"
+  line: "#2E2E33"
+  ink: "#F2F2F2"
+  ink-muted: "#A1A1AA"
+  ink-faint: "#71717A"
   signal: "#FF4F45"
   pulse: "#2EE6FF"
   volt: "#A35BFF"
@@ -115,25 +115,25 @@ Design principles:
 
 ## Colors
 
-Dark only. All colors defined as tokens, theme-ready for a later light/party theme.
+Dark only. Surfaces and text are **neutral grey without a color cast** (user feedback 20.12.2026: purple-tinted darks read as AI slop); color comes only from the accent and state colors. All colors defined as tokens, theme-ready for a later light/party theme.
 
 ### Surfaces
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-void` | `#07060B` | App background |
-| `--color-abyss` | `#0E0C16` | Section background |
-| `--color-surface` | `#15121F` | Cards, panels |
-| `--color-surface-raised` | `#1E1A2C` | Popovers, inputs, hover |
-| `--color-line` | `#2C2740` | Dividers (decorative only, see Open Decisions) |
+| `--color-void` | `#0B0B0C` | App background |
+| `--color-abyss` | `#111113` | Section background |
+| `--color-surface` | `#18181B` | Cards, panels |
+| `--color-surface-raised` | `#222226` | Popovers, inputs, hover |
+| `--color-line` | `#2E2E33` | Dividers (decorative only, see Open Decisions) |
 
 ### Text
 
 | Token | Hex | Use |
 |---|---|---|
-| `--color-ink` | `#F4EFE3` | Primary text (heritage ivory) |
-| `--color-ink-muted` | `#A9A3B8` | Secondary text, input placeholders |
-| `--color-ink-faint` | `#6E6882` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
+| `--color-ink` | `#F2F2F2` | Primary text (neutral off-white) |
+| `--color-ink-muted` | `#A1A1AA` | Secondary text, input placeholders |
+| `--color-ink-faint` | `#71717A` | Disabled and decorative only. Fails AA as text (3.2–3.8:1), so never for hints or placeholders. |
 
 ### Neon accents
 
@@ -157,11 +157,11 @@ Dark only. All colors defined as tokens, theme-ready for a later light/party the
 ### Rules
 
 - Max **two** neon accents visible in one region at a time.
-- Text on `signal`, `hit`, `streak`, `pulse` filled surfaces uses `--color-void` (ivory fails AA there: 2.8:1 on `signal`).
+- Text on `signal`, `hit`, `streak`, `pulse` filled surfaces uses `--color-void` (light text fails AA there).
 - Neon accents as text only at ≥ 16 px semibold, on `void`/`abyss`/`surface`. Not `volt` on `surface-raised` (4.44:1).
 - All text pairs meet **WCAG AA** (4.5:1 body, 3:1 large text and UI parts).
 
-Measured contrast (20.12.2026) on `void` / `surface`: ink 17.6 / 16.1, ink-muted 8.3 / 7.6, signal 6.2 / 5.7, pulse 13.4 / 12.2, volt 5.3 / 4.8, hit 15.7 / 14.4, miss 5.6 / 5.1, streak 11.2 / 10.3.
+Measured contrast (20.12.2026, neutral greys) on `void` / `surface`: ink 17.6 / 15.8, ink-muted 7.7 / 6.9, signal 6.0 / 5.4, pulse 13.0 / 11.7, volt 5.2 / 4.6, hit 15.3 / 13.8, miss 5.5 / 4.9, streak 11.0 / 9.9. `ink-faint` 4.1 / 3.7: decorative only.
 
 ## Typography
 

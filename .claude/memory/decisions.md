@@ -4,6 +4,7 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 
 | Datum | Entscheidung | Grund |
 | --- | --- | --- |
+| 20.12.2026 | Dunkle Flächen und Text sind **neutrales Grau ohne Farbstich** (void `#0B0B0C`, surface `#18181B`, ink `#F2F2F2`). Farbe kommt nur über den Akzent und die Statusfarben | User: Die lila getönten Darks wirken wie KI-Slop, ein typischer minimalistischer Dark Mode ist besser |
 | 20.12.2026 | UI-Feedback des Users: **eine Akzentfarbe** (in den Einstellungen wählbar, später ein ganzes Theme), Buttons als Neon-Outline mit Textfarbe = Randfarbe, Bestätigen grün mit Haken und Abbrechen rot mit X. Header schlank (Name links, Zahnrad und Profil rechts), die Aktionen in einer Leiste darunter, „Spiel hinzufügen“ und „Song hinzufügen“ getrennt. Steht in DESIGN.md (Components > Button) | User-Feedback nach dem ersten Blick auf das neue UI |
 | 20.12.2026 | Countdown startet erst, wenn der Song spielt. Multiplayer: Der Server wartet auf `songReady` aller Spieler, höchstens 6 s. Solo: `SongPlayer.onPlaying`, ebenfalls mit 6 s Fallback | Live-Feedback: Die Zeit lief, bevor Musik kam |
 | 20.12.2026 | Kein neuer Endpunkt für Spielnamen, die Guess Box nutzt das bestehende `GET /getGames` | Gab es schon |

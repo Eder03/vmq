@@ -6,14 +6,14 @@
 
 /* Single source of colors, radii and fonts: docs/DESIGN.md frontmatter. */
 @theme {
-  --color-void: #07060B;
-  --color-abyss: #0E0C16;
-  --color-surface: #15121F;
-  --color-surface-raised: #1E1A2C;
-  --color-line: #2C2740;
-  --color-ink: #F4EFE3;
-  --color-ink-muted: #A9A3B8;
-  --color-ink-faint: #6E6882;
+  --color-void: #0B0B0C;
+  --color-abyss: #111113;
+  --color-surface: #18181B;
+  --color-surface-raised: #222226;
+  --color-line: #2E2E33;
+  --color-ink: #F2F2F2;
+  --color-ink-muted: #A1A1AA;
+  --color-ink-faint: #71717A;
   --color-signal: #FF4F45;
   --color-pulse: #2EE6FF;
   --color-volt: #A35BFF;

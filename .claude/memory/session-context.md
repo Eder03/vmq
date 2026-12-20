@@ -17,7 +17,7 @@ Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ände
 
 ## Next
 
-1. **Feedback-Runde 2 mit dem User:** Der Look wirkt „KI-Slop“. Der User bringt 2–3 Referenzen (gefällt mir / gefällt mir nicht), dann DESIGN.md und die Komponenten schärfen. Die Akzentfarbe wird später ein Theme.
+1. **Feedback-Runde 2 mit dem User:** Die lila Darks sind schon durch neutrales Grau ersetzt. Weitere Referenzen vom User abwarten. Die Akzentfarbe wird später ein Theme.
 2. Den Impeccable-Audit erneut laufen lassen und mit 5/20 vergleichen.
 3. Danach React 19 (`.claude/plans/2026-12-20-react-19.md`).
 
