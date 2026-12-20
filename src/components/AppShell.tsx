@@ -66,10 +66,10 @@ export default function AppShell() {
         )}
         <div className="ml-auto flex justify-end gap-2 max-sm:[&_a]:px-3 max-sm:[&_a]:text-xs">
           <Button asChild variant="secondary" size="sm">
-            <Link to="/addgame"><Plus aria-hidden />{t('nav.addGame')}</Link>
+            <Link to="/addgame"><Plus aria-hidden /><span aria-hidden className="sm:hidden">{t('nav.addGameShort')}</span><span className="max-sm:sr-only">{t('nav.addGame')}</span></Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
-            <Link to="/addsong"><Music aria-hidden />{t('nav.addSong')}</Link>
+            <Link to="/addsong"><Music aria-hidden /><span aria-hidden className="sm:hidden">{t('nav.addSongShort')}</span><span className="max-sm:sr-only">{t('nav.addSong')}</span></Link>
           </Button>
         </div>
       </nav>
