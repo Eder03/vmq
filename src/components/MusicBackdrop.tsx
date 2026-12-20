@@ -27,13 +27,16 @@ export function MusicBackdrop() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       // Accent is a CSS var that changes with the settings, so read it every frame.
-      const rgb = getComputedStyle(el).color.match(/\d+/g)!.slice(0, 3).map(Number);
+      const style = getComputedStyle(el);
+      const rgb = style.color.match(/\d+/g)!.slice(0, 3).map(Number);
+      // Second ribbon uses the theme's second colour (hex token).
+      const rgb2 = style.getPropertyValue('--color-accent-2').trim().match(/\w\w/g)?.map(h => parseInt(h, 16)) ?? rgb;
       const t = ms / 1000;
 
       for (const [r, dir] of [[0, 1], [1, -1]]) {
         for (let i = 0; i < WIRES; i++) {
           const o = i / (WIRES - 1) - 0.5;
-          ctx.strokeStyle = shade(rgb, dir * (o * 2));
+          ctx.strokeStyle = shade(r ? rgb2 : rgb, dir * (o * 2));
           ctx.globalAlpha = 0.35 + 0.65 * (1 - Math.abs(o) * 2);
           ctx.beginPath();
           for (let x = -20; x <= w + 20; x += 12) {

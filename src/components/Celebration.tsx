@@ -6,8 +6,8 @@ const COUNT = 48;
 const SHADES = [
   'var(--color-accent)',
   'color-mix(in oklab, var(--color-accent) 55%, white)',
-  'color-mix(in oklab, var(--color-accent) 25%, white)',
-  'color-mix(in oklab, var(--color-accent) 65%, black)',
+  'var(--color-accent-2)',
+  'var(--color-accent-3)',
 ];
 
 function burst() {

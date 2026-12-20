@@ -7,19 +7,34 @@ import SettingsDialog from './SettingsDialog';
 import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
 import { Button, buttonVariants } from './ui/button';
 import { applyTheme, getTheme } from '../lib/theme';
+import { useThemeColors } from '../lib/accent';
+import NeonLogo from './reactbits/NeonLogo';
 
 // Slim header (name left, settings + profile right), action bar below, page with DESIGN.md gutters.
 export default function AppShell() {
   const { t } = useT();
   const { pathname } = useLocation();
   const [theme, setTheme] = useState(getTheme);
+  const [accent, accent2, accent3] = useThemeColors();
 
   return (
     <div className="isolate flex min-h-dvh flex-col">
       <MusicBackdrop />
-      <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
-        <Link to="/" className="neon-logo flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
-          <AudioLines aria-hidden className="size-7 text-accent" />VMQ
+      <header className="flex h-20 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
+        <Link to="/" className="flex items-center gap-2 rounded-sm" aria-label={t('nav.home')}>
+          <AudioLines aria-hidden className="size-8 text-accent" />
+          {/* WebGL neon heat map; glows up under the cursor. Hot to cold: theme colour 2, primary, 3. */}
+          {accent && (
+            <NeonLogo
+              text="VMQ"
+              fontFamily='"Unbounded Variable", system-ui, sans-serif'
+              fontWeight={800}
+              scale={0.9}
+              baseColor={accent}
+              colors={[`color-mix(in srgb, ${accent2} 40%, white)`, accent2, accent, accent3, `color-mix(in srgb, ${accent3} 40%, black)`]}
+              className="h-14 w-32"
+            />
+          )}
         </Link>
         <div className="flex items-center gap-1">
           <AnimatedThemeToggler
