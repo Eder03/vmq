@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Codex – dev-eder
+- Mergefehler in AppShell und doppelte Übersetzungsschlüssel behoben. Neonlogo im Standarddesign und beide Themenvarianten im Browser geprüft.
+
+## 2026-12-21 – Codex – dev-eder
 - Große Sora-Figur von der KH2-Startseite entfernt. Hintergrund und Profilbild bleiben erhalten.
 
 ## 2026-12-21 – Codex – dev-eder
