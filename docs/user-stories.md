@@ -85,5 +85,5 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F23 | Multiplayer | Battle Royale mit Karte, Spielesammlung, Musikquiz und Rangliste ohne Ausscheiden | Could | erledigt | /royale, fünf Runden, bis zu acht Menschen, Bots und Wiedereinstieg |
-| F24 | Multiplayer | Items und Sabotage ohne Auswirkungen außerhalb des Matches | Could | erledigt | Heilung, Schild, Tempo und Schockwelle im schrumpfenden Ring |
+| F23 | Multiplayer | Battle Royale: 2D-Karte, Songs einsammeln, daraus Quiz, Bestenliste, kein Ausscheiden (PO-Roadmap Phase 3) | Could | offen | – |
+| F24 | Multiplayer | Items (Power-ups, Sabotage, Karten-, Meme-Items) wirken nur auf Match-Punkte | Could | offen | – |

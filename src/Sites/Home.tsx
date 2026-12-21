@@ -1,4 +1,4 @@
-import { Gamepad2, Users, Swords } from 'lucide-react';
+import { Gamepad2, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { useT } from '../i18n';
@@ -14,9 +14,6 @@ export default function Home() {
         </Button>
         <Button asChild size="lg">
           <Link to="/multiplayer"><Users aria-hidden />{t('home.multiplayer')}</Link>
-        </Button>
-        <Button asChild size="lg">
-          <Link to="/royale"><Swords aria-hidden />Battle Royale</Link>
         </Button>
       </div>
     </div>

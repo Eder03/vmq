@@ -9,7 +9,7 @@ const stars = Array.from({ length: 42 }, (_, i) => ({
 
 export function NightSky({ path }: { path: string }) {
   const home = path === '/';
-  const panorama = ['/addsong', '/addgame', '/multiplayer', '/royale'].includes(path.toLowerCase().replace(/\/$/, ''));
+  const panorama = ['/addsong', '/addgame', '/multiplayer'].includes(path.toLowerCase().replace(/\/$/, ''));
   const field = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

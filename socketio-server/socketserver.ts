@@ -1,4 +1,3 @@
-import { registerRoyale } from './royale.ts';
 import axios from 'axios';
 
 import Koa from 'koa';
@@ -54,7 +53,6 @@ const readyMaxMs = 6000;
 
 const API_URL = process.env.API_URL || 'https://vmq.onrender.com';
 const port = process.env.PORT || 5002;
-registerRoyale(io, API_URL);
 
 httpServer.listen(port, () => {
   console.log('listening on ' + port);

@@ -57,7 +57,3 @@ Alle neuen Variablen haben die Live-URLs als Default. Für Live muss man also ni
   - Öffnet das Video nach der Runde an der Stelle des Timers?
   - Funktioniert der Light/Dark-Umschalter?
   - Sind die Schriften sichtbar?
-
-## Battle Royale
-
-Für `/royale` müssen Frontend und Spielserver den neuen Modus enthalten. Die REST-API bleibt unverändert. Eine Frontend-Preview mit dem alten Spielserver erreicht den neuen Socket.IO-Namespace nicht. Für lokale Tests `VITE_SOCKET_URL=http://localhost:5002` setzen und in `socketio-server/` mit `npm start` starten. Ein laufendes Match liegt im Speicher einer Instanz und endet beim Neustart.
