@@ -2,6 +2,8 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './index.css';
+import './genshin.css';
+import './kh2.css';
 import { I18nProvider } from './i18n';
 import AppShell from './components/AppShell';
 import { getAccent } from './lib/accent';

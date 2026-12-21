@@ -383,10 +383,24 @@ Build basis: **Vite + React 18**. Create React App 5 cannot run Tailwind v4, and
 
 Die VMQ-Wortmarke trägt eine Wellenform. Punktraster und fünf geschwungene Linien am Rand greifen die gewählte Akzentfarbe auf. Auf `/addsong` stehen die beiden Platten neben dem Formular, unter 1024 px darüber. Nur die Rillenmarkierungen und Noten bewegen sich. Die Einstellung für reduzierte Bewegung gilt auch hier.
 
-- Die Wortmarke im Header ist die einzige erlaubte Ausnahme von „matt, keine Glows“: React Bits NeonLogo (WebGL-Heatmap), die unter dem Cursor aufglüht, in den Farben des Themes.
-- **Themes:** Jede Akzentfarbe ist ein Theme aus drei Farben (`--color-accent`, `-2`, `-3`, je hell und dunkel). Effekte (Ribbons, Neon-Logo, Konfetti) nutzen alle drei. Geplante Stimmung: Blau Meer, Rot Kampf, Lila Cyberpunk, Grün Natur, Orange offen.
+- Die Wortmarke VMQ im Header bleibt statisch in der Textfarbe. Das Symbol daneben trägt die Akzentfarbe.
+- **Themes:** Jede Akzentfarbe ist ein Theme aus drei Farben (`--color-accent`, `-2`, `-3`, je hell und dunkel). Effekte (Ribbons, Konfetti) nutzen alle drei. Geplante Stimmung: Blau Meer, Rot Kampf, Lila Cyberpunk, Grün Natur, Orange offen.
 
 Bildquellen für die Songseite
 
 - [Goro](https://github.com/Eder03/vmq_skins/blob/main/naur/goro.png) aus dem Skin-Repository
 - [Builder Mario, SuperMarioAllStar](https://www.deviantart.com/supermarioallstar) aus dem bereitgestellten PNG
+
+## Genshin Impact
+
+Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links neben dem Standardlogo. Add Game, Add Song und Multiplayer nutzen das Nachtpanorama, Solo behält die ursprüngliche Nachtansicht. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
+
+Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Beim Vorbeifahren mit der Maus weichen Sterne kurz aus. Reduzierte Bewegung deaktiviert beide Effekte.
+
+Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpanorama.zip`. Die UI orientiert sich an [Interface In Game](https://interfaceingame.com/games/genshin-impact-mobile/). Cinzel wird lokal mit SIL Open Font License ausgeliefert, siehe `public/genshin/OFL.txt`. Vor einer Veröffentlichung die Nutzungsrechte der Bilder prüfen.
+
+## Kingdom Hearts 2
+
+Das Farbschema `kh2` nutzt auf der Startseite Twilight Town als Hintergrund und ein dunkles Befehlsmenü mit blauen Konturen, roter Auswahl und weißer Hand. Beide Spielmodi nutzen das Startseitenmotiv. Dieses Motiv stammt aus `kingdomhearts+.zip`. Das Stadtpanorama auf Add Game und Add Song sowie die Vorlage für den Auswahlhandschuh stammen aus `Reference.zip`. Das runde Profilbild oben rechts und die Menüreferenzen stammen aus `KingdomHeartsUIReference.zip`. CSS maskiert die schwarzen Ecken des Originalbilds. Vor einer Veröffentlichung die Nutzungsrechte prüfen.
+
+Die Auswahl wird unter `accent` gespeichert. Das Theme behält die bisherige Hell-Dunkel-Präferenz für den Wechsel zurück. Die Maus hinterlässt kurz goldene Sterne und blaue Rauten. Bei reduzierter Bewegung entfällt die Spur.
