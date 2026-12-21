@@ -84,7 +84,7 @@ export default function Game() {
         onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }}
       />
       <div className="mx-auto w-full max-w-xl">
-        <PlayerCard skin={accent === 'genshin' ? '/genshin/portrait.webp' : skin} name={t('solo.you')}>
+        <PlayerCard skin={accent === 'genshin' ? '/themes/genshin/portrait.webp' : skin} name={t('solo.you')}>
           <p className="text-small text-ink-muted">{t('solo.played', { n: played })}</p>
           <p className="text-small text-ink-muted">{t('solo.rate', { rate: guessingRate(points, played) })}</p>
         </PlayerCard>
