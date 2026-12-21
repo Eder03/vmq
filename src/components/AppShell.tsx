@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { getAccent, setAccent } from '../lib/accent';
+import { KingdomSky } from './KingdomSky';
 import { NightSky } from './NightSky';
 import { MusicBackdrop } from './MusicBackdrop';
-import { AudioLines, ArrowLeft, Music, Plus, UserRound } from 'lucide-react';
+import { Crown, AudioLines, ArrowLeft, Music, Plus, UserRound } from 'lucide-react';
 import { useT } from '../i18n';
 import SettingsDialog from './SettingsDialog';
 import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
@@ -15,18 +16,19 @@ export default function AppShell() {
   const { t } = useT();
   const { pathname } = useLocation();
   const [accent, setScheme] = useState(getAccent);
+  const kingdom = accent === 'kh2';
   const night = accent === 'genshin';
   const [theme, setTheme] = useState(getTheme);
 
   return (
     <div className="isolate flex min-h-dvh flex-col">
-      {night ? <NightSky path={pathname} /> : <MusicBackdrop />}
+      {kingdom ? <KingdomSky home={pathname === '/'} /> : night ? <NightSky path={pathname} /> : <MusicBackdrop />}
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
-          {night ? <img alt="" className="size-9 rounded-full border border-accent" src="/genshin/icon.webp" /> : <AudioLines aria-hidden className="size-7 text-accent" />}VMQ
+          {kingdom ? <Crown aria-hidden className="size-7 fill-accent text-accent" /> : night ? <img alt="" className="size-9 rounded-full border border-accent" src="/genshin/icon.webp" /> : <AudioLines aria-hidden className="size-7 text-accent" />}VMQ
         </Link>
         <div className="flex items-center gap-1">
-          {!night && <AnimatedThemeToggler
+          {!night && !kingdom && <AnimatedThemeToggler
             theme={theme}
             onThemeChange={(next) => { applyTheme(next); setTheme(next); }}
             aria-label={theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
@@ -61,7 +63,7 @@ export default function AppShell() {
         </div>
       </nav>
       <main className="flex-1 px-4 pt-3 pb-6 md:px-8">
-        <Outlet context={night} />
+        <Outlet context={accent} />
       </main>
     </div>
   );

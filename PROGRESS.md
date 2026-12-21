@@ -11,6 +11,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-21 – Codex – dev-eder
+- Battle Royale auf Wunsch vollständig aus Client und Spielserver entfernt. Eine Neuplanung folgt später.
+- Kingdom Hearts 2 als Farbschema mit Sora, zwei Hintergründen, Befehlsmenü und Sternenspur ergänzt. Desktop und Mobilansicht geprüft. Vor Veröffentlichung Bildrechte klären.
+
 ## 2026-12-20 – Codex – dev-eder
 - Der Countdown leert sich in beiden Spielmodi ab 12 Uhr im Uhrzeigersinn. Test für die Richtung ergänzt. Keine offenen Punkte.
 

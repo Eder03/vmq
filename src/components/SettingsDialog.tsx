@@ -8,7 +8,7 @@ import { inputClass } from './ui/input';
 import { Label } from './ui/label';
 
 // Full class names so Tailwind generates them.
-const SWATCH: Record<Accent, string> = { blue: 'bg-pulse', red: 'bg-signal', purple: 'bg-volt', green: 'bg-hit', orange: 'bg-streak', genshin: 'moon-swatch' };
+const SWATCH: Record<Accent, string> = { blue: 'bg-pulse', red: 'bg-signal', purple: 'bg-volt', green: 'bg-hit', orange: 'bg-streak', genshin: 'moon-swatch', kh2: 'kh-swatch' };
 
 // Gear in the header: language and accent color, applied immediately and kept in localStorage.
 export default function SettingsDialog({ accent, onAccent }: { accent: Accent; onAccent: (value: Accent) => void }) {
@@ -20,7 +20,7 @@ export default function SettingsDialog({ accent, onAccent }: { accent: Accent; o
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t('nav.settings')}><Settings aria-hidden /></Button>
       </DialogTrigger>
-      <DialogContent title={t('nav.settings')}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto" title={t('nav.settings')}>
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}l`}>{t('settings.language')}</Label>

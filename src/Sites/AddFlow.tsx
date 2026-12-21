@@ -1,3 +1,4 @@
+import type { Accent } from '../lib/accent';
 import { useOutletContext } from 'react-router-dom';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import axios from 'axios';
@@ -18,7 +19,7 @@ type Message = { kind: 'success' | 'error'; text: string } | null;
 
 // One flow for /addgame and /addsong: 1) pick or create the game, 2) add a song.
 export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
-  const night = useOutletContext<boolean>();
+  const accent = useOutletContext<Accent>();
   const { t } = useT();
   const [games, setGames] = useState<MusicGame[]>([]);
   const [step, setStep] = useState<1 | 2>(1);
@@ -105,7 +106,7 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
 
   return (
     <section className="relative mx-auto flex max-w-2xl flex-col gap-6 py-6 sm:px-4 md:pt-14">
-      {!night && mode === 'song' && <SongArt />}
+      {accent !== 'genshin' && accent !== 'kh2' && mode === 'song' && <SongArt />}
       <h1 className="text-center font-display text-title sm:text-display">{t(mode === 'song' ? 'add.songTitle' : 'add.title')}</h1>
       {message && (
         <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? 'text-miss' : 'text-hit'}>

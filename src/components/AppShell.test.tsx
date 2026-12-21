@@ -19,3 +19,16 @@ it('persists the night theme and restores the previous light mode when switching
   expect(getAccent()).toBe('purple');
   expect(localStorage.getItem('theme')).toBe('light');
 });
+
+it('switches from Kingdom Hearts 2 to Genshin without mixing their artwork', async () => {
+  const user = userEvent.setup();
+  render(<MemoryRouter><AppShell /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('radio', { name: 'Kingdom Hearts 2' }));
+  expect(getAccent()).toBe('kh2');
+  expect(document.querySelector('.kh-sky img')).toHaveAttribute('src', '/kh2/sora.webp');
+  expect(document.querySelector('.night-sky')).toBeNull();
+  await user.click(screen.getByRole('radio', { name: 'Genshin Impact' }));
+  expect(document.querySelector('.kh-sky')).toBeNull();
+  expect(document.querySelector('.paimon')).toBeInTheDocument();
+});

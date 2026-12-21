@@ -395,3 +395,9 @@ Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links n
 Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Beim Vorbeifahren mit der Maus weichen Sterne kurz aus. Reduzierte Bewegung deaktiviert beide Effekte.
 
 Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpanorama.zip`. Die UI orientiert sich an [Interface In Game](https://interfaceingame.com/games/genshin-impact-mobile/). Cinzel wird lokal mit SIL Open Font License ausgeliefert, siehe `public/genshin/OFL.txt`. Vor einer Veröffentlichung die Nutzungsrechte der Bilder prüfen.
+
+## Kingdom Hearts 2
+
+Das Farbschema `kh2` nutzt auf der Startseite Sora links vor Twilight Town und ein blaues Befehlsmenü mit goldener Auswahl. Auf den übrigen Seiten liegt eine dunkle Schicht über dem Weltenmotiv, damit Texte lesbar bleiben. Die Bilddateien in `public/kh2/` stammen aus der bereitgestellten Datei `kingdomhearts+.zip`. Vor einer Veröffentlichung die Nutzungsrechte prüfen.
+
+Die Auswahl wird unter `accent` gespeichert. Das Theme behält die bisherige Hell-Dunkel-Präferenz für den Wechsel zurück. Die Maus hinterlässt kurz goldene Sterne und blaue Rauten. Bei reduzierter Bewegung entfällt die Spur.

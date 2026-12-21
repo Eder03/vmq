@@ -1,0 +1,203 @@
+[data-scheme="kh2"] {
+  color: #fff;
+  background: linear-gradient(168deg, #346acf, #082057 54%, #060918);
+  border-color: #82befc;
+}
+[data-scheme="kh2"]:has(:checked) { box-shadow: inset 0 0 0 2px #ffd660; }
+.kh-swatch {
+  background: #ffda51;
+  clip-path: polygon(0 18%,32% 43%,50% 4%,68% 43%,100% 18%,88% 85%,12% 85%);
+}
+
+.kh-sky {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(#060b2380, #030718aa), url('/kh2/worlds.jpg') center / cover;
+}
+.kh-sky.twilight {
+  background: linear-gradient(#05153a22, #06163808 52%, #10093a65), url('/kh2/twilight.webp') center / cover;
+}
+.kh-sky img {
+  position: absolute;
+  left: 12%;
+  bottom: 12%;
+  width: min(21vw, 33svh);
+  filter: drop-shadow(0 8px 8px #0c0b2f99);
+}
+.kh-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 80;
+}
+.kh-trail i {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px #ffae28);
+}
+.kh-trail i::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(white 10%, #ffe178 44%, #ffb539);
+  clip-path: polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+}
+.kh-trail i:nth-child(even) { filter: drop-shadow(0 0 4px #489bff); }
+.kh-trail i:nth-child(even)::before {
+  background: #b7eeff;
+  clip-path: polygon(50% 7%,72% 50%,50% 93%,28% 50%);
+}
+@media (prefers-reduced-motion: reduce) { .kh-trail { display: none; } }
+
+html[data-accent="kh2"] {
+  color-scheme: dark;
+  --color-void: #05091a;
+  --color-abyss: #080e21;
+  --color-surface: #0c142b;
+  --color-surface-raised: #192d53;
+  --color-line: #5a87bf;
+  --color-ink: #fff;
+  --color-ink-muted: #c2d9fc;
+  --color-ink-faint: #aac3ed;
+  --color-accent: #ffd550;
+  --color-hit: #90ec67;
+  --color-signal: #ff7862;
+  --color-miss: #ff8975;
+  --color-gold: #ffdd49;
+  --color-silver: #c9dfff;
+  --color-bronze: #ff9960;
+  --font-display: "Chakra Petch", sans-serif;
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --kh-blue: linear-gradient(180deg, #458afb, #11479e 48%, #092959 52%, #153e91);
+  --kh-black: linear-gradient(180deg, #243452, #101a31 49%, #070c18 52%, #12192c);
+
+  & header {
+    background: linear-gradient(95deg, #040815f5, #122752ce, #050b1aef);
+    border-bottom: 2px solid #639ced;
+    box-shadow: 0 2px #060711;
+  }
+  & header a { font-style: italic; letter-spacing: .05em; }
+  & :is(h1,h2) {
+    font-style: italic;
+    font-weight: 600;
+    text-shadow: 2px 2px #010416, 0 2px 6px #020617;
+    letter-spacing: .025em;
+  }
+  & h2 { color: #ffdf71; }
+  & :is(.vmq-card,[role=dialog],.bg-surface.border) {
+    border: 2px solid #608bce;
+    border-radius: 6px 22px 6px 22px;
+    background: linear-gradient(115deg,#162d59f7,#07112bf5 38%,#070917f5);
+    box-shadow: 0 0 0 3px #030613, inset 0 1px #bdeaff77, 0 8px 20px #0006;
+  }
+  & :is(.vmq-card,[role=dialog]) h2::before {
+    content: '◆';
+    color: #7ac5ff;
+    font-size: .65em;
+    margin-right: .55rem;
+  }
+  & :is(.vmq-primary,.vmq-secondary) {
+    color: white;
+    background: var(--kh-black);
+    border: 2px solid #668ac1;
+    text-shadow: 1px 2px 1px #020311;
+    box-shadow: 0 0 0 2px #050610, inset 0 1px #ffffff38;
+    font-weight: 700;
+  }
+  & .vmq-primary, & .vmq-secondary:hover {
+    background: var(--kh-blue);
+    border-color: #87c8ff;
+  }
+  & :is(.vmq-primary,.vmq-secondary):is(:hover,:focus-visible) {
+    color: #ffea81;
+    border-color: #ffda4b;
+    box-shadow: 0 0 0 2px #050610, 0 0 13px #458aff;
+  }
+  & .home-logo { filter: drop-shadow(0 4px 3px #0b133dd9) drop-shadow(0 0 12px #20367977); }
+  & .home-screen { gap: 1.5rem; }
+  & .home-actions {
+    gap: 5px;
+    position: relative;
+    max-width: 20rem;
+    padding: 0 6px 9px;
+    background: #030712de;
+    border: 2px solid #060817;
+    border-radius: 20px 6px 26px 8px;
+    box-shadow: 0 6px 14px #0007;
+  }
+  & .kh-command {
+    margin: -4px -10px 0;
+    padding: 2px 2rem;
+    border: 2px solid #9edbff;
+    border-radius: 22px 6px;
+    background: var(--kh-blue);
+    color: #ffdf65;
+    font: italic 600 1.22rem/1.35 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: .15em;
+    text-shadow: 2px 2px #030921;
+  }
+  & .home-actions a {
+    position: relative;
+    border-radius: 16px 5px;
+    justify-content: flex-start;
+    padding-inline: 2rem;
+    gap: 1rem;
+    background: var(--kh-black);
+    border-color: #42567d;
+  }
+  & .home-actions :is(a:hover,a:focus-visible),
+  & .home-actions:not(:has(a:hover,a:focus-visible)) a:first-of-type {
+    background: var(--kh-blue);
+    border-color: #ffdf67;
+    color: white;
+    &::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      width: 28px;
+      height: 25px;
+      clip-path: polygon(0 0,100% 50%,0 100%,24% 50%);
+      background: linear-gradient(#fff9af,#ffbd14 55%,#e46605);
+    }
+  }
+  & [cmdk-list] { background: #080f24; border-color: #82bbff; }
+  & [cmdk-item][data-selected=true] { background: var(--kh-blue); box-shadow: inset 3px 0 #ffda58; }
+  & [role=timer] {
+    background: radial-gradient(circle at 44% 34%,#2e5eab,#0b1638 50%,#030714 68%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #040511, 0 0 0 5px #6298f3, 0 0 18px #2c66ff;
+    text-shadow: 2px 2px #01030f;
+  }
+  & [role=timer] .stroke-accent { stroke: #95ee4c; }
+  & [role=timer] .stroke-surface-raised { stroke: #121b30; }
+  & [role=timer]::after {
+    content: '';
+    position: absolute;
+    top: 16%;
+    left: 42%;
+    width: 16%;
+    height: 12%;
+    background: #ffda51;
+    clip-path: polygon(0 10%,32% 43%,50% 0,68% 43%,100% 10%,88% 85%,12% 85%);
+  }
+}
+@media (max-width: 800px) {
+  .kh-sky img { left: 3%; bottom: 2%; width: min(27vw, 22svh); }
+  html[data-accent="kh2"] .home-logo { width: min(80%, 42svh); }
+  html[data-accent="kh2"] .home-screen { padding-top: 0; gap: .75rem; }
+}
+@media (max-width: 800px) and (max-height: 740px) {
+  .kh-sky img { width: clamp(70px, calc(40svh - 160px), 20vw); }
+  html[data-accent="kh2"] .home-logo { width: min(74%, 35svh); }
+}
