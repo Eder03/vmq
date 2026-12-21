@@ -20,13 +20,6 @@
 .kh-sky.twilight {
   background: linear-gradient(#05153a22, #06163808 52%, #10093a65), url('/kh2/twilight.webp') center / cover;
 }
-.kh-sky img {
-  position: absolute;
-  left: 12%;
-  bottom: 12%;
-  width: min(21vw, 33svh);
-  filter: drop-shadow(0 8px 8px #0c0b2f99);
-}
 .kh-trail {
   position: fixed;
   inset: 0;
@@ -183,11 +176,9 @@ html[data-accent="kh2"] {
   }
 }
 @media (max-width: 800px) {
-  .kh-sky img { left: 3%; bottom: 2%; width: min(27vw, 22svh); }
   html[data-accent="kh2"] .home-logo { width: min(80%, 42svh); }
   html[data-accent="kh2"] .home-screen { padding-top: 0; gap: .75rem; }
 }
 @media (max-width: 800px) and (max-height: 740px) {
-  .kh-sky img { width: clamp(70px, calc(40svh - 160px), 20vw); }
   html[data-accent="kh2"] .home-logo { width: min(74%, 35svh); }
 }

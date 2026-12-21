@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Codex – dev-eder
+- Große Sora-Figur von der KH2-Startseite entfernt. Hintergrund und Profilbild bleiben erhalten.
+
+## 2026-12-21 – Codex – dev-eder
 - KH2 zeigt im Einzel- und Mehrspieler das Startseitenmotiv und auf beiden Formularen das neue Stadtpanorama. Auswahlhand anhand des Menübilds neu gezeichnet. Tests für die vier Seiten ergänzt.
 
 ## 2026-12-21 – Codex – dev-eder

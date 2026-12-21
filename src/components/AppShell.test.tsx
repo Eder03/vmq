@@ -27,7 +27,6 @@ it('switches from Kingdom Hearts 2 to Genshin without mixing their artwork', asy
   await user.click(screen.getByRole('radio', { name: 'Kingdom Hearts 2' }));
   expect(getAccent()).toBe('kh2');
   expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/kh2/icon.jpeg');
-  expect(document.querySelector('.kh-sky img')).toHaveAttribute('src', '/kh2/sora.webp');
   expect(document.querySelector('.night-sky')).toBeNull();
   await user.click(screen.getByRole('radio', { name: 'Genshin Impact' }));
   expect(document.querySelector('.kh-sky')).toBeNull();
@@ -35,7 +34,7 @@ it('switches from Kingdom Hearts 2 to Genshin without mixing their artwork', asy
   expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/genshin/portrait.webp');
 });
 
-it.each(['/singleplayer', '/multiplayer'])('shows the home landscape without the extra Sora on %s', path => {
+it.each(['/', '/singleplayer', '/multiplayer'])('shows the home landscape without the extra Sora on %s', path => {
   localStorage.setItem('accent', 'kh2');
   render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
   expect(document.querySelector('.kh-sky')).toHaveClass('twilight');
