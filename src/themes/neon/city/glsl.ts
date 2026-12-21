@@ -11,13 +11,13 @@ float hash1(float n) { return fract(sin(n) * 43758.5453); }
 vec3 accent(float i) {
   return i < .5 ? vec3(1., .2, .62) : i < 1.5 ? vec3(.25, .88, 1.) : i < 2.5 ? vec3(1., .72, .25) : vec3(.62, .38, 1.);
 }
-// Magenta smog in the abyss, indigo up high: the city has no ground, it sinks into light.
+// Magenta street haze at the bottom, indigo sky above.
 vec3 fogColor(float y) {
-  return mix(mix(vec3(.62, .08, .46), vec3(.3, .07, .38), smoothstep(-260., 40., y)), vec3(.05, .04, .15), smoothstep(40., 420., y));
+  return mix(mix(vec3(.5, .1, .4), vec3(.26, .07, .36), smoothstep(0., 90., y)), vec3(.05, .04, .15), smoothstep(90., 420., y));
 }
 float fogAmount(vec3 w) {
   float d = length(w - cameraPosition);
-  return clamp(max(1. - exp(-d * .0017), smoothstep(30., -330., w.y) * .92), 0., 1.);
+  return clamp(max(1. - exp(-d * .0017), smoothstep(22., 0., w.y) * (1. - exp(-d * .008)) * .7), 0., 1.);
 }
 vec3 applyFog(vec3 col, vec3 w) { return mix(col, fogColor(w.y), fogAmount(w)); }
 `;
@@ -58,8 +58,24 @@ void main() {
   vec3 wall = vec3(.028, .026, .065) * (.75 + .25 * n.x + .1 * n.z);
   wall += vec3(.32, .04, .26) * smoothstep(120., -260., vWorld.y) * .45; // uplight from the smog
   vec3 col = wall;
+  float shopSide = abs(n.x) > .5 ? vLocal.z * vScale.z : vLocal.x * vScale.x;
+  if (abs(n.y) < .5 && vWorld.y < 5.4) {
+    // Street level: lit shopfronts, some behind roller shutters.
+    vec3 fn0 = floor(n + .5);
+    float sid = floor(shopSide / 6.);
+    float sh = hash(vec2(sid + fn0.x * 13. + fn0.z * 29., fract(vSeed.x * .31) * 53.));
+    float fx = fract(shopSide / 6.);
+    float glass = step(.06, fx) * step(fx, .94) * step(.15, vWorld.y) * step(vWorld.y, 4.4);
+    vec3 shop = (sh < .4 ? vec3(1., .72, .45) : sh < .7 ? vec3(.45, .85, 1.) : vec3(1., .35, .75)) * (.5 + .7 * smoothstep(.2, 4.4, vWorld.y));
+    shop *= .55 + .45 * step(.3, fract(fx * 3.));
+    if (sh > .82) shop = vec3(.09, .085, .1) * (.6 + .4 * step(.5, fract(vWorld.y * 6.)));
+    vec3 c = mix(vec3(.03, .025, .05), shop, glass);
+    c += accent(floor(sh * 4.)) * smoothstep(.12, 0., abs(vWorld.y - 4.75)) * 1.4 * step(.3, sh);
+    outColor = vec4(applyFog(c, vWorld), 1.);
+    return;
+  }
   if (abs(n.y) < .5) {
-    float side = abs(n.x) > .5 ? vLocal.z * vScale.z : vLocal.x * vScale.x;
+    float side = shopSide;
     float faceW = abs(n.x) > .5 ? vScale.z : vScale.x;
     vec2 g = vec2(side, vWorld.y) / vec2(3.1, 3.7);
     vec2 id = floor(g);
@@ -377,8 +393,52 @@ void main() {
 }
 `;
 
-// Backlit people: one signed-distance silhouette with rim light, eyes that follow uLook, an arm that waves.
-export const FIGURE_FRAG = HEAD + COMMON + /* glsl */ `
+// People: one signed-distance silhouette (feet at y = 0, metres). pose 0 idle, 1 smoking, 2 phone.
+export const PERSON = /* glsl */ `
+float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
+float smin(float a, float b, float k) { float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
+float person(vec2 p, vec2 look, float wave, float pose, float t, out vec3 glow) {
+  float breath = sin(t * 1.3) * .008;
+  look = clamp(look, -1., 1.);
+  vec2 head = vec2(look.x * .035 + sin(t * .4) * .01, 1.6 + breath * 1.5);
+  float d = (length((p - head) / vec2(.1, .125)) - 1.) * .1;
+  d = smin(d, (length((p - head - vec2(-look.x * .01, .02)) / vec2(.125, .14)) - 1.) * .12, .02);
+  d = smin(d, seg(p, vec2(0., 1.45), head - vec2(0., .1)) - .05, .03);
+  float wY = clamp(p.y, .78, 1.43);
+  float halfW = mix(.15, .23, smoothstep(.8, 1.38, wY)) + breath;
+  d = smin(d, max(abs(p.x) - halfW, abs(p.y - 1.1) - .34) - .03, .06);
+  d = smin(d, max(abs(p.x) - mix(.21, .17, smoothstep(.5, .8, p.y)), abs(p.y - .68) - .14) - .02, .05);
+  d = min(d, seg(p, vec2(-.09, .6), vec2(-.11, .07)) - .062);
+  d = min(d, seg(p, vec2(.09, .6), vec2(.11, .07)) - .062);
+  d = min(d, seg(p, vec2(-.11, .03), vec2(-.2, .03)) - .035);
+  d = min(d, seg(p, vec2(.11, .03), vec2(.2, .03)) - .035);
+  vec2 shL = vec2(-.22, 1.38), shR = vec2(.22, 1.38);
+  vec2 hdL = pose > 1.5 ? head + vec2(-.11, -.01) : pose > .5 ? head + vec2(-.06, -.09 + .03 * sin(t * .5)) : vec2(-.25, .72);
+  vec2 elL = pose > .5 ? vec2(-.3, 1.1) : vec2(-.27, .95);
+  d = smin(d, seg(p, shL, elL) - .055, .04);
+  d = min(d, seg(p, elL, hdL) - .045);
+  float w = smoothstep(0., .35, wave) * smoothstep(2.4, 1.8, wave);
+  float a1 = mix(.12, 2.5, w);
+  float a2 = a1 + mix(.1, .35 + .45 * sin(wave * 11.), w);
+  vec2 el = shR + vec2(sin(a1), -cos(a1)) * .3;
+  vec2 hd = el + vec2(sin(a2), -cos(a2)) * .27;
+  d = smin(d, seg(p, shR, el) - .055, .04);
+  d = min(d, seg(p, el, hd) - .045);
+  d = min(d, length(p - hd) - .05);
+  vec2 eye = head + vec2(look.x * .022, -.005 + look.y * .012);
+  float eyes = exp(-pow(length((p - eye - vec2(.035, 0.)) / vec2(1., 1.6)), 2.) * 9000.) + exp(-pow(length((p - eye + vec2(.035, 0.)) / vec2(1., 1.6)), 2.) * 9000.);
+  glow = vec3(.35, .95, 1.) * eyes * 3.;
+  if (pose > .5 && pose < 1.5) {
+    float ember = .6 + .4 * sin(t * 3.) * sin(t * 1.7);
+    glow += vec3(1., .45, .1) * exp(-dot(p - hdL - vec2(-.03, .02), p - hdL - vec2(-.03, .02)) * 4000.) * 4. * ember;
+  }
+  if (pose > 1.5) glow += vec3(.3, .7, 1.) * exp(-dot(p - hdL, p - hdL) * 300.) * 1.2;
+  return d;
+}
+`;
+
+// Street people and lounge players: transparent quad, dark body, coloured rim light.
+export const FIGURE_FRAG = HEAD + COMMON + PERSON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
@@ -386,62 +446,226 @@ in vec3 vLocal;
 uniform vec2 uSize;
 uniform vec2 uLook;
 uniform float uWave;
-uniform float uWindow;
+uniform float uPose;
 uniform float uSeed;
 uniform vec3 uRim;
 out vec4 outColor;
-float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
-float smin(float a, float b, float k) { float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
 void main() {
   vec2 p = (vUv - vec2(.5, 0.)) * uSize;
-  float t = uTime + uSeed * 10.;
-  float breath = sin(t * 1.3) * .008;
-  vec2 look = clamp(uLook, -1., 1.);
-  vec2 head = vec2(look.x * .035 + sin(t * .4) * .01, 1.6 + breath * 1.5);
-  float d = length((p - head) / vec2(.1, .125)) - 1.;
-  d *= .1;
-  vec2 hood = head + vec2(-look.x * .01, .02);
-  d = smin(d, (length((p - hood) / vec2(.125, .14)) - 1.) * .12, .02);
-  d = smin(d, seg(p, vec2(0., 1.45), head - vec2(0., .1)) - .05, .03);
-  float wY = clamp(p.y, .7, 1.43);
-  float halfW = mix(.15, .23, smoothstep(.75, 1.38, wY)) + breath;
-  float torso = max(abs(p.x) - halfW, abs(p.y - 1.07) - .37);
-  d = smin(d, torso - .03, .06);
-  vec2 shL = vec2(-.22, 1.38), shR = vec2(.22, 1.38);
-  d = smin(d, seg(p, shL, vec2(-.27, .95)) - .055, .04);
-  d = min(d, seg(p, vec2(-.27, .95), vec2(-.25, .72)) - .045);
-  float w = smoothstep(0., .35, uWave) * smoothstep(2.4, 1.8, uWave);
-  float a1 = mix(.12, 2.5, w);
-  float a2 = a1 + mix(.1, .35 + .45 * sin(uWave * 11.), w);
-  vec2 el = shR + vec2(sin(a1), -cos(a1)) * .3;
-  vec2 hd = el + vec2(sin(a2), -cos(a2)) * .27;
-  d = smin(d, seg(p, shR, el) - .055, .04);
-  d = min(d, seg(p, el, hd) - .045);
-  d = min(d, length(p - hd) - .05);
+  vec3 g;
+  float d = person(p, uLook, uWave, uPose, uTime + uSeed * 10., g);
   float inside = smoothstep(.004, -.004, d);
+  float rimL = exp(-abs(d) * 70.) * step(p.x, 0.);
+  float rimR = exp(-abs(d) * 70.) * step(0., p.x);
   vec3 body = vec3(.018, .014, .03) + vec3(.05, .03, .08) * smoothstep(.7, 1.6, p.y);
-  float rimL = exp(-abs(d) * 70.) * smoothstep(.2, -.2, p.x - head.x);
-  float rimR = exp(-abs(d) * 70.) * smoothstep(-.2, .2, p.x - head.x);
-  vec3 rim = uRim * rimL + vec3(.3, .85, 1.) * rimR;
-  vec2 eye = head + vec2(look.x * .022, -.005 + look.y * .012);
-  float eyes = exp(-pow(length((p - eye - vec2(.035, 0.)) / vec2(1., 1.6)), 2.) * 9000.) + exp(-pow(length((p - eye + vec2(.035, 0.)) / vec2(1., 1.6)), 2.) * 9000.);
-  float visor = smoothstep(.012, .0, abs(p.y - eye.y)) * step(abs(p.x - eye.x), .07) * .5;
-  vec3 fig = body + (eyes * 3. + visor) * vec3(.35, .95, 1.);
-  vec3 bg = vec3(0.);
-  float alpha = inside;
-  if (uWindow > .5) {
-    vec2 q = vUv;
-    bg = mix(vec3(1., .62, .32), vec3(.55, .2, .35), q.y) * (.75 + .25 * step(.5, fract(q.y * 18.)));
-    bg *= .8 + .4 * exp(-pow(length(q - vec2(.75, .8)), 2.) * 8.);
-    bg += vec3(.2, .6, 1.) * smoothstep(.3, 0., abs(q.x - .15)) * .15;
-    vec2 e = min(q, 1. - q);
-    float frame = smoothstep(.025, .0, min(e.x, e.y));
-    bg = mix(bg, vec3(.3, .9, 1.) * 1.6, frame);
-    alpha = 1.;
-  }
-  vec3 c = mix(bg, fig, inside) + rim * (uWindow > .5 ? 1.2 : 1.6);
-  if (uWindow < .5) alpha = max(alpha, clamp(max(rimL, rimR) * 1.5, 0., 1.));
+  vec3 c = body * inside + g * inside + uRim * rimL * 1.6 + vec3(.3, .85, 1.) * rimR * 1.2;
+  float alpha = max(inside, clamp(max(rimL, rimR) * 1.5, 0., 1.));
+  if (alpha < .01) discard;
   outColor = vec4(c, alpha);
+}
+`;
+
+// A real window: a room behind the glass by interior mapping (one ray-box hit), with a resident in it.
+export const WINDOW_VERT = HEAD + /* glsl */ `
+in vec3 position;
+uniform mat4 modelMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+uniform vec3 cameraPosition;
+out vec3 vPosL;
+out vec3 vCamL;
+out vec3 vWorld;
+void main() {
+  vPosL = position;
+  vCamL = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz;
+  vec4 w = modelMatrix * vec4(position, 1.);
+  vWorld = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}
+`;
+
+export const WINDOW_FRAG = HEAD + COMMON + PERSON + /* glsl */ `
+in vec3 vPosL;
+in vec3 vCamL;
+in vec3 vWorld;
+uniform vec2 uHalf;
+uniform vec3 uLight;
+uniform vec3 uRim;
+uniform vec2 uLook;
+uniform float uFigX;
+uniform float uFigOn;
+uniform float uPose;
+uniform float uWave;
+uniform float uSeed;
+out vec4 outColor;
+void main() {
+  vec3 ro = vPosL;
+  vec3 rd = normalize(vPosL - vCamL);
+  // Wide flat, person close to the glass: from the street you look in at a steep angle.
+  float W = uHalf.x + 2.6, D = 4., yF = -uHalf.y - .75, yC = uHalf.y + .45;
+  float tx = ((rd.x > 0. ? W : -W) - ro.x) / rd.x;
+  float ty = ((rd.y > 0. ? yC : yF) - ro.y) / rd.y;
+  float tz = (-D - ro.z) / min(rd.z, -.001);
+  float t = min(min(tx, ty), tz);
+  vec3 h = ro + rd * t;
+  vec3 lamp = vec3(sin(uSeed * 7.) * .5, yC - .3, -D * .55);
+  float fall = 1. / (1. + dot(h - lamp, h - lamp) * .4);
+  vec3 base;
+  if (t == tz) {
+    base = vec3(.5, .36, .32);
+    vec2 q = h.xy - vec2(cos(uSeed * 3.) * .7, .25);
+    vec3 poster = .3 + .7 * vec3(hash1(uSeed), hash1(uSeed + 1.), hash1(uSeed + 2.));
+    base = mix(base, poster, step(max(abs(q.x) - .3, abs(q.y) - .42), 0.));
+    base = mix(base, vec3(.12, .5, .9) * 2., step(max(abs(h.x + cos(uSeed * 3.) * .9) - .35, abs(h.y - yF - .9) - .22), 0.) * step(.5, hash1(uSeed * 3.)));
+  } else if (t == tx) base = vec3(.36, .26, .24);
+  else if (rd.y < 0.) base = vec3(.16, .1, .08) * (.8 + .2 * step(.5, fract(h.z * 2.5)));
+  else base = vec3(.42, .38, .36);
+  vec3 col = base * uLight * (.22 + 1.7 * fall);
+  float zf = .45;
+  float tf = (-zf - ro.z) / min(rd.z, -.001);
+  vec3 fh = ro + rd * tf;
+  if (uFigOn > .5 && tf < t && abs(fh.x) < W) {
+    vec3 g;
+    float d = person(vec2(fh.x - uFigX, fh.y - yF), uLook, uWave, uPose, uTime + uSeed * 10., g);
+    float inside = smoothstep(.006, -.006, d);
+    col = mix(col, vec3(.02, .016, .03) + g, inside) + uRim * exp(-abs(d) * 60.) * .8;
+  }
+  if (hash1(uSeed * 13.) > .5) {
+    float cx = hash1(uSeed * 5.) > .5 ? 1. : -1.;
+    float cw = .25 + .3 * hash1(uSeed * 9.);
+    float k = smoothstep(uHalf.x * (1. - cw * 2.) - .02, uHalf.x * (1. - cw * 2.), ro.x * cx);
+    col = mix(col, uLight * vec3(.32, .22, .28) * (.65 + .35 * sin(ro.x * 38.)), k * .9);
+  }
+  float fres = pow(1. - abs(rd.z), 3.);
+  col = col * .88 + vec3(.05, .04, .1) * (.3 + fres) + vec3(.2, .14, .26) * smoothstep(.05, 0., abs(fract((ro.x + ro.y) * .35 + .15) - .5)) * .25;
+  vec2 e = uHalf - abs(ro.xy);
+  float frame = clamp(step(min(e.x, e.y), .05) + step(abs(ro.x), .025), 0., 1.);
+  col = mix(col, vec3(.02, .02, .035), frame);
+  outColor = vec4(applyFog(col, vWorld), 1.);
+}
+`;
+
+// Wet street: asphalt, markings, tiles, puddles with stretched neon reflections and rain ripples.
+export const GROUND_FRAG = HEAD + COMMON + /* glsl */ `
+in vec3 vWorld;
+in vec3 vNormal;
+in vec2 vUv;
+in vec3 vLocal;
+uniform vec3 uLP[16];
+uniform vec3 uLC[16];
+out vec4 outColor;
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { return vnoise(p) * .55 + vnoise(p * 2.1 + 7.) * .3 + vnoise(p * 4.3 + 3.) * .15; }
+void main() {
+  vec3 w = vWorld;
+  float ax = abs(w.x);
+  float road = step(ax, 9.);
+  float n = fbm(w.xz * .35);
+  vec3 asphalt = vec3(.03, .028, .04) * (.75 + .5 * n);
+  float dash = step(.5, fract(w.z * .1));
+  float lines = smoothstep(.12, .06, abs(ax - 8.4)) + (smoothstep(.1, .05, abs(w.x)) + smoothstep(.08, .04, abs(ax - 4.2))) * dash;
+  float zebra = step(abs(w.z - 27.), 2.6) * step(.5, fract(w.x * .5)) * step(ax, 8.);
+  vec2 tile = fract(w.xz * .8);
+  vec3 side = vec3(.055, .05, .065) * (.8 + .3 * step(.06, min(tile.x, tile.y))) * (.8 + .4 * n);
+  vec3 col = mix(side, asphalt, road);
+  col = mix(col, vec3(.5, .5, .46) * (.6 + .4 * n), clamp(lines * road + zebra, 0., 1.) * (1. - smoothstep(.5, .7, n) * .7));
+  col += vec3(.09, .08, .11) * smoothstep(.22, 0., abs(ax - 9.));
+  float puddle = smoothstep(.5, .6, fbm(w.xz * .11 + 3.));
+  float wet = .3 + .7 * puddle;
+  vec3 v = normalize(w - cameraPosition);
+  float fres = .05 + .95 * pow(1. - abs(v.y), 5.);
+  vec3 refl = fogColor(80.) * .35;
+  vec3 pool = vec3(0.);
+  for (int i = 0; i < 16; i++) {
+    vec3 L = uLP[i];
+    vec3 v2 = normalize(vec3(L.x, -L.y, L.z) - cameraPosition);
+    float dx = v.x * v2.z - v.z * v2.x;
+    float dy = v.y - v2.y;
+    refl += uLC[i] * exp(-dx * dx * 2200. - dy * dy * 45.);
+    vec2 g = w.xz - L.xz;
+    pool += uLC[i] * .05 / (1. + dot(g, g) * .02);
+  }
+  vec2 cell = floor(w.xz * 1.5);
+  vec2 rp = fract(w.xz * 1.5) - .5 - (vec2(hash(cell), hash(cell + 9.)) - .5) * .4;
+  float ph = fract(uTime * .9 + hash(cell + 3.));
+  float ripple = smoothstep(.03, 0., abs(length(rp) - ph * .45)) * (1. - ph) * puddle;
+  col = col * (1. - wet * .45) + pool + refl * wet * (.3 + fres) + vec3(.3, .4, .6) * ripple * .25;
+  outColor = vec4(applyFog(col, w), 1.);
+}
+`;
+
+export const LINE_VERT = HEAD + /* glsl */ `
+in vec3 position;
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+out vec3 vWorld;
+void main() { vWorld = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }
+`;
+
+export const LINE_FRAG = HEAD + COMMON + /* glsl */ `
+in vec3 vWorld;
+out vec4 outColor;
+void main() { outColor = vec4(applyFog(vec3(.012, .01, .018), vWorld), 1.); }
+`;
+
+// Steam from manholes and the noodle stall, lit pink and cyan by the signs around it.
+export const STEAM_VERT = HEAD + /* glsl */ `
+in vec2 corner;
+in vec4 aSeed; // xyz vent, w seed
+uniform float uTime;
+uniform vec3 cameraPosition;
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+out vec2 vC;
+out vec3 vCol;
+out float vFade;
+void main() {
+  float s = aSeed.w;
+  float life = fract(uTime * .2 + s);
+  vec3 p = aSeed.xyz + vec3(sin(s * 31. + life * 2.) * life * 1.3, life * 6.5, cos(s * 17.) * life * 1.3);
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float size = .5 + life * 2.6;
+  vC = corner;
+  vCol = mix(vec3(1., .55, .85), vec3(.55, .8, 1.), fract(s * 7.));
+  vFade = sin(life * 3.1416) * .09;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p + (right * corner.x + up * corner.y) * size, 1.);
+}
+`;
+
+// Rain on the parked car's windscreen, cleared by a wiper every few seconds.
+export const GLASS_FRAG = HEAD + COMMON + /* glsl */ `
+in vec3 vWorld;
+in vec3 vNormal;
+in vec2 vUv;
+in vec3 vLocal;
+out vec4 outColor;
+void main() {
+  vec2 uv = vUv;
+  float cycle = mod(uTime, 7.);
+  vec3 c = vec3(0.);
+  vec2 g = uv * vec2(34., 14.);
+  vec2 id = floor(g);
+  vec2 o = vec2(hash(id), hash(id + 5.)) * .6 + .2;
+  float r = .1 + .2 * hash(id + 2.);
+  float d = length((fract(g) - o) * vec2(1., 1.3));
+  float on = step(hash(id + 8.) * 6.5, cycle - 1.2);
+  c += vec3(.55, .65, 1.) * (smoothstep(r, r * .6, d) - smoothstep(r * .6, r * .2, d) * .6) * on * .35;
+  float slide = fract(uTime * .12 + hash(id + 4.));
+  c += vec3(.5, .6, 1.) * smoothstep(.06, 0., abs(fract(g.x) - o.x)) * step(fract(g.y + slide * 4.), .3) * step(.93, hash(id + 6.)) * .2;
+  float sweep = cycle < 1.2 ? sin(cycle / 1.2 * 3.1416) : 0.;
+  float ang = mix(-1.2, 1.2, sweep);
+  vec2 piv = vec2(.5, -.1);
+  vec2 q = uv - piv;
+  vec2 dir = vec2(sin(ang), cos(ang));
+  float along = dot(q, dir);
+  float bar = smoothstep(.012, .004, abs(q.x * dir.y - q.y * dir.x)) * step(0., along) * step(along, .95) * step(.01, sweep);
+  outColor = vec4(c * (1. - bar), 1.);
+  if (bar > .5) outColor = vec4(0., 0., 0., 1.);
 }
 `;
 

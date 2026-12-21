@@ -1,6 +1,6 @@
 import { Box, Geometry, Mesh, Plane, Program, Texture, Transform, Vec3, type OGLRenderingContext } from 'ogl';
 import * as G from './glsl';
-import { L, additive, bridge, helix, quad, ribbon, rng, type Ctx, type Vec } from './world';
+import { L, additive, quad, rng, type Ctx, type Vec } from './world';
 
 export type Mat = { base: Vec; emissive?: Vec; mode?: number; fog?: boolean; blink?: [number, number] };
 
@@ -85,7 +85,7 @@ export function dynamicGlows(ctx: Ctx, capacity: number) {
 
 // --- Neon signs -------------------------------------------------------------------------------
 const VERTICAL = ['重庆', '夜市', '火锅', '电子', '酒吧', '未来', '拉面', '5D'];
-const HORIZONTAL = ['ARASAKA', 'VMQ ARCADE', 'NIGHT MARKET', 'KAIZEN', 'HOTEL', '雾都', 'OPEN 24H', '洪崖洞'];
+const HORIZONTAL = ['ARASAKA', 'VMQ BAR', 'NIGHT MARKET', 'KAIZEN', 'MIXUE', '雾都', 'OPEN 24H', '洪崖洞'];
 export const ACCENT: Vec[] = [[1, .18, .6], [.22, .88, 1], [1, .7, .22], [.62, .36, 1], [.7, 1, .25]];
 
 function atlas() {
@@ -111,6 +111,17 @@ function atlas() {
   });
   HORIZONTAL.forEach((t, i) => {
     const cx = (i % 2) * 512 + 256, cy = 512 + Math.floor(i / 2) * 128 + 64;
+    if (t === 'MIXUE') {
+      // Ice-cream shop lightbox (a nod, not the real logo): red panel (r), white text and snowman (g).
+      x.shadowBlur = 0;
+      x.fillStyle = 'rgb(150,0,0)'; x.fillRect(cx - 250, cy - 58, 500, 116);
+      x.fillStyle = 'rgb(0,255,0)';
+      x.beginPath(); x.arc(cx - 190, cy + 14, 30, 0, 7); x.arc(cx - 190, cy - 24, 21, 0, 7); x.fill();
+      x.beginPath(); x.moveTo(cx - 210, cy - 40); x.lineTo(cx - 200, cy - 62); x.lineTo(cx - 190, cy - 46); x.lineTo(cx - 180, cy - 62); x.lineTo(cx - 170, cy - 40); x.fill();
+      x.font = 'bold 50px "Noto Sans SC", "Microsoft YaHei", sans-serif'; x.fillText('蜜雪冰城', cx + 40, cy - 14);
+      x.font = 'bold 34px "Chakra Petch", sans-serif'; x.fillText('MIXUE', cx + 40, cy + 34);
+      return;
+    }
     x.lineWidth = 4;
     tube(() => x.strokeRect(cx - 236, cy - 50, 472, 100));
     x.font = `bold ${t.length > 8 ? 54 : 66}px "Chakra Petch", "Noto Sans SC", sans-serif`;
@@ -128,20 +139,21 @@ export type Sign = { p: Vec; axis: Vec; size: [number, number]; cell: number[]; 
 export function buildSigns(ctx: Ctx, extra: Sign[]) {
   const r = rng(21);
   const list: Sign[] = [...extra];
-  const n = ctx.lite ? 24 : 70;
+  const n = ctx.lite ? 30 : 90;
   for (let i = 0; i < n; i++) {
     const side = i % 2 ? 1 : -1;
-    const z = 60 - Math.pow(r(), 1.4) * 760;
-    const y = 40 + r() * 170;
+    const z = 46 - Math.pow(r(), 1.3) * 320;
+    const y = 6 + Math.pow(r(), 1.6) * 70;
     const col = ACCENT[Math.floor(r() * ACCENT.length)];
-    if (side < 0 && z > -70 && y > 95) continue; // keep the holo map clear
+    if (side < 0 && z > -16 && z < 14 && y > 5 && y < 23) continue; // keep the holo map clear
+    if (side > 0 && z > -4 && z < 36 && y > 5 && y < 26) continue; // and the residents' windows
     if (r() < .55) {
-      // Blade sign sticking out of the facade, facing down the canyon.
-      list.push({ p: [side * (L.canyon - 3 - r() * 3), y, z], axis: [1, 0, 0], size: [4, 15], cell: vCell(Math.floor(r() * 8)), col });
+      // Blade sign sticking out of the facade, facing down the street.
+      list.push({ p: [side * (L.canyon - 1.2 - r() * 1.5), y, z], axis: [1, 0, 0], size: [1.6, 6], cell: vCell(Math.floor(r() * 8)), col });
     } else if (r() < .6) {
-      list.push({ p: [side * (L.canyon - .4), y, z], axis: [0, 0, side], size: [4.5, 17], cell: vCell(Math.floor(r() * 8)), col });
+      list.push({ p: [side * (L.canyon - .3), y, z], axis: [0, 0, side], size: [2, 7.5], cell: vCell(Math.floor(r() * 8)), col });
     } else {
-      list.push({ p: [side * (L.canyon - .4), y, z], axis: [0, 0, side], size: [20, 5], cell: hCell(Math.floor(r() * 8)), col });
+      list.push({ p: [side * (L.canyon - .3), y, z], axis: [0, 0, side], size: [9, 2.2], cell: hCell([0, 2, 3, 5, 6, 7][Math.floor(r() * 6)]), col });
     }
   }
   const a = (size: number, f: (s: Sign) => number[]) => ({ instanced: 1, size, data: new Float32Array(list.flatMap(f)) });
@@ -156,7 +168,7 @@ export function buildSigns(ctx: Ctx, extra: Sign[]) {
   const tex = new Texture(ctx.gl, { image: atlas(), generateMipmaps: true });
   const program = additive(ctx.gl, G.SIGN_VERT, G.SIGN_FRAG, { uTime: ctx.time, tAtlas: { value: tex } });
   new Mesh(ctx.gl, { geometry, program, frustumCulled: false }).setParent(ctx.scene);
-  const halos: Glow[] = list.map((s) => ({ p: s.p, c: s.col.map((v) => v * .16) as Vec, s: Math.max(...s.size) * .9 }));
+  const halos: Glow[] = list.map((s) => ({ p: s.p, c: s.col.map((v) => v * .14) as Vec, s: Math.max(...s.size) * .8 }));
   return {
     list,
     halos,
@@ -235,13 +247,18 @@ function drawMap(canvas: HTMLCanvasElement, sel: number) {
 }
 
 export function buildBillboard(ctx: Ctx, program: Program) {
-  const W = 58, H = 36;
+  const W = 22, H = 13.5;
+  // Hinged on the tower wall below the elevated road and swung 32 degrees out over the street, so it never cuts into the facade.
   const root = new Transform();
-  root.position.set(L.arasaka.x + L.arasaka.w / 2 + 8, 128, L.arasaka.z + 14);
-  root.rotation.set(.2, .98, 0);
+  root.position.set(L.arasaka.x + L.arasaka.w / 2 + .3, 13.5, L.arasaka.z + L.arasaka.d / 2 - 2);
+  root.rotation.y = .56 - Math.PI / 2;
   root.setParent(ctx.scene);
-  box(ctx.gl, program, [W + 2, H + 2, 1.2], [0, 0, -1], { base: [.02, .02, .05] }, root);
-  for (const sx of [-1, 1]) box(ctx.gl, program, [1.2, 1.2, 14], [sx * W * .35, 0, -7], { base: [.05, .05, .1] }, root);
+  for (const y of [-H * .3, H * .3]) box(ctx.gl, program, [3, .5, .5], [1.5, y, -.4], { base: [.06, .06, .1] }, root);
+  const board = new Transform();
+  board.position.set(W / 2 + 2.5, 0, 0);
+  board.rotation.x = .1;
+  board.setParent(root);
+  box(ctx.gl, program, [W + 1.4, H + 1.4, .8], [0, 0, -.6], { base: [.02, .02, .05] }, board);
   const canvas = document.createElement('canvas');
   canvas.width = 1024; canvas.height = 640;
   drawMap(canvas, -1);
@@ -249,7 +266,7 @@ export function buildBillboard(ctx: Ctx, program: Program) {
   const uniforms = { uTime: ctx.time, tMap: { value: tex }, uPins: { value: PINS.flatMap((p) => p.uv) }, uSel: { value: -1 } };
   const prog = additive(ctx.gl, G.BILLBOARD_VERT, G.BILLBOARD_FRAG, uniforms);
   const mesh = new Mesh(ctx.gl, { geometry: new Plane(ctx.gl, { width: W, height: H }), program: prog });
-  mesh.setParent(root);
+  mesh.setParent(board);
   return {
     root,
     pinWorld(i: number) {
@@ -265,18 +282,18 @@ export function buildBillboard(ctx: Ctx, program: Program) {
 }
 
 // --- People ----------------------------------------------------------------------------------
-export function figure(ctx: Ctx, opts: { size: [number, number]; window: boolean; rim: Vec; seed: number; scale?: number }) {
+export function figure(ctx: Ctx, opts: { size: [number, number]; rim: Vec; seed: number; pose?: number }) {
   const uniforms = {
     uTime: ctx.time,
     uSize: { value: opts.size },
     uLook: { value: [0, 0] },
     uWave: { value: 99 },
-    uWindow: { value: opts.window ? 1 : 0 },
+    uPose: { value: opts.pose ?? 0 },
     uSeed: { value: opts.seed },
     uRim: { value: opts.rim },
   };
-  const program = new Program(ctx.gl, { vertex: G.LIT_VERT, fragment: G.FIGURE_FRAG, uniforms, transparent: !opts.window, cullFace: false });
-  const mesh = new Mesh(ctx.gl, { geometry: new Plane(ctx.gl, { width: opts.size[0] * (opts.scale ?? 2), height: opts.size[1] * (opts.scale ?? 2) }), program });
+  const program = new Program(ctx.gl, { vertex: G.LIT_VERT, fragment: G.FIGURE_FRAG, uniforms, transparent: true, cullFace: false });
+  const mesh = new Mesh(ctx.gl, { geometry: new Plane(ctx.gl, { width: opts.size[0], height: opts.size[1] }), program });
   return { mesh, uniforms };
 }
 
@@ -288,32 +305,4 @@ export function ad(ctx: Ctx, size: [number, number], pos: Vec, rotY: number, a: 
   m.rotation.y = rotY;
   m.setParent(ctx.scene);
   return m;
-}
-
-// --- Roads: Huangjuewan-style stacked ramps, canyon bridges, a monorail ----------------------
-export function buildRoads(ctx: Ctx, program: Program) {
-  const lamps: Glow[] = [];
-  const road = (pts: Vec[], width: number, emissive: Vec) => {
-    lit(ctx.gl, program, ribbon(ctx.gl, pts, width), { base: [.03, .03, .06], emissive, mode: 5 }, ctx.scene);
-    lit(ctx.gl, program, ribbon(ctx.gl, pts.map(([x, y, z]) => [x, y - 1.4, z] as Vec), width + 1), { base: [.015, .012, .03] }, ctx.scene);
-    for (let i = 0; i < pts.length; i += 3) {
-      const [x, y, z] = pts[i];
-      lamps.push({ p: [x, y + 1.5, z], c: [1, .62, .25], s: 1.2 });
-    }
-  };
-  const a = L.arasaka;
-  road(helix(a.x, a.z, 46, 30, 175, 1.3, -.9), 11, [.25, .88, 1]);
-  road(helix(a.x, a.z, 62, 8, 96, .9, -.4), 13, [1, .2, .6]);
-  road(bridge(-250, 72, 6), 14, [.25, .88, 1]);
-  road(bridge(-520, 146, 10, -300, 300), 16, [1, .2, .6]);
-  road(bridge(-860, 46, 4), 14, [1, .7, .25]);
-  road(bridge(-1250, 196, 12, -320, 320), 18, [.25, .88, 1]);
-  // Monorail running through the towers.
-  box(ctx.gl, program, [900, 2, 3], [0, 112, -380], { base: [.04, .04, .08], emissive: [.25, .88, 1], mode: 1 }, ctx.scene);
-  const train = new Transform();
-  train.setParent(ctx.scene);
-  box(ctx.gl, program, [56, 4, 4.4], [0, 3.6, 0], { base: [.08, .07, .14], emissive: [1, .25, .65], mode: 1 }, train);
-  box(ctx.gl, program, [54, 1.2, 4.6], [0, 4.2, 0], { base: [1, .8, .5], emissive: [1, .78, .45], mode: 3 }, train);
-  train.position.set(-600, 112, -380);
-  return { lamps, train };
 }

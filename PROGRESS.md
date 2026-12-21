@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-22 – Claude – dev-simon
+- Gemacht: Neon City auf Straßenhöhe umgebaut: Spieler steht auf nassem Asphalt (Pfützen spiegeln Laternen und Schilder, Regenringe), schaut nach oben zur Hochstraße mit Abzweig (Gleiter fahren und biegen ab, Abschuss = Absturz auf die Straße, brennendes Wrack). Laternen, Strommasten mit Kabelgewirr, Müll, Garküche, Dampf, Getränkeautomat, Mixue-Leuchtschild (Anspielung, kein echtes Logo), Leute auf dem Gehweg. Echte Fenster mit Zimmer (Interior Mapping): eine Bewohnerin wandert von Fenster zu Fenster, schaut dem Cursor nach, winkt; weitere rauchen/telefonieren. Billboard am Turm angeschlagen (steckt nicht mehr drin). Weniger Verkehr. Solo = Einsteigen ins geparkte Auto (Regen + Scheibenwischer), Multiplayer = Schwenk nach links zur VMQ BAR, Rundenstart = gemütliche Lounge ganz innen (Theke, Flaschenregale, Sofa, Arcade-Automaten, Holo-Tisch).
+- Warum: Feedback von Simon zur 3D-Version.
+- Offene TODOs: Echt-GPU-Test, ggf. Figuren als GLB (Mixamo), Mixue vor Veröffentlichung ersetzen.
+
 ## 2026-12-21 – Claude – dev-simon
 - Gemacht: Neon City von SVG-Ebenen auf eine echte **WebGL-Stadt mit ogl** umgebaut (`src/themes/neon/city/`, lazy Chunk ~20 KB gzip). Hunderte gestufte Türme mit Shader-Fenstern (Sprossen, Jalousien, Flackern), Neonbänder, Höhen-Smog in Magenta, Himmels-Fahrspuren (Coruscant), Huangjuewan-Rampen, Brücken, Monorail, Regen, Neonschilder aus Canvas-Atlas (重庆, 夜市 …), schräges Holo-Map-Billboard über Chongqing mit klickbaren Pins, Fensterfigur (Augen folgen, winkt), abschießbare Gleiter mit Funken. Szenen: Straße, Cockpit (Armaturen, Blinker, HUD), Arcade-Eingang, Raum mit Holo-Tisch und zwei Spielern. Kamera schaut mit der Maus um Ecken. Touch = Light, Reduced Motion = Standbild.
 - Warum: Simon fand die 2D-Version zu flach; Recherche zu Chongqing, Coruscant und Blade Runner per zwei Sub-Agents.

@@ -15,16 +15,36 @@ export function rng(seed: number) {
   };
 }
 
-// World layout in metres. The street camera looks down a canyon along -z; hero towers frame it.
+// World layout in metres. Ground at y = 0; the player stands in a narrow street looking up along -z.
 export const L = {
-  canyon: 44,
-  base: -470,
-  kaizen: { x: -68, z: 122, w: 42, d: 36, top: 380 },
-  figure: { x: 46, z: 112, w: 44, d: 40, top: 300 },
-  arasaka: { x: -72, z: -10, w: 54, d: 54, top: 600 },
-  arcade: { x: -80, z: 185, w: 60, d: 64, top: 340 },
-  room: { x: 0, y: 99, z: 224, w: 34, h: 7, d: 22 },
+  canyon: 17,
+  base: 0,
+  bar: { x: -38, z: 44, w: 42, d: 50, top: 210 },
+  figure: { x: 38, z: 34, w: 42, d: 48, top: 300 },
+  arasaka: { x: -44, z: -32, w: 50, d: 44, top: 520 },
+  lounge: { x: 4000, y: 0, z: 0 },
+  road: 24, // the elevated road crossing above the street
 };
+export const HEROES = [L.bar, L.figure, L.arasaka];
+
+// Elevated roads (centre lines). Cars follow these; ribbons are built along them.
+const arc = (cx: number, cz: number, r: number, a0: number, a1: number, y: number, steps = 14): Vec[] =>
+  Array.from({ length: steps }, (_, i) => { const a = a0 + (a1 - a0) * i / (steps - 1); return [cx + Math.sin(a) * r, y, cz + Math.cos(a) * r] as Vec; });
+const line = (a: Vec, b: Vec, steps = 2): Vec[] => Array.from({ length: steps }, (_, i) => mixV(a, b, i / (steps - 1)));
+export const mixV = (a: Vec, b: Vec, t: number): Vec => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const Y = 24;
+export const PATHS: Vec[][] = [
+  line([-400, Y, 5], [400, Y, 5]),
+  line([400, Y, 11], [-400, Y, 11]),
+  [...line([-400, Y, 5], [-15, Y, 5]), ...arc(-15, -15, 20, 0, Math.PI / 2, Y), ...line([5, Y, -15], [5, Y, -900])],
+  [...line([10, Y, -900], [10, Y, -16]), ...arc(30, -16, 20, -Math.PI / 2, 0, Y), ...line([30, Y, 4], [400, Y, 4])],
+];
+export const ROADS: { pts: Vec[]; width: number }[] = [
+  { pts: line([-420, Y, 8], [420, Y, 8], 60), width: 14 },
+  { pts: arc(-15, -15, 22, 0, Math.PI / 2, Y, 18), width: 10 },
+  { pts: arc(30, -16, 22, -Math.PI / 2, 0, Y, 18), width: 10 },
+  { pts: line([7.5, Y, -12], [7.5, Y, -920], 60), width: 12 },
+];
 
 export const quad = (gl: OGLRenderingContext, attributes: Record<string, object>) =>
   new Geometry(gl, {
@@ -63,20 +83,19 @@ export function buildTowers(ctx: Ctx) {
     else if (r() < .5) tops.push([x + ww * .3, top + 1, z + dd * .3]);
   };
 
-  for (const h of [L.kaizen, L.figure, L.arasaka, L.arcade]) tower(h.x, h.z, h.w, h.d, h.top, .34);
-  const cell = ctx.lite ? 78 : 54;
-  for (let z = 400; z > -2200; z -= cell) {
+  for (const h of HEROES) tower(h.x, h.z, h.w, h.d, h.top, .34);
+  const cell = ctx.lite ? 70 : 48;
+  for (let z = 260; z > -2000; z -= cell) {
     for (let x = -1200; x < 1200; x += cell) {
       const cx = x + (r() - .5) * cell * .3, cz = z + (r() - .5) * cell * .3;
       const ax = Math.abs(cx);
       if (ax < L.canyon + 20 || r() < .1) continue;
-      if (cz > 60 && ax < 104) continue; // keep the camera pocket and the room free
-      if ([L.kaizen, L.figure, L.arasaka, L.arcade].some((h) => Math.hypot(h.x - cx, h.z - cz) < 58)) continue;
+      if (HEROES.some((h) => Math.abs(h.x - cx) < h.w / 2 + 22 && Math.abs(h.z - cz) < h.d / 2 + 22)) continue;
       let w = 16 + r() * (cell - 24);
       const d = 16 + r() * (cell - 24);
       w = Math.min(w, (ax - L.canyon) * 2);
       const far = Math.min(1, Math.hypot(cx, cz - 100) / 1500);
-      const top = 40 + Math.pow(r(), 1.5) * (200 + far * 560) + (ax < 160 ? r() * 120 : 0);
+      const top = 30 + Math.pow(r(), 1.5) * (170 + far * 560) + (ax < 120 ? r() * 90 : 0);
       tower(cx, cz, w, d, top);
     }
   }
@@ -108,16 +127,14 @@ export function buildTraffic(ctx: Ctx) {
       param.push(speed * (.85 + r() * .3), r() * len, len, kind);
     }
   };
-  const k = ctx.lite ? .5 : 1;
-  for (const y of [58, 84, 112, 138, 170, 205, 250, 300]) {
-    for (const x of [-34, -14, 12, 32]) {
-      const d = x < 0 ? 1 : -1;
-      lane([x + (r() - .5) * 6, y + (r() - .5) * 8, -900], [0, 0, d], 2400, Math.round((16 + r() * 14) * k), 38 + r() * 40);
+  const k = ctx.lite ? .4 : .7;
+  for (const y of [95, 140, 190, 260, 340]) {
+    for (const x of [-10, 10]) {
+      lane([x + (r() - .5) * 4, y + (r() - .5) * 8, -900], [0, 0, x < 0 ? 1 : -1], 2400, Math.round((10 + r() * 8) * k), 34 + r() * 30);
     }
   }
-  for (let i = 0; i < 9; i++) {
-    const d = i % 2 ? 1 : -1;
-    lane([0, 380 + r() * 260, -260 - i * 190], [d, 0, 0], 2600, Math.round(40 * k), 50 + r() * 40);
+  for (let i = 0; i < 7; i++) {
+    lane([0, 220 + r() * 260, -200 - i * 220], [i % 2 ? 1 : -1, 0, 0], 2600, Math.round(26 * k), 45 + r() * 40);
   }
   const geometry = quad(ctx.gl, { aOrigin: inst(origin, 3), aDir: inst(dir, 3), aParam: inst(param, 4) });
   const program = additive(ctx.gl, G.TRAFFIC_VERT, G.STREAK_FRAG, { uTime: ctx.time });
