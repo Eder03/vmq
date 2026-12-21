@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Claude – dev-simon
+- Gemacht: Neon City von SVG-Ebenen auf eine echte **WebGL-Stadt mit ogl** umgebaut (`src/themes/neon/city/`, lazy Chunk ~20 KB gzip). Hunderte gestufte Türme mit Shader-Fenstern (Sprossen, Jalousien, Flackern), Neonbänder, Höhen-Smog in Magenta, Himmels-Fahrspuren (Coruscant), Huangjuewan-Rampen, Brücken, Monorail, Regen, Neonschilder aus Canvas-Atlas (重庆, 夜市 …), schräges Holo-Map-Billboard über Chongqing mit klickbaren Pins, Fensterfigur (Augen folgen, winkt), abschießbare Gleiter mit Funken. Szenen: Straße, Cockpit (Armaturen, Blinker, HUD), Arcade-Eingang, Raum mit Holo-Tisch und zwei Spielern. Kamera schaut mit der Maus um Ecken. Touch = Light, Reduced Motion = Standbild.
+- Warum: Simon fand die 2D-Version zu flach; Recherche zu Chongqing, Coruscant und Blade Runner per zwei Sub-Agents.
+- Offene TODOs: Echt-GPU-Test (Laptop-iGPU, Handy), Feintuning Farben/Komposition nach Simons Feedback, PNG-Figuren optional.
+
+## 2026-12-21 – Claude – dev-simon
 - Gemacht: Themes nach `src/themes/<name>/` + `public/themes/<name>/` umgezogen, AppShell liest Backdrop/Logo/Avatar aus `THEMES` (Registry). Neues Theme **Neon City** (Cyberpunk) mit Platzhalter-SVGs: 4 Szenen (Straße, Cockpit/Solo, Haus/MP-Lobby, Raum/MP-Runde) mit Zoom-Übergang, Maus-Parallax, abschießbare fliegende Autos, Fenster-Figur (Augen folgen, winkt), Holo-Map mit Pins, glitchende Neonschilder. Touch = Light-Variante.
 - Warum: Simon will eigene, interaktive Themes (Grill-Session, Plan in `.claude/plans/ultra-quirky-key-…md`).
 - Offene TODOs: Finale Assets von Simon (Liste im Plan bzw. session-context), Handy echt testen, danach Theme „Jungle Temple“ im selben Muster.

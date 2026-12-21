@@ -1,4 +1,4 @@
-/* Neon City: cyberpunk skyline. Optional raster backdrops in public/themes/neon/; the gradient shows until they exist. */
+/* Neon City: tokens and the container for the WebGL city (city/engine.ts). */
 [data-scheme="neon"] {
   color: #f3e9ff;
   background: linear-gradient(120deg, #1f1550, #3b1a5e 60%, #5a1f6e);
@@ -58,105 +58,16 @@ html[data-accent="neon"] {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: #0d0826;
-  --px: 0;
-  --py: 0;
+  /* Shown until (or instead of, without WebGL) the 3D city. */
+  background: radial-gradient(ellipse at 50% 85%, #c2338f88, transparent 55%), linear-gradient(#05060f, #1d1250 55%, #5a1f7a);
 }
-.neon-scene {
+.neon-city canvas { display: block; }
+.neon-fade { position: absolute; inset: 0; background: #05040d; opacity: 0; }
+/* Vignette keeps the UI readable over the busiest parts of the skyline. */
+.neon-city::after {
+  content: '';
   position: absolute;
   inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(1.35);
-  transition: opacity .6s ease, transform .6s ease, visibility 0s .6s;
-  --stars: radial-gradient(1px 1px at 20% 30%, #fff9, transparent) 0 0 / 97px 89px,
-           radial-gradient(1.4px 1.4px at 70% 60%, #bff6ff, transparent) 0 0 / 151px 131px;
-  --sky: linear-gradient(#0d0826, #1d1250 45%, #5a1f7a 68%, #c2338f 80%, #1a0d3a 81%);
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, #05040d99);
 }
-.neon-city.street .scene-street,
-.neon-city.cockpit .scene-cockpit,
-.neon-city.mp .scene-house,
-html[data-mp-step="game"] .neon-city.mp .scene-room {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition-delay: 0s;
-}
-html[data-mp-step="game"] .neon-city.mp .scene-house {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(1.35);
-  transform-origin: 50% 72%;
-  transition-delay: 0s, 0s, .6s;
-}
-/* Leaving the street zooms toward the car (solo) or the door (multiplayer). */
-.neon-city.cockpit .scene-street { transform-origin: 30% 85%; }
-.neon-city.mp .scene-street { transform-origin: 70% 80%; }
-
-.scene-street { background: url('/themes/neon/street-bg.webp') center / cover, var(--stars), var(--sky); }
-.scene-cockpit { background: url('/themes/neon/cockpit-bg.webp') center / cover, var(--stars), var(--sky); }
-.scene-house { background: url('/themes/neon/house-bg.webp') center / cover, var(--stars), var(--sky); }
-.scene-room { background: url('/themes/neon/room-bg.webp') center / cover, #140c30; }
-
-.neon-layer {
-  position: absolute;
-  top: -40px;
-  left: -40px;
-  width: calc(100% + 80px);
-  height: calc(100% + 80px);
-  transform: translate(calc(var(--px) * var(--d) * -1px), calc(var(--py) * var(--d) * -.6px));
-  transition: transform .3s ease-out;
-}
-.neon-city .hit { cursor: pointer; }
-.neon-city :is(.arm, .neon-sign) { transform-box: fill-box; }
-.neon-city .arm { transform-origin: 50% 100%; }
-.neon-city .neon-sign { transform-origin: center; animation: neon-flicker 5s steps(1) infinite; }
-.neon-city .reflection { pointer-events: none; }
-.neon-streak { stroke-dasharray: 60 240; animation: neon-drive 3s linear infinite; }
-.holo-route { stroke-dasharray: 4 4; animation: neon-drive 8s linear infinite; }
-.pin { animation: neon-pulse 1.4s ease-in-out infinite alternate; }
-
-.neon-cars { position: absolute; inset: 0; }
-.neon-car {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 96px;
-  transform: translate(-300px, -300px);
-  filter: drop-shadow(0 0 6px #ff3fb4);
-}
-.neon-spark {
-  position: absolute;
-  left: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffe6a0;
-  box-shadow: 0 0 8px #ff8a3d;
-  opacity: 0;
-}
-
-/* Gags only with a mouse and motion allowed; touch gets the light variant (scene + flickering signs). */
-@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .neon-city.street .scene-street .hit, .neon-car { pointer-events: auto; }
-}
-@media (pointer: coarse) {
-  .neon-cars { display: none; }
-  .neon-scene { transition: none; }
-  .neon-layer { transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .neon-city *, .neon-scene { animation: none !important; transition: none !important; }
-  .neon-cars { display: none; }
-}
-
-@keyframes neon-flicker {
-  0%, 40%, 44%, 100% { opacity: 1; }
-  41% { opacity: .25; }
-  43% { opacity: .6; }
-  72% { opacity: .35; }
-  73% { opacity: 1; }
-}
-@keyframes neon-drive { to { stroke-dashoffset: -300; } }
-@keyframes neon-pulse { to { opacity: .4; } }
+html.neon-hover, html.neon-hover body { cursor: pointer; }
