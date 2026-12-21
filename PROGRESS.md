@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Claude – dev-simon
+- Gemacht: Themes nach `src/themes/<name>/` + `public/themes/<name>/` umgezogen, AppShell liest Backdrop/Logo/Avatar aus `THEMES` (Registry). Neues Theme **Neon City** (Cyberpunk) mit Platzhalter-SVGs: 4 Szenen (Straße, Cockpit/Solo, Haus/MP-Lobby, Raum/MP-Runde) mit Zoom-Übergang, Maus-Parallax, abschießbare fliegende Autos, Fenster-Figur (Augen folgen, winkt), Holo-Map mit Pins, glitchende Neonschilder. Touch = Light-Variante.
+- Warum: Simon will eigene, interaktive Themes (Grill-Session, Plan in `.claude/plans/ultra-quirky-key-…md`).
+- Offene TODOs: Finale Assets von Simon (Liste im Plan bzw. session-context), Handy echt testen, danach Theme „Jungle Temple“ im selben Muster.
+
+## 2026-12-21 – Claude – dev-simon
 - Gemacht: Handy-Leiste in einer Zeile (Back nur Pfeil, kurze Add-Labels unter 640 px), Solo mit Lautstärkeregler und Video statt Timer, `main` in `dev-simon` gemergt (Header-Konflikt mit Eders Stand gelöst). PR #13 nach `dev`.
 - Warum: Befunde vom Handy-Test; `dev` lag hinter `main`, weil Eders PRs direkt nach `main` gingen.
 - Offene TODOs: Handy-Ansicht mit Eders Header und Themes prüfen, Test mit zwei Geräten.

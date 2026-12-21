@@ -2,14 +2,19 @@
 
 ## Stand
 - Simon arbeitet auf `dev-simon`, Eder auf `dev-eder`. Änderungen gehen per PR nach `dev`, dann `dev` → `main`.
-- PR #13 (`dev-simon` → `dev`) offen: Handy-Leiste (Back nur Pfeil, kurze Add-Labels unter 640 px), Solo mit Lautstärkeregler und Video statt Timer, Sync von `main` nach `dev`.
-- Eder hat PR #11/#12 direkt von `dev-eder` nach `main` gemergt (Kingdom-Hearts-2- und Genshin-Night-Theme, statischer VMQ-Schriftzug, Battle Royale gebaut und wieder entfernt). `dev` war dadurch hinter `main`; PR #13 holt das nach.
-- Auf `main` und `dev-simon` drin: Ribbons im Hintergrund (`MusicBackdrop`), Kristallkugel hinter dem Timer (`CrystalBall`, `ogl`, lazy), Konfetti im Multiplayer (`Celebration`, Server sendet `fastestId` in `timerFinished`), Themes mit `--color-accent`, `-2`, `-3`.
-- Neon-Logo (React Bits) hat Eder auf `main` wieder entfernt, Simon hat das bestätigt: statischer Schriftzug bleibt.
+- Themes liegen jetzt in `src/themes/<name>/` (Komponente, CSS, Test), Bilder in `public/themes/<name>/`. `src/themes/index.tsx` ist die Registry (`THEMES`: Backdrop, logo, avatar); ein Theme dort = festes Dark-Theme ohne Hell/Dunkel-Schalter. Eder Bescheid geben (Genshin/KH2 sind umgezogen).
+- Neues Theme `neon` (Neon City, Cyberpunk) mit Platzhalter-SVGs in `src/themes/neon/NeonCity.tsx`:
+  - Szenen per Route: `/` + Add-Seiten = Straße, `/singleplayer` = Cockpit, `/multiplayer` = Haus, ab `step === 'game'` Raum (Multiplayer setzt `html[data-mp-step]`).
+  - Gags nur Straße + Maus: Autos abschießen, Fenster-Figur (Augen/Winken), Holo-Map-Pins, Neon-Glitch. Touch = Light (keine Gags/Parallax), Reduced Motion = statisch.
+  - `main` ist in Neon `pointer-events:none` (Kinder auto, `.home-screen` nur Links/Buttons), damit Klicks den Hintergrund erreichen.
+- Konzeptbild (Flat-Vector-Skyline, Indigo/Magenta/Cyan) nur als Referenz, nicht eingebaut.
+
+## Asset-Wunschliste an Simon (Neon City)
+- Optional pro Szene ein Hintergrund WebP 16:9 ~2560 px <500 KB: `public/themes/neon/{street,cockpit,house,room}-bg.webp` (wird automatisch genutzt, sonst Verlauf).
+- SVG-Ebenen viewBox `0 0 1600 900`, Boden bei y≈730: ferne Türme, mittlere Türme (+ Schilder als `.neon-sign`), nahe Türme mit `.window-figure` (darin `.arm`, `.pupils`) und `.holo-map` (Pins mit `data-pin`), Auto viewBox `0 0 96 40` nach rechts schauend. Austausch = JSX in NeonCity.tsx ersetzen, Klassen behalten.
 
 ## Nächste Schritte
-- PR #13 mergen, danach `dev` → `main`.
-- Handy-Ansicht mit Eders neuem Header und den neuen Themes prüfen (320/360 px).
-- Test mit zwei Geräten: Konfetti, Performance am Handy (Video, Ribbons, Kugel), Lautstärke im Solo.
-- Effektfarben der Themes abnicken; React-Bits-Lizenz (Kugel) prüfen.
-- Dependabot: ~100 Alerts, ~15 Pakete; Großteil per `npm audit fix`, Brocken ist `electron` (prüfen, ob überhaupt gebraucht).
+- PR `dev-simon` → `dev` (Theme-Umzug + Neon City).
+- Neon City am echten Handy prüfen; Assets einbauen sobald da.
+- Danach Theme „Jungle Temple“ (Vögel, Blätter, Frosch/Affe, Glühwürmchen) im selben Muster.
+- Offen von vorher: Test mit zwei Geräten, React-Bits-Lizenz, Dependabot/electron.
