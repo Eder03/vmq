@@ -1,4 +1,6 @@
+import type { Accent } from '../lib/accent';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import axios from 'axios';
 import { API_URL } from '../config';
 import { useT } from '../i18n';
@@ -22,6 +24,7 @@ function pickRound(data: MusicEntry[]): Round {
 
 export default function Game() {
   const { t } = useT();
+  const accent = useOutletContext<Accent>();
   const [data, setData] = useState<MusicEntry[]>([]);
   const [options, setOptions] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
@@ -32,6 +35,7 @@ export default function Game() {
   const [points, setPoints] = useState(0);
   const [played, setPlayed] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
+  const [volume, setVolume] = useState(10);
   const guess = useRef('');
   const skin = useState(() => `/skins/${Math.floor(Math.random() * 3) + 1}.png`)[0];
 
@@ -72,15 +76,15 @@ export default function Game() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <div aria-live="polite"><Hud points={points} /></div>
+      <div aria-live="polite"><Hud points={points} volume={volume} onVolume={setVolume} /></div>
       {failed && <p role="alert" className="text-miss">{t('solo.error')}</p>}
       <PlayArea
         remaining={remaining} total={ROUND_S} options={options} onGuess={onGuess} locked={locked} result={result}
-        video={round?.video ?? ''} reveal={playing && remaining === 0}
+        inlineReveal video={round?.video ?? ''} reveal={playing && remaining === 0} volume={volume}
         onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }}
       />
       <div className="mx-auto w-full max-w-xl">
-        <PlayerCard skin={skin} name={t('solo.you')}>
+        <PlayerCard skin={accent === 'genshin' ? '/genshin/portrait.webp' : skin} name={t('solo.you')}>
           <p className="text-small text-ink-muted">{t('solo.played', { n: played })}</p>
           <p className="text-small text-ink-muted">{t('solo.rate', { rate: guessingRate(points, played) })}</p>
         </PlayerCard>
