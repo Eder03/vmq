@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Codex – dev-eder
+- KH2-Menüs nach den vier Referenzbildern überarbeitet. Soras Profilbild oben rechts per CSS rund maskiert. Themewechsel und Darstellung bei 320, 390 und 1440 Pixeln geprüft.
+
+## 2026-12-21 – Codex – dev-eder
 - Battle Royale auf Wunsch vollständig aus Client und Spielserver entfernt. Eine Neuplanung folgt später.
 - Kingdom Hearts 2 als Farbschema mit Sora, zwei Hintergründen, Befehlsmenü und Sternenspur ergänzt. Desktop und Mobilansicht geprüft. Vor Veröffentlichung Bildrechte klären.
 

@@ -37,7 +37,7 @@ export default function AppShell() {
           <SettingsDialog accent={accent} onAccent={a => { setAccent(a); setScheme(a); }} />
           {/* shortcut: profile is a placeholder until login exists (F18/F19). */}
           <Button variant="ghost" size="icon" disabled aria-label={t('nav.profile')} title={t('nav.profileSoon')}>
-            {night ? <img src="/genshin/portrait.webp" alt="" className="size-8 rounded-full bg-surface-raised" /> : <span className="relative block" aria-hidden>
+            {kingdom ? <img src="/kh2/icon.jpeg" alt="" className="size-10 rounded-full" /> : night ? <img src="/genshin/portrait.webp" alt="" className="size-8 rounded-full bg-surface-raised" /> : <span className="relative block" aria-hidden>
               <svg viewBox="0 0 40 16" className="absolute -top-3 left-1/2 h-4! w-9! -translate-x-1/2 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <path d="M5 5Q20 14 35 5L31 11Q20 16 9 11Z" />
                 <path d="M20 0L22 5L27 6L22 7L20 12L18 7L13 6L18 5Z" fill="currentColor" stroke="none" />

@@ -398,6 +398,6 @@ Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpano
 
 ## Kingdom Hearts 2
 
-Das Farbschema `kh2` nutzt auf der Startseite Sora links vor Twilight Town und ein blaues Befehlsmenü mit goldener Auswahl. Auf den übrigen Seiten liegt eine dunkle Schicht über dem Weltenmotiv, damit Texte lesbar bleiben. Die Bilddateien in `public/kh2/` stammen aus der bereitgestellten Datei `kingdomhearts+.zip`. Vor einer Veröffentlichung die Nutzungsrechte prüfen.
+Das Farbschema `kh2` nutzt auf der Startseite Sora links vor Twilight Town und ein dunkles Befehlsmenü mit blauen Konturen, roter Auswahl und weißer Hand. Auf den übrigen Seiten liegt eine dunkle Schicht über dem Weltenmotiv, damit Texte lesbar bleiben. Die Hintergründe und Sora stammen aus `kingdomhearts+.zip`. Das runde Profilbild oben rechts und die Menüreferenzen stammen aus `KingdomHeartsUIReference.zip`. CSS maskiert die schwarzen Ecken des Originalbilds. Vor einer Veröffentlichung die Nutzungsrechte prüfen.
 
 Die Auswahl wird unter `accent` gespeichert. Das Theme behält die bisherige Hell-Dunkel-Präferenz für den Wechsel zurück. Die Maus hinterlässt kurz goldene Sterne und blaue Rauten. Bei reduzierter Bewegung entfällt die Spur.

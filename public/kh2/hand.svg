@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 36">
+  <linearGradient id="glove" x2="0" y2="1">
+    <stop stop-color="white"/><stop offset=".48" stop-color="#fafbff"/><stop offset="1" stop-color="#888faa"/>
+  </linearGradient>
+  <g fill="url(#glove)" stroke="#17142a" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M7 11Q12 2 24 6L34 11H46C52 11 52 18 46 18H32Q36 22 31 25Q32 29 27 30C24 37 13 31 8 26Z"/>
+    <path d="M31 25Q25 26 24 21M27 30Q22 30 20 26M34 11Q25 9 20 14Q20 21 29 18H34"/>
+    <ellipse cx="7" cy="19" rx="5" ry="11" transform="rotate(-12 7 19)"/>
+  </g>
+</svg>
