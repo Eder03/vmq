@@ -46,3 +46,15 @@ it.each(['/addgame', '/addsong'])('uses the town panorama on %s', path => {
   render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
   expect(document.querySelector('.kh-sky')).toHaveClass('town');
 });
+
+it('keeps the VMQ wordmark static when an accent color is available', () => {
+  localStorage.setItem('accent', 'blue');
+  document.documentElement.style.setProperty('--color-accent', '#4488ff');
+  try {
+    render(<MemoryRouter><AppShell /></MemoryRouter>);
+    expect(document.querySelector('header a')).toHaveTextContent('VMQ');
+    expect(document.querySelector('header canvas')).toBeNull();
+  } finally {
+    document.documentElement.style.removeProperty('--color-accent');
+  }
+});

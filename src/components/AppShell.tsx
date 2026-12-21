@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { getAccent, setAccent, useThemeColors } from '../lib/accent';
+import { getAccent, setAccent } from '../lib/accent';
 import { KingdomSky } from './KingdomSky';
 import { NightSky } from './NightSky';
 import { MusicBackdrop } from './MusicBackdrop';
@@ -10,7 +10,6 @@ import SettingsDialog from './SettingsDialog';
 import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
 import { Button, buttonVariants } from './ui/button';
 import { applyTheme, getTheme } from '../lib/theme';
-import NeonLogo from './reactbits/NeonLogo';
 
 // Slim header (name left, settings + profile right), action bar below, page with DESIGN.md gutters.
 export default function AppShell() {
@@ -20,32 +19,20 @@ export default function AppShell() {
   const kingdom = accent === 'kh2';
   const night = accent === 'genshin';
   const [theme, setTheme] = useState(getTheme);
-  const [primary, secondary, tertiary] = useThemeColors();
 
   return (
     <div className="isolate flex min-h-dvh flex-col">
       {kingdom ? <KingdomSky path={pathname} /> : night ? <NightSky path={pathname} /> : <MusicBackdrop />}
-      <header className={`flex ${kingdom || night ? 'h-14' : 'h-20'} items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8`}>
+      <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
           {kingdom ? (
             <Crown aria-hidden className="size-7 fill-accent text-accent" />
           ) : night ? (
             <img alt="" className="size-9 rounded-full border border-accent" src="/genshin/icon.webp" />
           ) : (
-            <AudioLines aria-hidden className="size-9 text-accent" />
+            <AudioLines aria-hidden className="size-7 text-accent" />
           )}
-          {kingdom || night || !primary ? 'VMQ' : (
-            <div className="h-12 w-32">
-              <NeonLogo
-                text="VMQ"
-                fontFamily='"Unbounded Variable", system-ui, sans-serif'
-                fontWeight={800}
-                scale={0.9}
-                baseColor={primary}
-                colors={[`color-mix(in srgb, ${secondary} 40%, white)`, secondary, primary, tertiary, `color-mix(in srgb, ${tertiary} 40%, black)`]}
-              />
-            </div>
-          )}
+          VMQ
         </Link>
         <div className="flex items-center gap-1">
           {!night && !kingdom && <AnimatedThemeToggler
