@@ -383,6 +383,9 @@ Build basis: **Vite + React 18**. Create React App 5 cannot run Tailwind v4, and
 
 Die VMQ-Wortmarke trägt eine Wellenform. Punktraster und fünf geschwungene Linien am Rand greifen die gewählte Akzentfarbe auf. Auf `/addsong` stehen die beiden Platten neben dem Formular, unter 1024 px darüber. Nur die Rillenmarkierungen und Noten bewegen sich. Die Einstellung für reduzierte Bewegung gilt auch hier.
 
+- Die Wortmarke im Header ist die einzige erlaubte Ausnahme von „matt, keine Glows“: React Bits NeonLogo (WebGL-Heatmap), die unter dem Cursor aufglüht, in den Farben des Themes.
+- **Themes:** Jede Akzentfarbe ist ein Theme aus drei Farben (`--color-accent`, `-2`, `-3`, je hell und dunkel). Effekte (Ribbons, Neon-Logo, Konfetti) nutzen alle drei. Geplante Stimmung: Blau Meer, Rot Kampf, Lila Cyberpunk, Grün Natur, Orange offen.
+
 Bildquellen für die Songseite
 
 - [Goro](https://github.com/Eder03/vmq_skins/blob/main/naur/goro.png) aus dem Skin-Repository

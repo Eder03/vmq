@@ -24,8 +24,10 @@
   --color-gold: #E3C26F;
   --color-silver: #C9CDD3;
   --color-bronze: #D9A07A;
-  /* User-chosen accent (settings); everything interactive uses it. */
+  /* User-chosen theme (settings): accent is the primary, accent-2/-3 feed the effects (ribbons, neon, confetti). */
   --color-accent: var(--color-pulse);
+  --color-accent-2: #5ED6D0;
+  --color-accent-3: #4C6FE0;
 
   --font-display: "Unbounded Variable", system-ui, sans-serif;
   --font-sans: "Onest Variable", system-ui, sans-serif;
@@ -69,16 +71,23 @@ html:not(.dark) {
   --color-gold: #8A6400;
   --color-silver: #5F6368;
   --color-bronze: #8F4A1C;
+  --color-accent-2: #0E8C86;
+  --color-accent-3: #2B3FA8;
 }
 
 html:not(.dark) .home-logo {
   filter: drop-shadow(0 1px 1px #232530) drop-shadow(0 3px 5px #23253066);
 }
 
-html[data-accent='red'] { --color-accent: var(--color-signal); }
-html[data-accent='purple'] { --color-accent: var(--color-volt); }
-html[data-accent='green'] { --color-accent: var(--color-hit); }
-html[data-accent='orange'] { --color-accent: var(--color-streak); }
+/* Themes (blue = default above): blue sea, red battle, purple cyberpunk, green nature, orange tbd. */
+html[data-accent='red'] { --color-accent: var(--color-signal); --color-accent-2: #FFB454; --color-accent-3: #D14B3F; }
+html[data-accent='purple'] { --color-accent: var(--color-volt); --color-accent-2: #4DE1F0; --color-accent-3: #F062C0; }
+html[data-accent='green'] { --color-accent: var(--color-hit); --color-accent-2: #D4E07A; --color-accent-3: #4E9E78; }
+html[data-accent='orange'] { --color-accent: var(--color-streak); --color-accent-2: #F7D06A; --color-accent-3: #E0645A; }
+html:not(.dark)[data-accent='red'] { --color-accent-2: #B86E00; --color-accent-3: #7A1712; }
+html:not(.dark)[data-accent='purple'] { --color-accent-2: #0B8A99; --color-accent-3: #B01E85; }
+html:not(.dark)[data-accent='green'] { --color-accent-2: #6B7A10; --color-accent-3: #145238; }
+html:not(.dark)[data-accent='orange'] { --color-accent-2: #8A6A00; --color-accent-3: #B03A30; }
 
 @layer base {
   html { color-scheme: light; }
@@ -96,25 +105,22 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) { clip-path: var
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* The staff and dot screen inherit the selected accent in both themes. */
+/* The ribbons and dot screen inherit the selected accent in both themes. */
 .music-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   color: var(--color-accent);
-  background: radial-gradient(circle, currentColor 1px, transparent 1.2px) center / 22px 22px;
-  opacity: .14;
+  background: radial-gradient(circle, color-mix(in srgb, currentColor 14%, transparent) 1px, transparent 1.2px) center / 22px 22px;
   mask-image: linear-gradient(110deg, black, transparent 38%, transparent 62%, black);
 }
-.music-backdrop svg {
+.music-backdrop canvas {
   position: absolute;
-  bottom: 3%;
+  bottom: 0;
   width: 100%;
-  height: 38%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
+  height: 75%;
+  opacity: .45;
 }
 .song-art {
   color: var(--color-accent);
@@ -167,6 +173,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) { clip-path: var
   .record-goro { right: 104%; }
   .record-builder { left: 104%; }
 }
+/* Header wordmark: the only glow exception to the matte rule; soft accent halo with a rare, brief flicker. */
 @media (prefers-reduced-motion: reduce) {
   .record::before, .record svg { animation: none; }
 }

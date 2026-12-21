@@ -4,6 +4,7 @@ import { io, type Socket } from 'socket.io-client';
 import { MessageSquare } from 'lucide-react';
 import { API_URL, SOCKET_URL } from '../config';
 import { useT } from '../i18n';
+import Celebration from '../components/Celebration';
 import Hud from '../components/Hud';
 import PlayArea from '../components/PlayArea';
 import PlayerCard from '../components/PlayerCard';
@@ -18,7 +19,7 @@ import ProfileStep, { type Skin } from './multiplayer/ProfileStep';
 import { rankClients, type Client, type RankedClient } from './multiplayer/ranking';
 
 type Guess = { guess: string | null; isCorrect: boolean | null };
-type RoundResultPayload = { game: string; series: string; song: string; guesses: { username: string; guess: string; correct: boolean }[] };
+type RoundResultPayload = { game: string; series: string; song: string; guesses: { username: string; guess: string; correct: boolean }[]; fastestId?: string | null };
 
 const ROUND_S = 20;
 const SKINS_URL = 'https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins.json';
@@ -47,6 +48,7 @@ export default function Multiplayer() {
   const [finished, setFinished] = useState(false);
   const [guesses, setGuesses] = useState<Record<string, Guess>>({});
   const [result, setResult] = useState<Result | null>(null);
+  const [fastestId, setFastestId] = useState<string | null>(null);
   const [showStart, setShowStart] = useState(true);
   const [podium, setPodium] = useState<RankedClient[] | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -80,7 +82,7 @@ export default function Multiplayer() {
     socket.on('startTimer', ({ remainingTime }: { remainingTime: number }) => { setRemaining(remainingTime); setFinished(false); resetRound(); });
     socket.on('updateTimer', ({ remainingTime }: { remainingTime: number }) => setRemaining(remainingTime));
     socket.on('timerFinished', (res?: RoundResultPayload) => {
-      setRemaining(0); setFinished(true);
+      setRemaining(0); setFinished(true); setFastestId(res?.fastestId ?? null);
       if (!res) return;
       setGuesses(Object.fromEntries(res.guesses.map((g) => [g.username, { guess: g.guess, isCorrect: g.correct }])));
       setResult({ game: res.game, series: res.series, song: res.song, correct: res.guesses.find((g) => g.username === usernameRef.current)?.correct });
@@ -111,13 +113,19 @@ export default function Multiplayer() {
   const start = () => { emit('resetGameAndPoints'); emit('startGameAndHideButton'); emit('startGame'); setShowStart(false); };
   const send = (message: string) => emit('sendMessage', { username, message });
 
-  if (podium) return <Podium players={podium} isHost={isHost} onBack={() => emit('resetGameAndPoints')} />;
+  if (podium) return (
+    <>
+      {podium.some((p) => p.id === myId && p.rank === 1) && <Celebration />}
+      <Podium players={podium} isHost={isHost} onBack={() => emit('resetGameAndPoints')} />
+    </>
+  );
   const errorLine = error && <p role="alert" className="mb-4 text-center text-miss">{error}</p>;
   if (step === 'profile') return <ProfileStep skins={skins} skin={skin} onSkin={setSkin} username={username} onUsername={setUsername} onConfirm={confirmProfile} />;
   if (step === 'lobby') return <>{errorLine}<LobbyStep lobbies={lobbies} onCreate={create} onJoin={join} /></>;
 
   return (
     <div className="w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]">
+      {finished && fastestId !== null && fastestId === myId && <Celebration key={round} />}
       <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4">
         <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
         <PlayArea

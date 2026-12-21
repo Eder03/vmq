@@ -35,6 +35,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ## 2026-12-20 – Codex – dev-eder
 - Optionales Nachtmotiv „Genshin Impact“ für alle Seiten mit Bildern aus genshin.zip, eigener Wortmarke, Sternen und Zifferblatt. Das Standarddesign bleibt auswählbar.
 - Farbschemawechsel, gespeicherte Auswahl und Rückkehr zur vorherigen Darstellung getestet. Offen bleibt die Rechteprüfung der bereitgestellten Bilder vor Veröffentlichung.
+## 2026-12-20 – Claude – dev-simon
+- Gemacht: animierte Ribbons im Hintergrund statt Eders statischer Linien, React Bits NeonLogo im Header (WebGL), Kristallkugel hinter dem Timer (WebGL, neue Abhängigkeit `ogl`, lazy geladen), Konfetti im Multiplayer für den schnellsten richtigen Tipp und für Platz 1 am Spielende (Server schickt `fastestId` in `timerFinished`). Akzentfarben sind jetzt Themes aus drei Farben (`--color-accent`, `-2`, `-3`). Holocard steht im Backlog bei F24.
+- Warum: Wunsch nach mehr Wiedererkennung und Effekten, Themes als Basis für spätere Stimmungen (Meer, Kampf, Cyberpunk, Natur).
+- Offene TODOs: Test mit zwei Geräten (Konfetti, Performance am Handy mit Video, Ribbons, Kugel), Effektfarben der Themes abnicken, Lizenz von React Bits (MIT + Commons Clause?) prüfen, Frontend und Game-Server zusammen deployen.
+
 
 ## 2026-12-20 – Codex – dev-eder
 - Gemeinsames Musikmotiv mit Wellenform, Notenlinien und Profilsymbol. Auf /addsong stehen zwei Platten mit den verlinkten Bildern und animierten Noten. Farbtokens bleiben unverändert.
