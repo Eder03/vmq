@@ -1,30 +1,15 @@
-# Session Context
+# Session-Kontext (Stand 21.12.2026, Claude, dev-simon)
 
-Aktueller Stand. **Überschreiben (nicht ergänzen)**, wenn sich der Stand ändert. Max. ~40 Zeilen.
+## Stand
+- Simon arbeitet auf `dev-simon`, Eder auf `dev-eder`. Änderungen gehen per PR nach `dev`, dann `dev` → `main`.
+- PR #13 (`dev-simon` → `dev`) offen: Handy-Leiste (Back nur Pfeil, kurze Add-Labels unter 640 px), Solo mit Lautstärkeregler und Video statt Timer, Sync von `main` nach `dev`.
+- Eder hat PR #11/#12 direkt von `dev-eder` nach `main` gemergt (Kingdom-Hearts-2- und Genshin-Night-Theme, statischer VMQ-Schriftzug, Battle Royale gebaut und wieder entfernt). `dev` war dadurch hinter `main`; PR #13 holt das nach.
+- Auf `main` und `dev-simon` drin: Ribbons im Hintergrund (`MusicBackdrop`), Kristallkugel hinter dem Timer (`CrystalBall`, `ogl`, lazy), Konfetti im Multiplayer (`Celebration`, Server sendet `fastestId` in `timerFinished`), Themes mit `--color-accent`, `-2`, `-3`.
+- Neon-Logo (React Bits) hat Eder auf `main` wieder entfernt, Simon hat das bestätigt: statischer Schriftzug bleibt.
 
-## Status (20.12.2026)
-
-- Gearbeitet wird direkt auf `dev`. Nach `main` merged nur der User.
-- **Phase 1, Schritt 2 ist fertig** (Plan `.claude/plans/lass-uns-mit-dem-refactored-beaver-of-e063f017-69b7-45ff-b6f2-a38867d32815.md`):
-  - Das neue UI steht auf Tailwind-Tokens. Semantic UI ist raus.
-  - Alle Screens sind neu: Home, Solo, Multiplayer und AddFlow.
-  - Server-Bugs sind gefixt. Der Countdown wartet auf die Musik.
-  - Lint, Typecheck, Vitest 18, `node --test` (3 + 13), Build und e2e 6/6 sind grün.
-- **UI-Regel:** Jede Grundform gibt es einmal in `src/components/` (`ui/*` + Spiel-Bausteine). Screens setzen sie nur zusammen. Buttons nur über `buttonVariants`, Farben nur über Tokens, die Akzentfarbe über `--color-accent`.
-- **Nach jeder UI-Änderung** `SHOTS=1 npx playwright test e2e/screens.spec.ts` laufen lassen und die Bilder in `test-results/screens/` ansehen.
-- `npm run e2e` braucht mongod 7.0.14 und läuft dank `--bypass-lock` neben `npm start`. Vor jeder neuen Installation mit nativen Binaries den User fragen.
-- Deploy steht aus. Vercel und Render stellt der Repo-Verantwortliche um. **Vorher `docs/deployment.md` lesen, Abschnitt „Beachten beim Deploy nach Schritt 2“**: alle drei Dienste zusammen, `ATLAS_URI` ist Pflicht, das Event `songReady` ist neu. Danach zu zweit mit Ton testen.
-- Stand auf `dev` (gepusht): `cf2c179`. Nach `main` merged der User.
-
-## Next
-
-1. **Feedback-Runde 2 ist umgesetzt** (mattes Grau, Light/Dark-Umschalter, Video an der Stelle des Timers über Magic UI). Nächste Runde: weiteres Feedback abwarten. Die Akzentfarbe wird später ein Theme. In `index.css` heißen die Tokens noch `signal`, `pulse` usw. und sind nur noch gedämpft, eventuell umbenennen.
-2. Den Impeccable-Audit erneut laufen lassen und mit 5/20 vergleichen.
-3. Danach React 19 (`.claude/plans/2026-12-20-react-19.md`).
-
-## Offene Fragen an den User
-
-- IP: Home-Logo und Skins zeigen fremde Figuren. Wie geht es damit weiter?
-- Abgeschnittene Icons im Multiplayer: Ein Screenshot fehlt.
-- Auth für `/approveGame` und `/del` braucht Login (Anbieter offen).
-- Deploy-Termin, Prios F27–F39 (PO).
+## Nächste Schritte
+- PR #13 mergen, danach `dev` → `main`.
+- Handy-Ansicht mit Eders neuem Header und den neuen Themes prüfen (320/360 px).
+- Test mit zwei Geräten: Konfetti, Performance am Handy (Video, Ribbons, Kugel), Lautstärke im Solo.
+- Effektfarben der Themes abnicken; React-Bits-Lizenz (Kugel) prüfen.
+- Dependabot: ~100 Alerts, ~15 Pakete; Großteil per `npm audit fix`, Brocken ist `electron` (prüfen, ob überhaupt gebraucht).
