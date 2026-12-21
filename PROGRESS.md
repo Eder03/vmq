@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Codex – dev-eder
+- KH2 zeigt im Einzel- und Mehrspieler das Startseitenmotiv und auf beiden Formularen das neue Stadtpanorama. Auswahlhand anhand des Menübilds neu gezeichnet. Tests für die vier Seiten ergänzt.
+
+## 2026-12-21 – Codex – dev-eder
 - KH2-Menüs nach den vier Referenzbildern überarbeitet. Soras Profilbild oben rechts per CSS rund maskiert. Themewechsel und Darstellung bei 320, 390 und 1440 Pixeln geprüft.
 
 ## 2026-12-21 – Codex – dev-eder

@@ -36,11 +36,12 @@ function KeyTrail() {
   );
 }
 
-export function KingdomSky({ home }: { home: boolean }) {
+export function KingdomSky({ path }: { path: string }) {
+  const form = /^\/(addgame|addsong)\/?$/i.test(path);
   return (
     <>
-      <div className={home ? 'kh-sky twilight' : 'kh-sky'} aria-hidden>
-        {home && <img src="/kh2/sora.webp" alt="" width={250} height={427} />}
+      <div className={form ? 'kh-sky town' : 'kh-sky twilight'} aria-hidden>
+        {path === '/' && <img src="/kh2/sora.webp" alt="" width={250} height={427} />}
       </div>
       <KeyTrail />
     </>

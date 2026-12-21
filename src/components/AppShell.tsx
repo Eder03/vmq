@@ -22,7 +22,7 @@ export default function AppShell() {
 
   return (
     <div className="isolate flex min-h-dvh flex-col">
-      {kingdom ? <KingdomSky home={pathname === '/'} /> : night ? <NightSky path={pathname} /> : <MusicBackdrop />}
+      {kingdom ? <KingdomSky path={pathname} /> : night ? <NightSky path={pathname} /> : <MusicBackdrop />}
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
           {kingdom ? <Crown aria-hidden className="size-7 fill-accent text-accent" /> : night ? <img alt="" className="size-9 rounded-full border border-accent" src="/genshin/icon.webp" /> : <AudioLines aria-hidden className="size-7 text-accent" />}VMQ

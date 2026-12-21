@@ -13,7 +13,9 @@
   inset: 0;
   pointer-events: none;
   z-index: -1;
-  background: linear-gradient(#060b2380, #030718aa), url('/kh2/worlds.jpg') center / cover;
+}
+.kh-sky.town {
+  background: linear-gradient(#170e203b, #0b081b80), url('/kh2/town.jpg') 56% center / cover;
 }
 .kh-sky.twilight {
   background: linear-gradient(#05153a22, #06163808 52%, #10093a65), url('/kh2/twilight.webp') center / cover;
@@ -147,15 +149,20 @@ html[data-accent="kh2"] {
     &::before {
       content: '';
       position: absolute;
-      left: -39px;
-      width: 48px;
-      height: 34px;
+      left: -29px;
+      width: 46px;
+      height: 31px;
       background: url('/kh2/hand.svg') center / contain no-repeat;
       filter: drop-shadow(1px 2px 2px #000);
       pointer-events: none;
     }
   }
   & [cmdk-list] { background: #00002e; border-color: #3033de; }
+  & main p[role=alert] {
+    background: #080e21ed;
+    padding: .35rem .75rem;
+    border-radius: .6rem;
+  }
   & [role=timer] {
     background: radial-gradient(circle at 44% 34%,#2e5eab,#0b1638 50%,#030714 68%);
     border-radius: 50%;

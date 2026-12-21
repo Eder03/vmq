@@ -34,3 +34,16 @@ it('switches from Kingdom Hearts 2 to Genshin without mixing their artwork', asy
   expect(document.querySelector('.paimon')).toBeInTheDocument();
   expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/genshin/portrait.webp');
 });
+
+it.each(['/singleplayer', '/multiplayer'])('shows the home landscape without the extra Sora on %s', path => {
+  localStorage.setItem('accent', 'kh2');
+  render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
+  expect(document.querySelector('.kh-sky')).toHaveClass('twilight');
+  expect(document.querySelector('.kh-sky img')).toBeNull();
+});
+
+it.each(['/addgame', '/addsong'])('uses the town panorama on %s', path => {
+  localStorage.setItem('accent', 'kh2');
+  render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
+  expect(document.querySelector('.kh-sky')).toHaveClass('town');
+});
