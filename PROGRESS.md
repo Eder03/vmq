@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-21 – Codex – dev-eder
+- Statisches VMQ-Logo und kompakte Kopfzeile für normale Farbschemas wiederhergestellt. Test für die Wortmarke ergänzt.
+
+## 2026-12-21 – Codex – dev-eder
 - Mergefehler in AppShell und doppelte Übersetzungsschlüssel behoben. Neonlogo im Standarddesign und beide Themenvarianten im Browser geprüft.
 
 ## 2026-12-21 – Codex – dev-eder
