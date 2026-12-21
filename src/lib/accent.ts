@@ -1,5 +1,5 @@
+export const ACCENTS = ['blue', 'red', 'purple', 'green', 'orange', 'genshin', 'kh2'] as const;
 import { useEffect, useState } from 'react';
-export const ACCENTS = ['blue', 'red', 'purple', 'green', 'orange'] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 export function getAccent(): Accent {

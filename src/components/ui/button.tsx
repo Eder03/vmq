@@ -5,13 +5,13 @@ import { cn } from '../../lib/utils';
 
 // The only place button looks are defined (DESIGN.md, Components > Button).
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
+  'vmq-button inline-flex items-center justify-center gap-2 rounded-pill font-semibold whitespace-nowrap transition-[transform,background-color,border-color,color] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         // Outline: text and border share one color (user feedback 20.12.2026).
-        primary: 'border-2 border-accent bg-accent/10 text-accent hover:bg-accent/20',
-        secondary: 'border border-line text-ink hover:border-accent hover:text-accent',
+        primary: 'vmq-primary border-2 border-accent bg-accent/10 text-accent hover:bg-accent/20',
+        secondary: 'vmq-secondary border border-line text-ink hover:border-accent hover:text-accent',
         ghost: 'text-ink hover:bg-surface-raised',
         // Confirm/cancel always green/red, independent of the accent; pair with a Check/X icon.
         confirm: 'border-2 border-hit bg-hit/10 text-hit hover:bg-hit/20',

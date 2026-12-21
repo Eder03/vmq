@@ -1,4 +1,4 @@
 export default {
-  en: { 'home.play': 'Play', 'home.multiplayer': 'Multiplayer' },
-  de: { 'home.play': 'Spielen', 'home.multiplayer': 'Mehrspieler' },
+  en: { 'home.command': 'Command', 'home.play': 'Play', 'home.multiplayer': 'Multiplayer' },
+  de: { 'home.command': 'Kommandos', 'home.play': 'Spielen', 'home.multiplayer': 'Mehrspieler' },
 };

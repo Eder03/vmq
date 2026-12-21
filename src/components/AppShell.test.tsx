@@ -1,0 +1,48 @@
+import { expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import AppShell from './AppShell';
+import { getAccent } from '../lib/accent';
+
+it('persists the night theme and restores the previous light mode when switching colors', async () => {
+  localStorage.setItem('theme', 'light');
+  const user = userEvent.setup();
+  render(<MemoryRouter><AppShell /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('radio', { name: 'Genshin Impact' }));
+  expect(getAccent()).toBe('genshin');
+  expect(document.documentElement.dataset.accent).toBe('genshin');
+  expect(document.querySelector('.night-sky')).toBeInTheDocument();
+  await user.click(screen.getByRole('radio', { name: 'Purple' }));
+  expect(document.querySelector('.night-sky')).toBeNull();
+  expect(getAccent()).toBe('purple');
+  expect(localStorage.getItem('theme')).toBe('light');
+});
+
+it('switches from Kingdom Hearts 2 to Genshin without mixing their artwork', async () => {
+  const user = userEvent.setup();
+  render(<MemoryRouter><AppShell /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('radio', { name: 'Kingdom Hearts 2' }));
+  expect(getAccent()).toBe('kh2');
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/kh2/icon.jpeg');
+  expect(document.querySelector('.night-sky')).toBeNull();
+  await user.click(screen.getByRole('radio', { name: 'Genshin Impact' }));
+  expect(document.querySelector('.kh-sky')).toBeNull();
+  expect(document.querySelector('.paimon')).toBeInTheDocument();
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/genshin/portrait.webp');
+});
+
+it.each(['/', '/singleplayer', '/multiplayer'])('shows the home landscape without the extra Sora on %s', path => {
+  localStorage.setItem('accent', 'kh2');
+  render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
+  expect(document.querySelector('.kh-sky')).toHaveClass('twilight');
+  expect(document.querySelector('.kh-sky img')).toBeNull();
+});
+
+it.each(['/addgame', '/addsong'])('uses the town panorama on %s', path => {
+  localStorage.setItem('accent', 'kh2');
+  render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
+  expect(document.querySelector('.kh-sky')).toHaveClass('town');
+});

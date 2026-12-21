@@ -11,6 +11,33 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-21 – Codex – dev-eder
+- Mergefehler in AppShell und doppelte Übersetzungsschlüssel behoben. Neonlogo im Standarddesign und beide Themenvarianten im Browser geprüft.
+
+## 2026-12-21 – Codex – dev-eder
+- Große Sora-Figur von der KH2-Startseite entfernt. Hintergrund und Profilbild bleiben erhalten.
+
+## 2026-12-21 – Codex – dev-eder
+- KH2 zeigt im Einzel- und Mehrspieler das Startseitenmotiv und auf beiden Formularen das neue Stadtpanorama. Auswahlhand anhand des Menübilds neu gezeichnet. Tests für die vier Seiten ergänzt.
+
+## 2026-12-21 – Codex – dev-eder
+- KH2-Menüs nach den vier Referenzbildern überarbeitet. Soras Profilbild oben rechts per CSS rund maskiert. Themewechsel und Darstellung bei 320, 390 und 1440 Pixeln geprüft.
+
+## 2026-12-21 – Codex – dev-eder
+- Battle Royale auf Wunsch vollständig aus Client und Spielserver entfernt. Eine Neuplanung folgt später.
+- Kingdom Hearts 2 als Farbschema mit Sora, zwei Hintergründen, Befehlsmenü und Sternenspur ergänzt. Desktop und Mobilansicht geprüft. Vor Veröffentlichung Bildrechte klären.
+
+## 2026-12-20 – Codex – dev-eder
+- Der Countdown leert sich in beiden Spielmodi ab 12 Uhr im Uhrzeigersinn. Test für die Richtung ergänzt. Keine offenen Punkte.
+
+## 2026-12-20 – Codex – dev-eder
+- Standardlogo mit Paimon links im Genshin-Theme. Neues Nachtpanorama ohne Figuren auf beiden Formularseiten und im Multiplayer.
+- Sterne reagieren auf die Maus. Chromium auf Desktop und Mobil mit und ohne reduzierte Bewegung geprüft.
+- Offen bleibt die Rechteprüfung vor Veröffentlichung.
+
+## 2026-12-20 – Codex – dev-eder
+- Optionales Nachtmotiv „Genshin Impact“ für alle Seiten mit Bildern aus genshin.zip, eigener Wortmarke, Sternen und Zifferblatt. Das Standarddesign bleibt auswählbar.
+- Farbschemawechsel, gespeicherte Auswahl und Rückkehr zur vorherigen Darstellung getestet. Offen bleibt die Rechteprüfung der bereitgestellten Bilder vor Veröffentlichung.
 ## 2026-12-20 – Claude – dev-simon
 - Gemacht: animierte Ribbons im Hintergrund statt Eders statischer Linien, React Bits NeonLogo im Header (WebGL), Kristallkugel hinter dem Timer (WebGL, neue Abhängigkeit `ogl`, lazy geladen), Konfetti im Multiplayer für den schnellsten richtigen Tipp und für Platz 1 am Spielende (Server schickt `fastestId` in `timerFinished`). Akzentfarben sind jetzt Themes aus drei Farben (`--color-accent`, `-2`, `-3`). Holocard steht im Backlog bei F24.
 - Warum: Wunsch nach mehr Wiedererkennung und Effekten, Themes als Basis für spätere Stimmungen (Meer, Kampf, Cyberpunk, Natur).
