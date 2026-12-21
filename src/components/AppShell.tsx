@@ -54,18 +54,18 @@ export default function AppShell() {
           </Button>
         </div>
       </header>
-      <nav aria-label={t('nav.actions')} className="flex flex-wrap items-center gap-3 px-4 pt-2 md:px-8">
+      <nav aria-label={t('nav.actions')} className="flex items-center gap-2 px-4 pt-2 md:gap-3 md:px-8">
         {pathname !== '/' && (
           <Button asChild variant="secondary" size="sm">
-            <Link to="/"><ArrowLeft aria-hidden />{t('nav.back')}</Link>
+            <Link to="/" className="max-sm:px-3"><ArrowLeft aria-hidden /><span className="max-sm:sr-only">{t('nav.back')}</span></Link>
           </Button>
         )}
-        <div className="ml-auto flex flex-wrap justify-end gap-2 max-sm:[&_a]:px-3 max-sm:[&_a]:text-xs">
+        <div className="ml-auto flex justify-end gap-2 max-sm:[&_a]:px-3 max-sm:[&_a]:text-xs">
           <Button asChild variant="secondary" size="sm">
-            <Link to="/addgame"><Plus aria-hidden />{t('nav.addGame')}</Link>
+            <Link to="/addgame"><Plus aria-hidden /><span aria-hidden className="sm:hidden">{t('nav.addGameShort')}</span><span className="max-sm:sr-only">{t('nav.addGame')}</span></Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
-            <Link to="/addsong"><Music aria-hidden />{t('nav.addSong')}</Link>
+            <Link to="/addsong"><Music aria-hidden /><span aria-hidden className="sm:hidden">{t('nav.addSongShort')}</span><span className="max-sm:sr-only">{t('nav.addSong')}</span></Link>
           </Button>
         </div>
       </nav>
