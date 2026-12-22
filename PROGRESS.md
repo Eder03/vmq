@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-22 – Codex – dev-eder
+- KH2-Klicksound durch kh_select1.m4a ersetzt. Wiedergabe und stumme Plattform- und Genre-Auswahl im Browser geprüft.
+
+## 2026-12-22 – Codex – dev-eder
 - Plattformen und Genres bleiben beim An- und Abwählen stumm. Browser-Test prüft die Ausnahme und den Ton bei anderen Buttons.
 
 ## 2026-12-22 – Codex – dev-eder
