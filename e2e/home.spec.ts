@@ -36,31 +36,3 @@ test('KH2 button sound follows navigation, dialog clicks and the saved preferenc
   await expect(audio).toHaveCount(0);
   await expect(sound).toHaveCount(0);
 });
-
-test('Mondstadt responds to clicks and restores the illustrated theme on request', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('accent', 'genshin'));
-  await page.goto('/');
-  const scene = page.locator('.mondstadt canvas');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(scene).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Spin the windmills' }).first().click();
-  await page.getByRole('button', { name: 'Wave to Paimon' }).click();
-  await expect(page.locator('.mond-burst')).toBeVisible();
-  const lamp = page.getByRole('button', { name: 'Light the city' });
-  await lamp.click();
-  await expect(lamp).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('switch', { name: '3D Mondstadt' }).click();
-  await expect(scene).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('.paimon')).toBeVisible();
-  await expect(scene).toHaveCount(0);
-});
-
-test('reduced motion keeps the Genshin illustrations without a WebGL scene', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => localStorage.setItem('accent', 'genshin'));
-  await page.goto('/');
-  await expect(page.locator('.paimon')).toBeVisible();
-  await expect(page.locator('.mondstadt')).toHaveCount(0);
-});

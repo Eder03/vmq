@@ -1,5 +1,4 @@
 import './genshin.css';
-import { Mondstadt } from './Mondstadt';
 import { Sparkle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -9,7 +8,7 @@ const stars = Array.from({ length: 42 }, (_, i) => ({
   size: 5 + i % 4 * 3,
 }));
 
-export function NightSky({ path, mondstadt = true }: { path: string; mondstadt?: boolean }) {
+export function NightSky({ path }: { path: string }) {
   const home = path === '/';
   const panorama = ['/addsong', '/addgame', '/multiplayer'].includes(path.toLowerCase().replace(/\/$/, ''));
   const field = useRef<HTMLDivElement>(null);
@@ -47,9 +46,8 @@ export function NightSky({ path, mondstadt = true }: { path: string; mondstadt?:
   }, []);
 
   return (
-    <div className={`night-sky ${home ? 'city' : panorama ? 'panorama' : ''}`}>
-      {mondstadt && <Mondstadt path={path} />}
-      <div aria-hidden ref={field} className="starlight">
+    <div aria-hidden className={`night-sky ${home ? 'city' : panorama ? 'panorama' : ''}`}>
+      <div ref={field} className="starlight">
         {stars.map(({ x, y, size }, i) => (
           <Sparkle key={i} size={size} fill="currentColor"
             style={{ left: x + '%', top: y + '%', animationDelay: -i * .53 + 's' }} />

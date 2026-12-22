@@ -12,8 +12,7 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-22 – Codex – dev-eder
-- Genshin um eine optionale WebGL2-Nachtstadt mit interaktiven Windmühlen, Beleuchtung und eigener 3D-Paimon nach der hochgeladenen Vorlage ergänzt. Bei reduzierter Bewegung oder ohne WebGL2 bleiben die Bilder erhalten.
-- Desktop und Mobilansicht in Chromium geprüft. Keine offenen Punkte.
+- Genshin-3D-Modus samt Schalter auf Wunsch entfernt und das vorherige illustrierte Theme wiederhergestellt. Keine offenen Punkte.
 
 ## 2026-12-22 – Codex – dev-eder
 - main integriert. KH2-Auswahl und Klicksound in die neue Theme-Struktur übernommen. Beide Verlaufsblöcke behalten.

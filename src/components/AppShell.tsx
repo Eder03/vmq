@@ -17,7 +17,6 @@ export default function AppShell() {
   const [accent, setScheme] = useState(getAccent);
   const kingdom = accent === 'kh2';
   const kit = THEMES[accent];
-  const [mondstadt, setMondstadt] = useState(() => localStorage.getItem('mondstadt') !== 'off');
   const [buttonSound, setButtonSound] = useState(() => localStorage.getItem('kh2ButtonSound') !== 'off');
   const sound = useRef<HTMLAudioElement>(null);
 
@@ -37,7 +36,7 @@ export default function AppShell() {
     <div className="isolate flex min-h-dvh flex-col" onClickCapture={playButtonSound}>
       {/* eslint-disable-next-line jsx-a11y/media-has-caption -- Decorative click sound without speech. */}
       {kingdom && buttonSound && <audio ref={sound} src="/themes/kh2/kh_select_cut.mp3" preload="auto" />}
-      {kit ? <kit.Backdrop path={pathname} mondstadt={mondstadt} /> : <MusicBackdrop />}
+      {kit ? <kit.Backdrop path={pathname} /> : <MusicBackdrop />}
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
           {kit?.logo ?? <AudioLines aria-hidden className="size-7 text-accent" />}
@@ -53,11 +52,6 @@ export default function AppShell() {
           <SettingsDialog
             accent={accent}
             onAccent={a => { setAccent(a); setScheme(a); }}
-            mondstadt={mondstadt}
-            onMondstadt={enabled => {
-              localStorage.setItem('mondstadt', enabled ? 'on' : 'off');
-              setMondstadt(enabled);
-            }}
             buttonSound={buttonSound}
             onButtonSound={enabled => {
               localStorage.setItem('kh2ButtonSound', enabled ? 'on' : 'off');
