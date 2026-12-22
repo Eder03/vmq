@@ -11,7 +11,7 @@
   - Gotcha: Per-Instanz-Varyings müssen `flat` sein, sonst macht der Hash aus Rundungsfehlern Pixelrauschen.
   - Headless-Screenshots laufen per SwiftShader mit wenigen FPS: Übergänge brauchen dort ~10 s.
 
-## Neon City: Bilder statt 3D (22.12., nicht committet)
+## Neon City: Bilder statt 3D (22.12., PR #17)
 - 3D-Versuch mit React Three Fiber lief bei Simon zu langsam und ist entfernt. Handy zeigt nur `public/themes/neon/mobile.webp`.
 - PC: ogl-3D-Stadt (`city/`) ist der Standard. Klick auf Mixue = Easter Egg: `PictureCity.tsx` (4 Bilder, CSS), das Schild dort führt zurück. Unter 25 fps oder ohne WebGL automatisch Bilder (`onSlow` in `engine.ts`).
 - Bar: `city/bar.ts`, echte 3D-Teile, ein Mesh pro Material, Licht und Materialien in `ROOM_FRAG`. Simon will in 3D **modellierte** Räume; seine Bilder sind Vorlage, nicht Hintergrund.
@@ -19,6 +19,6 @@
 - Positionen in `PictureCity.tsx`/`picture.css` sind Bildpixel (1344x756). Bei neuem Bild Tafel, Schild, Fenster und die `clip-path` prüfen.
 
 ## Nächste Schritte
-- Simons Feedback abwarten, dann committen und PR nach `dev`. Mixue vor `main` mit Eder abstimmen.
+- main (Eders KH2-Sound, PR #18) ist in `dev-simon` gemergt. PR #17 geht nach `dev`, danach PR `dev` → `main` (merged nur der User). Mixue vor `main` mit Eder abstimmen.
 - `inbox/`: Originale der verarbeiteten Bilder, `cockpit.png` und 12 Referenzbilder. Vor dem Löschen Simon fragen.
 - Danach Theme „Jungle Temple“. Offen von vorher: Test mit zwei Geräten, React-Bits-Lizenz, Dependabot/electron.
