@@ -1,3 +1,4 @@
+import './genshin.css';
 import { Sparkle } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
@@ -52,7 +53,7 @@ export function NightSky({ path }: { path: string }) {
             style={{ left: x + '%', top: y + '%', animationDelay: -i * .53 + 's' }} />
         ))}
       </div>
-      {home && <img alt="" className="paimon" src="/genshin/paimon.png" />}
+      {home && <img alt="" className="paimon" src="/themes/genshin/paimon.png" />}
     </div>
   );
 }
