@@ -393,7 +393,9 @@ Bildquellen für die Songseite
 
 ## Genshin Impact
 
-Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links neben dem Standardlogo. Add Game, Add Song und Multiplayer nutzen das Nachtpanorama, Solo behält die ursprüngliche Nachtansicht. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
+Das Nachtmotiv bietet unter Einstellungen → Genshin Impact den Schalter „3D Mondstadt“ (standardmäßig aktiv, lokal unter `mondstadt` gespeichert). Die WebGL2-Szene wird erst bei Bedarf geladen. Auf der Startseite winkt Paimon auf Klick, die Flügel der Windmühlen drehen sich nach einem Klick schneller und die vordere Laterne schaltet zusätzliche Fensterlichter. Alle Ziele sind auch per Tastatur erreichbar. Die übrigen Seiten zeigen eine abgedunkelte Ansicht ohne interaktive Ziele.
+
+Paimon ist ein eigenes stilisiertes 3D-Modell nach der bereitgestellten PNG-Vorlage. Ohne WebGL2, bei reduzierter Bewegung oder wenn 3D deaktiviert ist, bleiben die bisherigen Illustrationen erhalten. Add Game, Add Song und Multiplayer nutzen dann das Nachtpanorama, Solo behält die ursprüngliche Nachtansicht. Die Hintergründe liegen außerhalb des Layouts. Der Timer behält dieselben Maße wie im Standarddesign. Im Multiplayer bleiben die selbst gewählten Skins erhalten.
 
 Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Beim Vorbeifahren mit der Maus weichen Sterne kurz aus. Reduzierte Bewegung deaktiviert beide Effekte.
 

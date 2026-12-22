@@ -7,7 +7,7 @@ import { NeonCity } from './neon/NeonCity';
 
 // A themed accent brings its own backdrop and is always dark (no light toggle). Assets live in public/themes/<name>/.
 export type ThemeKit = {
-  Backdrop: ComponentType<{ path: string }>;
+  Backdrop: ComponentType<{ path: string; mondstadt?: boolean }>;
   logo?: ReactNode;
   avatar?: ReactNode;
 };

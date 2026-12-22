@@ -11,9 +11,11 @@ import { Label } from './ui/label';
 const SWATCH: Record<Accent, string> = { blue: 'bg-pulse', red: 'bg-signal', purple: 'bg-volt', green: 'bg-hit', orange: 'bg-streak', genshin: 'moon-swatch', kh2: 'kh-swatch', neon: 'neon-swatch' };
 
 // Gear in the header: language and accent color, applied immediately and kept in localStorage.
-export default function SettingsDialog({ accent, onAccent, buttonSound, onButtonSound }: {
+export default function SettingsDialog({ accent, onAccent, mondstadt, onMondstadt, buttonSound, onButtonSound }: {
   accent: Accent;
   onAccent: (value: Accent) => void;
+  mondstadt: boolean;
+  onMondstadt: (enabled: boolean) => void;
   buttonSound: boolean;
   onButtonSound: (enabled: boolean) => void;
 }) {
@@ -52,10 +54,11 @@ export default function SettingsDialog({ accent, onAccent, buttonSound, onButton
               ))}
             </div>
           </fieldset>
-          {accent === 'kh2' && (
+          {(accent === 'kh2' || accent === 'genshin') && (
             <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-semibold">
-              Button-Sound
-              <input type="checkbox" role="switch" checked={buttonSound} onChange={e => onButtonSound(e.target.checked)}
+              {accent === 'kh2' ? 'Button-Sound' : '3D Mondstadt'}
+              <input type="checkbox" role="switch" checked={accent === 'kh2' ? buttonSound : mondstadt}
+                onChange={e => (accent === 'kh2' ? onButtonSound : onMondstadt)(e.target.checked)}
                 className="h-6 w-11 cursor-pointer appearance-none rounded-full border border-line bg-surface-raised p-0.5 checked:bg-accent after:block after:size-[18px] after:rounded-full after:bg-ink checked:after:translate-x-5 checked:after:bg-void" />
             </label>
           )}
