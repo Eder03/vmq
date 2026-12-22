@@ -25,7 +25,7 @@ export default function AppShell() {
     const audio = sound.current;
     if (!audio || !(event.target instanceof Element)) return;
     const button = event.target.closest('button, a[href], [role="button"]');
-    if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+    if (!button || button.matches(':disabled, [aria-disabled="true"], [data-silent]')) return;
     audio.currentTime = 0;
     // Rapid clicks can interrupt a pending play request.
     void audio.play().catch(() => {});
