@@ -11,6 +11,24 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-22 – Codex – dev-eder
+- main integriert. KH2-Auswahl und Klicksound in die neue Theme-Struktur übernommen. Beide Verlaufsblöcke behalten.
+
+## 2026-12-22 – Codex – dev-eder
+- KH2-Klicksound durch die neue MP3 ersetzt. Build und drei Browser-Tests erfolgreich.
+
+## 2026-12-22 – Codex – dev-eder
+- KH2-Klicksound durch kh_select1.m4a ersetzt. Wiedergabe und stumme Plattform- und Genre-Auswahl im Browser geprüft.
+
+## 2026-12-22 – Codex – dev-eder
+- Plattformen und Genres bleiben beim An- und Abwählen stumm. Browser-Test prüft die Ausnahme und den Ton bei anderen Buttons.
+
+## 2026-12-22 – Codex – dev-eder
+- KH2 spielt kh_select.mp3 bei Button- und Linkklicks. Button-Sound ist standardmäßig aktiv und lokal abschaltbar. Dialog, Navigation und Lobby-Buttons im Browser geprüft.
+
+## 2026-12-22 – Codex – dev-eder
+- KH2 markiert gewählte Plattformen und Genres dauerhaft rot. Hover bleibt bei ungewählten Optionen hellblau. Browser-Test für An- und Abwahl ergänzt. Keine offenen Punkte.
+
 ## 2026-12-22 – Claude – dev-simon
 - Gemacht: Neon City auf Straßenhöhe umgebaut: Spieler steht auf nassem Asphalt (Pfützen spiegeln Laternen und Schilder, Regenringe), schaut nach oben zur Hochstraße mit Abzweig (Gleiter fahren und biegen ab, Abschuss = Absturz auf die Straße, brennendes Wrack). Laternen, Strommasten mit Kabelgewirr, Müll, Garküche, Dampf, Getränkeautomat, Mixue-Leuchtschild (Anspielung, kein echtes Logo), Leute auf dem Gehweg. Echte Fenster mit Zimmer (Interior Mapping): eine Bewohnerin wandert von Fenster zu Fenster, schaut dem Cursor nach, winkt; weitere rauchen/telefonieren. Billboard am Turm angeschlagen (steckt nicht mehr drin). Weniger Verkehr. Solo = Einsteigen ins geparkte Auto (Regen + Scheibenwischer), Multiplayer = Schwenk nach links zur VMQ BAR, Rundenstart = gemütliche Lounge ganz innen (Theke, Flaschenregale, Sofa, Arcade-Automaten, Holo-Tisch).
 - Warum: Feedback von Simon zur 3D-Version.

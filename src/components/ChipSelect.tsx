@@ -13,7 +13,7 @@ export default function ChipSelect({ options, value, onChange, label }: Props) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
-        <Button key={o} type="button" size="sm" variant={value.includes(o) ? 'primary' : 'secondary'} aria-pressed={value.includes(o)} onClick={() => toggle(o)}>
+        <Button data-silent key={o} type="button" size="sm" variant={value.includes(o) ? 'primary' : 'secondary'} aria-pressed={value.includes(o)} onClick={() => toggle(o)}>
           {o}
         </Button>
       ))}
