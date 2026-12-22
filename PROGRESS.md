@@ -11,6 +11,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-22 – Codex – dev-eder
+- KH2 markiert gewählte Plattformen und Genres dauerhaft rot. Hover bleibt bei ungewählten Optionen hellblau. Browser-Test für An- und Abwahl ergänzt. Keine offenen Punkte.
+
 ## 2026-12-21 – Codex – dev-eder
 - Statisches VMQ-Logo und kompakte Kopfzeile für normale Farbschemas wiederhergestellt. Test für die Wortmarke ergänzt.
 

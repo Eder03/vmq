@@ -32,3 +32,21 @@ test('add song appends a song to an existing game', async ({ page, request }) =>
   const updated = games.find((g: { game: string }) => g.game === game);
   expect(updated.songs.map((s: { name: string }) => s.name)).toContain('E2E Added Song');
 });
+
+test('KH2 keeps selected platforms and genres highlighted after the pointer leaves', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accent', 'kh2'));
+  await page.goto('/addgame');
+  for (const name of ['Platforms', 'Genres']) {
+    const chip = page.getByRole('group', { name }).getByRole('button').first();
+    const background = () => chip.evaluate(el => getComputedStyle(el).backgroundImage);
+    const initial = await background();
+    await chip.click();
+    await page.mouse.move(0, 0);
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(background).not.toBe(initial);
+    await chip.click();
+    await page.mouse.move(0, 0);
+    await expect(chip).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(background).toBe(initial);
+  }
+});
