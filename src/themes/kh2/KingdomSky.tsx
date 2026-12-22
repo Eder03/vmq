@@ -1,3 +1,4 @@
+import './kh2.css';
 import { useEffect, useRef } from 'react';
 
 // Reuse a small pool of sparkles without re-rendering the app on pointer movement.

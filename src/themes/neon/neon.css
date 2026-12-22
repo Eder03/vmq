@@ -1,0 +1,73 @@
+/* Neon City: tokens and the container for the WebGL city (city/engine.ts). */
+[data-scheme="neon"] {
+  color: #f3e9ff;
+  background: linear-gradient(120deg, #1f1550, #3b1a5e 60%, #5a1f6e);
+  border-color: #ff3fb4;
+}
+[data-scheme="neon"]:has(:checked) { box-shadow: inset 0 0 0 2px #4de1ff; }
+.neon-swatch { background: linear-gradient(135deg, #ff3fb4, #4de1ff); box-shadow: 0 0 8px #ff3fb4; }
+
+html[data-accent="neon"] {
+  color-scheme: dark;
+  --color-void: #0d0826;
+  --color-abyss: #120c2e;
+  --color-surface: #1f1550;
+  --color-surface-raised: #2c1f66;
+  --color-line: #5b3fa0;
+  --color-ink: #f3e9ff;
+  --color-ink-muted: #cdbff0;
+  --color-ink-faint: #9d8cc9;
+  --color-accent: #ff3fb4;
+  --color-accent-2: #4de1ff;
+  --color-accent-3: #3a7bff;
+  --color-hit: #5ff5c2;
+  --color-signal: #ff5c7a;
+  --color-miss: #ff5c7a;
+  --font-display: "Chakra Petch", ui-monospace, monospace;
+  --radius-lg: 6px;
+  --radius-md: 4px;
+  --radius-sm: 3px;
+
+  & header { background: #0d0826d9; border-color: #ff3fb455; backdrop-filter: blur(6px); }
+  /* Let clicks through the empty page area to the street gags. */
+  & main { pointer-events: none; }
+  & main > * { pointer-events: auto; }
+  & .home-screen { pointer-events: none; }
+  & .home-screen :is(a, button) { pointer-events: auto; }
+  /* Cards become the car's dashboard screen / the table terminal. */
+  & :is(.vmq-card, [role=dialog], .bg-surface.border) {
+    background: linear-gradient(160deg, #1a1048ee, #0d0826f2);
+    border: 1px solid #4de1ff88;
+    box-shadow: 0 0 0 1px #ff3fb433, 0 0 24px #ff3fb433, inset 0 0 30px #4de1ff14;
+  }
+  & .vmq-card { position: relative; }
+  & .vmq-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 2px, #4de1ff0a 2px 3px);
+  }
+  & :is(h1, h2) { text-shadow: 0 0 8px #ff3fb4aa; letter-spacing: .04em; }
+}
+
+.neon-city {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* Shown until (or instead of, without WebGL) the 3D city. */
+  background: radial-gradient(ellipse at 50% 85%, #c2338f88, transparent 55%), linear-gradient(#05060f, #1d1250 55%, #5a1f7a);
+}
+.neon-city canvas { display: block; }
+.neon-fade { position: absolute; inset: 0; background: #05040d; opacity: 0; }
+/* Vignette keeps the UI readable over the busiest parts of the skyline. */
+.neon-city::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 45%, #05040d99);
+}
+html.neon-hover, html.neon-hover body { cursor: pointer; }

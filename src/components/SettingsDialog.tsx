@@ -8,7 +8,7 @@ import { inputClass } from './ui/input';
 import { Label } from './ui/label';
 
 // Full class names so Tailwind generates them.
-const SWATCH: Record<Accent, string> = { blue: 'bg-pulse', red: 'bg-signal', purple: 'bg-volt', green: 'bg-hit', orange: 'bg-streak', genshin: 'moon-swatch', kh2: 'kh-swatch' };
+const SWATCH: Record<Accent, string> = { blue: 'bg-pulse', red: 'bg-signal', purple: 'bg-volt', green: 'bg-hit', orange: 'bg-streak', genshin: 'moon-swatch', kh2: 'kh-swatch', neon: 'neon-swatch' };
 
 // Gear in the header: language and accent color, applied immediately and kept in localStorage.
 export default function SettingsDialog({ accent, onAccent }: { accent: Accent; onAccent: (value: Accent) => void }) {

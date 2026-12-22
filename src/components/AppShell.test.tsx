@@ -26,12 +26,12 @@ it('switches from Kingdom Hearts 2 to Genshin without mixing their artwork', asy
   await user.click(screen.getByRole('button', { name: 'Settings' }));
   await user.click(screen.getByRole('radio', { name: 'Kingdom Hearts 2' }));
   expect(getAccent()).toBe('kh2');
-  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/kh2/icon.jpeg');
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/kh2/icon.jpeg');
   expect(document.querySelector('.night-sky')).toBeNull();
   await user.click(screen.getByRole('radio', { name: 'Genshin Impact' }));
   expect(document.querySelector('.kh-sky')).toBeNull();
   expect(document.querySelector('.paimon')).toBeInTheDocument();
-  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/genshin/portrait.webp');
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/genshin/portrait.webp');
 });
 
 it.each(['/', '/singleplayer', '/multiplayer'])('shows the home landscape without the extra Sora on %s', path => {
