@@ -11,6 +11,14 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-22 – Claude – dev-simon (Neon City: Bilder statt 3D)
+- Gemacht: Handys zeigen im Theme Neon City nur noch ein Bild (`public/themes/neon/mobile.webp`) und laden kein 3D. Ein Versuch mit React Three Fiber wurde gebaut und wieder entfernt.
+- Warum: Die 3D-Straße lief bei Simon zu langsam. Neuer Plan: ein Bild pro Szene mit leichten Effekten.
+- Dazu: Bildversion für den PC (`src/themes/neon/PictureCity.tsx`, `picture.css`): 4 Szenen, Neonflackern, Gleiter weichen aus, Silhouetten winken, Wandkarte mit Zoom.
+- Am PC ist die ogl-3D-Stadt der Standard, Klick auf das Mixue-Schild (Easter Egg) führt in die Bildversion und zurück. Läuft 3D unter 25 fps oder fehlt WebGL, übernehmen die Bilder von selbst.
+- 3D-Stadt überarbeitet: gemalte Fassaden mit leuchtenden Fenstern, keine Hochstraße, Karte flach an der Wand, 7 Essensstände, keine Figuren mehr auf der Straße, drei Autodesigns, geparktes Coupé mit Rädern. Die Bar ist neu in 3D modelliert (`city/bar.ts`, Vorlage `bar.png`), ohne Personen.
+- Offene TODOs: Mixue (Name, Logo) vor `main` mit Eder abstimmen. Größere Bilder (jetzt 1344 px breit). Handy echt testen.
+
 ## 2026-12-22 – Claude – dev-simon
 - Gemacht: Neon City auf Straßenhöhe umgebaut: Spieler steht auf nassem Asphalt (Pfützen spiegeln Laternen und Schilder, Regenringe), schaut nach oben zur Hochstraße mit Abzweig (Gleiter fahren und biegen ab, Abschuss = Absturz auf die Straße, brennendes Wrack). Laternen, Strommasten mit Kabelgewirr, Müll, Garküche, Dampf, Getränkeautomat, Mixue-Leuchtschild (Anspielung, kein echtes Logo), Leute auf dem Gehweg. Echte Fenster mit Zimmer (Interior Mapping): eine Bewohnerin wandert von Fenster zu Fenster, schaut dem Cursor nach, winkt; weitere rauchen/telefonieren. Billboard am Turm angeschlagen (steckt nicht mehr drin). Weniger Verkehr. Solo = Einsteigen ins geparkte Auto (Regen + Scheibenwischer), Multiplayer = Schwenk nach links zur VMQ BAR, Rundenstart = gemütliche Lounge ganz innen (Theke, Flaschenregale, Sofa, Arcade-Automaten, Holo-Tisch).
 - Warum: Feedback von Simon zur 3D-Version.

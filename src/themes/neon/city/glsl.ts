@@ -1,9 +1,9 @@
 // Shared GLSL (WebGL2, GLSL 300 es). Fog and palette live here so every mesh sinks into the same haze.
-export const HEAD = /* glsl */ `#version 300 es
+const HEAD = /* glsl */ `#version 300 es
 precision highp float;
 `;
 
-export const COMMON = /* glsl */ `
+const COMMON = /* glsl */ `
 uniform float uTime;
 uniform vec3 cameraPosition;
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -11,9 +11,9 @@ float hash1(float n) { return fract(sin(n) * 43758.5453); }
 vec3 accent(float i) {
   return i < .5 ? vec3(1., .2, .62) : i < 1.5 ? vec3(.25, .88, 1.) : i < 2.5 ? vec3(1., .72, .25) : vec3(.62, .38, 1.);
 }
-// Magenta street haze at the bottom, indigo sky above.
+// Violet street haze at the bottom, night blue above.
 vec3 fogColor(float y) {
-  return mix(mix(vec3(.5, .1, .4), vec3(.26, .07, .36), smoothstep(0., 90., y)), vec3(.05, .04, .15), smoothstep(90., 420., y));
+  return mix(mix(vec3(.17, .1, .24), vec3(.1, .085, .2), smoothstep(0., 90., y)), vec3(.025, .03, .08), smoothstep(90., 420., y));
 }
 float fogAmount(vec3 w) {
   float d = length(w - cameraPosition);
@@ -51,12 +51,14 @@ in vec3 vLocal;
 in vec3 vNormal;
 flat in vec3 vScale;
 flat in vec4 vSeed;
+uniform sampler2D tOld;   // painted facades: rgb = wall, alpha below 1 = window glass
+uniform sampler2D tGlass;
 out vec4 outColor;
 void main() {
   vec3 n = normalize(vNormal);
   float seed = vSeed.x;
   vec3 wall = vec3(.028, .026, .065) * (.75 + .25 * n.x + .1 * n.z);
-  wall += vec3(.32, .04, .26) * smoothstep(120., -260., vWorld.y) * .45; // uplight from the smog
+  wall += vec3(.12, .06, .18) * smoothstep(120., -260., vWorld.y) * .45; // uplight from the smog
   vec3 col = wall;
   float shopSide = abs(n.x) > .5 ? vLocal.z * vScale.z : vLocal.x * vScale.x;
   if (abs(n.y) < .5 && vWorld.y < 5.4) {
@@ -66,8 +68,13 @@ void main() {
     float sh = hash(vec2(sid + fn0.x * 13. + fn0.z * 29., fract(vSeed.x * .31) * 53.));
     float fx = fract(shopSide / 6.);
     float glass = step(.06, fx) * step(fx, .94) * step(.15, vWorld.y) * step(vWorld.y, 4.4);
-    vec3 shop = (sh < .4 ? vec3(1., .72, .45) : sh < .7 ? vec3(.45, .85, 1.) : vec3(1., .35, .75)) * (.5 + .7 * smoothstep(.2, 4.4, vWorld.y));
-    shop *= .55 + .45 * step(.3, fract(fx * 3.));
+    vec3 shop = (sh < .5 ? vec3(1., .66, .36) : sh < .72 ? vec3(.5, .8, .95) : vec3(.95, .4, .75)) * (.22 + .75 * smoothstep(.6, 4.4, vWorld.y));
+    // Shelves full of goods behind the glass, a door frame every third.
+    vec2 item = vec2(floor(shopSide * 4.), floor(vWorld.y * 1.8));
+    float goods = step(.3, fract(vWorld.y * 1.8)) * step(vWorld.y, 3.3);
+    shop *= 1. - goods * (.25 + .6 * hash(item + seed));
+    shop = mix(shop, shop * vec3(hash(item + 1.), hash(item + 2.), hash(item + 3.)) * 2., goods * .5);
+    shop *= .15 + .85 * step(.04, abs(fract(fx * 3.) - .5) * -1. + .5);
     if (sh > .82) shop = vec3(.09, .085, .1) * (.6 + .4 * step(.5, fract(vWorld.y * 6.)));
     vec3 c = mix(vec3(.03, .025, .05), shop, glass);
     c += accent(floor(sh * 4.)) * smoothstep(.12, 0., abs(vWorld.y - 4.75)) * 1.4 * step(.3, sh);
@@ -77,31 +84,30 @@ void main() {
   if (abs(n.y) < .5) {
     float side = shopSide;
     float faceW = abs(n.x) > .5 ? vScale.z : vScale.x;
-    vec2 g = vec2(side, vWorld.y) / vec2(3.1, 3.7);
-    vec2 id = floor(g);
-    vec2 f = fract(g);
-    // Rounded face id: interpolated normals wobble in the last bits and would turn the hash into noise.
     vec3 fn = floor(n + .5);
-    vec2 key = id + vec2(fract(seed * .173) * 97. + fn.x * 13. + fn.z * 29., fract(seed * .31) * 53.);
+    // Old concrete blocks and glass towers; both pictures are cut so that one floor is 3.7 m.
+    float old = step(fract(seed * .37), .55);
+    vec2 tile = mix(vec2(67., 59.2), vec2(35., 33.3), old);
+    vec2 uv = vec2(side, vWorld.y) / tile + vec2(floor(seed * 7.) * .25, 0.);
+    vec4 pic = old > .5 ? texture(tOld, uv) : texture(tGlass, uv);
+    // Which window is this? The old block has eight uneven columns, the glass tower even panes.
+    float u = fract(uv.x) * 1024.;
+    float column = old > .5
+      ? dot(step(vec4(80., 250., 432., 512.), vec4(u)), vec4(1.)) + dot(step(vec3(592., 760., 943.), vec3(u)), vec3(1.))
+      : floor(u / 50.6);
+    vec2 key = vec2(column + floor(uv.x) * 31. + fract(seed * .173) * 97. + fn.x * 13. + fn.z * 29., floor(vWorld.y / 3.7) + fract(seed * .31) * 53.);
     float h = hash(key);
-    float lit = step(h, vSeed.z);
-    float win = step(.14, f.x) * step(f.x, .86) * step(.2, f.y) * step(f.y, .8);
     float tone = hash(key.yx + 7.1);
-    vec3 wc = tone < .5 ? vec3(1., .7, .42) : tone < .88 ? vec3(.42, .78, 1.) : vec3(1., .32, .78);
+    vec3 wc = tone < .68 ? vec3(1., .68, .36) : tone < .93 ? vec3(.5, .78, 1.) : vec3(1., .36, .75);
     float flick = hash(key * 1.7 + 3.) > .985 ? step(.35, fract(uTime * (1.3 + h * 3.) + h * 40.)) : 1.;
-    vec3 lw = wc * lit * flick * (.55 + .9 * hash(key + 3.3));
-    // Whole floors switch on and off slowly, so the towers feel inhabited.
-    lw *= .65 + .35 * step(.5, sin(uTime * .07 + hash(vec2(id.y, key.x)) * 60.));
-    // Close up: mullions, blinds on some windows, light falling off towards the sill.
-    float kind = hash(key + 11.);
-    lw *= mix(1., .35 + .65 * step(.45, fract(f.y * 7.)), step(.6, kind)) * (.75 + .5 * f.y);
-    lw *= 1. - smoothstep(.02, 0., abs(f.x - .5)) * .8 * step(.3, kind);
-    vec3 glass = vec3(.05, .06, .15) + vec3(.2, .05, .2) * smoothstep(80., -200., vWorld.y) * .3;
-    vec2 fw = fwidth(g);
-    float lod = smoothstep(.22, .75, max(fw.x, fw.y));
-    vec3 near = mix(wall, glass + lw, win);
-    vec3 far = mix(wall, glass, .4) + wc * vSeed.z * .4;
-    col = mix(near, far, lod);
+    float on = step(h, vSeed.z * .8) * flick * (.45 + .75 * hash(key + 3.3)) * (.65 + .35 * step(.5, sin(uTime * .07 + hash(key.yx) * 60.)));
+    float glass = clamp((1. - pic.a) * 2., 0., 1.);
+    // Lamps and signs light the wall from below, the sky a little from above.
+    vec3 light = vec3(.36, .36, .56) + vec3(1., .62, .55) * exp(-vWorld.y * .07) + accent(max(vSeed.y, 0.)) * exp(-vWorld.y * .03) * .22;
+    vec3 near = pic.rgb * light * (.75 + .25 * abs(n.x)) + wc * on * glass * (.3 + .8 * fract(vWorld.y / 3.7)) * mix(.5, 1., old);
+    vec2 fw = fwidth(vec2(side, vWorld.y) / vec2(3.1, 3.7));
+    float lod = smoothstep(.3, .9, max(fw.x, fw.y));
+    col = mix(near, wall + wc * vSeed.z * .22, lod);
     if (vSeed.y >= 0.) {
       vec3 a = accent(vSeed.y);
       float by = mod(vWorld.y + seed * 40., vSeed.w * 3.7);
@@ -135,7 +141,7 @@ void main() {
   float y = d.y;
   vec3 col = mix(fogColor(cameraPosition.y - 40.), vec3(.03, .025, .1), smoothstep(-.02, .45, y));
   col = mix(col, fogColor(-200.), smoothstep(-.02, -.35, y));
-  col += vec3(.9, .2, .6) * .18 * exp(-abs(y) * 9.); // horizon glow
+  col += vec3(.45, .25, .6) * .16 * exp(-abs(y) * 9.); // horizon glow
   vec2 s = vec2(atan(d.x, d.z) * 180., y * 260.);
   float star = step(.997, hash(floor(s))) * smoothstep(.05, .3, y);
   col += vec3(.8, .85, 1.) * star * (.4 + .6 * sin(uTime * 2. + hash(floor(s)) * 30.));
@@ -195,6 +201,85 @@ void main() {
 }
 `;
 
+// The bar: procedural materials under nine local lamps (neon tubes, bottle shelves, pendants).
+export const ROOM_FRAG = HEAD + COMMON + /* glsl */ `
+in vec3 vWorld;
+in vec3 vNormal;
+in vec2 vUv;
+uniform vec3 uRoom;
+uniform vec3 uBase;
+uniform float uKind; // 0 matt, 1 brick, 2 polished floor, 3 glossy, 4 metal, 5 planks, 6 glowing
+out vec4 outColor;
+const vec3 LP[9] = vec3[9](vec3(-2.7, 2.4, -2.1), vec3(-2.7, 2.3, -5.8), vec3(-2.7, 2.3, -9.2), vec3(4.6, 2., -5.2), vec3(4.6, 2., -8.1), vec3(4.6, 2., -11.), vec3(2.3, 2.3, -4.2), vec3(2.3, 2.3, -7.4), vec3(2.3, 2.3, -10.2));
+const vec3 LC[9] = vec3[9](vec3(.1, .75, .9), vec3(.1, .75, .9), vec3(.75, .15, .7), vec3(1., .18, .72), vec3(1., .18, .72), vec3(1., .18, .72), vec3(1., .55, .24), vec3(1., .55, .24), vec3(1., .55, .24));
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void main() {
+  vec3 p = vWorld - uRoom;
+  // One tube on the left stutters now and then.
+  float stutter = 1. - .75 * step(.985, hash(vec2(floor(uTime * 11.), 4.)));
+  if (uKind > 5.5) {
+    float cyan = step(uBase.r, .4) * step(-4., -p.z) * step(p.x, -2.);
+    outColor = vec4(uBase * (.94 + .06 * sin(uTime * 7. + p.z)) * mix(1., stutter, cyan * step(p.z, -4.)), 1.);
+    return;
+  }
+  vec3 n = normalize(vNormal);
+  vec3 v = normalize(cameraPosition - vWorld);
+  if (dot(n, v) < 0.) n = -n;
+  vec3 base = uBase;
+  float gloss = uKind > 2.5 && uKind < 4.5 ? 1. : .12;
+  if (uKind > .5 && uKind < 1.5) {
+    vec2 q = vec2(p.z / .26, p.y / .085);
+    float row = floor(q.y);
+    q.x += .5 * mod(row, 2.);
+    vec2 id = vec2(floor(q.x), row), f = fract(q);
+    vec2 e = min(f, 1. - f) * vec2(.26, .085);
+    float fw = fwidth(p.y) + fwidth(p.z);
+    float mortar = smoothstep(.009 + fw, .003, min(e.x, e.y)) * smoothstep(.06, .01, fw);
+    base *= .55 + .8 * hash(id) + .25 * noise(p.zy * 30.);
+    base = mix(base, vec3(.055, .05, .055), mortar * .8);
+    // Each brick leans a little, so grazing neon picks them out one by one.
+    n = normalize(n + vec3(0., (f.y - .5) * .5 + (hash(id + 3.) - .5) * .25, (f.x - .5) * .2 + (hash(id + 7.) - .5) * .25) * smoothstep(.08, .01, fw));
+  } else if (uKind > 1.5 && uKind < 2.5) {
+    base *= .6 + .5 * noise(p.xz * 1.7) + .25 * noise(p.xz * 9.);
+  } else if (uKind > 4.5) {
+    float plank = floor(p.x / .32);
+    base *= (.6 + .6 * hash(vec2(plank, 2.))) * (.8 + .3 * noise(vec2(p.x * 40., p.z * 1.5))) * smoothstep(0., .03, abs(fract(p.x / .32) - .5) * -1. + .5);
+  } else if (uKind > 3.5) {
+    base *= .8 + .35 * noise(p.zy * vec2(3., 14.) + p.x * 5.);
+  }
+  vec3 col = base * vec3(.3, .27, .4);
+  // The light strip under the counter's edge washes down its front.
+  float front = step(2.3, p.x) * step(p.x, 5.2) * step(p.y, 1.02) * step(p.z, -3.3) * step(abs(n.y), .5);
+  if (uKind > 3.5 && uKind < 4.5) col += (base + .05) * vec3(1.5, .82, .34) * front * exp((p.y - 1.02) * 3.2) * 2.2;
+  if (uKind > 1.5 && uKind < 2.5) col += vec3(1., .5, .2) * .05 * exp(-abs(p.x - 2.1) * 2.) * step(p.z, -3.);
+  vec3 r = reflect(-v, n);
+  float polish = .35 + .65 * noise(p.xz * 1.1 + 4.);
+  for (int i = 0; i < 9; i++) {
+    vec3 c = LC[i] * (i == 1 ? stutter : 1.);
+    vec3 l = LP[i] - p;
+    float d2 = dot(l, l);
+    l = normalize(l);
+    float spec = pow(max(dot(r, l), 0.), uKind > 3.5 ? 14. : 28.);
+    col += base * c * (max(dot(n, l), 0.) * .8 + .2) * 6. / (1. + d2 * .7);
+    col += c * spec * gloss * (uKind > 3.5 ? base * 2.4 + .04 : vec3(.3)) * 2. / (1. + d2 * .12);
+    if (uKind > 1.5 && uKind < 2.5) {
+      // Long soft reflections of every lamp on the polished concrete.
+      vec3 m = normalize(vec3(LP[i].x, -LP[i].y, LP[i].z) + uRoom - cameraPosition);
+      float dx = -v.x * m.z + v.z * m.x, dy = -v.y - m.y;
+      col += c * (exp(-dx * dx * 420. - dy * dy * 16.) + .35 * exp(-dx * dx * 60. - dy * dy * 9.)) * polish * .8;
+    }
+  }
+  float fres = pow(1. - max(dot(n, v), 0.), 4.);
+  col += mix(vec3(.1, .4, .5), vec3(.5, .12, .38), smoothstep(-2., 3.5, p.x)) * fres * (gloss * .16 + (uKind > 1.5 && uKind < 2.5 ? .12 : 0.));
+  col = mix(col, vec3(.05, .025, .07), 1. - exp(-max(0., -p.z - 2.) * .035)); // a little smoke towards the back
+  outColor = vec4(col / (1. + col * .35), 1.);
+}
+`;
+
 // Free glow points (car lights, sparks, roof beacons). aBlink.x = frequency (0 = steady).
 export const GLOW_VERT = HEAD + /* glsl */ `
 in vec2 corner;
@@ -230,14 +315,11 @@ in vec2 uv;
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
-uniform mat3 normalMatrix;
 out vec3 vWorld;
 out vec3 vNormal;
 out vec2 vUv;
-out vec3 vLocal;
 void main() {
   vUv = uv;
-  vLocal = position;
   vec4 w = modelMatrix * vec4(position, 1.);
   vWorld = w.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
@@ -249,7 +331,6 @@ export const LIT_FRAG = HEAD + COMMON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
-in vec3 vLocal;
 uniform vec3 uBase;
 uniform vec3 uEmissive;
 uniform float uMode; // 0 plain, 1 edge glow, 2 LED panel, 3 light strip, 4 glass, 5 road, 6 dial, 7 blinker
@@ -269,17 +350,18 @@ void main() {
     outColor = vec4(c + vec3(.01, .01, .03), 1.);
     return;
   }
-  if (uMode > 6.5) {
+  if (uMode > 6.5 && uMode < 7.5) {
     float on = step(.5, fract(uTime * uBlink.x + uBlink.y));
     outColor = vec4(uEmissive * (.15 + on * 2.), 1.);
     return;
   }
   vec3 n = normalize(vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
+  if (dot(n, v) < 0.) n = -n; // undersides are not all rim light
   float key1 = max(dot(n, normalize(vec3(-.6, .4, .5))), 0.);
   float key2 = max(dot(n, normalize(vec3(.7, .2, .4))), 0.);
   float rim = pow(1. - max(dot(n, v), 0.), 3.);
-  vec3 col = uBase * (.25 + key1 * vec3(1., .35, .8) * .8 + key2 * vec3(.35, .85, 1.) * .7) + rim * vec3(.9, .3, .9) * .35;
+  vec3 col = uBase * (.25 + key1 * vec3(1., .35, .8) * .8 + key2 * vec3(.35, .85, 1.) * .7) + rim * vec3(.55, .4, .9) * .35;
   if (uMode > .5 && uMode < 1.5) {
     float e = max(smoothstep(.42, .5, abs(vUv.x - .5)), smoothstep(.4, .5, abs(vUv.y - .5)));
     col += uEmissive * e * 1.6;
@@ -293,8 +375,13 @@ void main() {
   } else if (uMode < 3.5 && uMode > 2.5) {
     float run = .5 + .5 * sin(vUv.x * 30. - uTime * 5.);
     col += uEmissive * (.6 + run * .9);
-  } else if (uMode < 4.5 && uMode > 3.5) {
-    col = vec3(.04, .08, .16) + rim * uEmissive * .8;
+  } else if (uMode > 7.5 || (uMode < 4.5 && uMode > 3.5)) {
+    // Paint and car glass mirror the street: pink signs left, cyan right, a warm lamp line, dark above.
+    vec3 r = reflect(-v, n);
+    float low = exp(-abs(r.y - .12) * 5.);
+    vec3 street = vec3(1., .3, .7) * smoothstep(.1, .9, -r.x) + vec3(.25, .75, 1.) * smoothstep(.1, .9, r.x) + vec3(.8, .55, .6) * smoothstep(.8, 1., abs(r.z)) * .3;
+    float shine = uMode > 7.5 ? .16 : .28;
+    col = (uMode > 7.5 ? uBase * (.5 + .5 * n.y) : vec3(.012, .016, .03)) + street * low * (shine + .5 * rim) + vec3(.1, .1, .2) * smoothstep(.3, 1., r.y) * .5;
   } else if (uMode > 4.5) {
     float edge = smoothstep(.44, .48, abs(vUv.y - .5));
     float dash = step(.5, fract(vUv.x * 40.)) * smoothstep(.03, .0, abs(vUv.y - .5));
@@ -363,7 +450,6 @@ export const BILLBOARD_FRAG = HEAD + COMMON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
-in vec3 vLocal;
 uniform sampler2D tMap;
 uniform vec2 uPins[4];
 uniform float uSel;
@@ -394,7 +480,7 @@ void main() {
 `;
 
 // People: one signed-distance silhouette (feet at y = 0, metres). pose 0 idle, 1 smoking, 2 phone.
-export const PERSON = /* glsl */ `
+const PERSON = /* glsl */ `
 float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
 float smin(float a, float b, float k) { float h = clamp(.5 + .5 * (b - a) / k, 0., 1.); return mix(b, a, h) - k * h * (1. - h); }
 float person(vec2 p, vec2 look, float wave, float pose, float t, out vec3 glow) {
@@ -425,43 +511,13 @@ float person(vec2 p, vec2 look, float wave, float pose, float t, out vec3 glow) 
   d = smin(d, seg(p, shR, el) - .055, .04);
   d = min(d, seg(p, el, hd) - .045);
   d = min(d, length(p - hd) - .05);
-  vec2 eye = head + vec2(look.x * .022, -.005 + look.y * .012);
-  float eyes = exp(-pow(length((p - eye - vec2(.035, 0.)) / vec2(1., 1.6)), 2.) * 9000.) + exp(-pow(length((p - eye + vec2(.035, 0.)) / vec2(1., 1.6)), 2.) * 9000.);
-  glow = vec3(.35, .95, 1.) * eyes * 3.;
+  glow = vec3(0.);
   if (pose > .5 && pose < 1.5) {
     float ember = .6 + .4 * sin(t * 3.) * sin(t * 1.7);
     glow += vec3(1., .45, .1) * exp(-dot(p - hdL - vec2(-.03, .02), p - hdL - vec2(-.03, .02)) * 4000.) * 4. * ember;
   }
   if (pose > 1.5) glow += vec3(.3, .7, 1.) * exp(-dot(p - hdL, p - hdL) * 300.) * 1.2;
   return d;
-}
-`;
-
-// Street people and lounge players: transparent quad, dark body, coloured rim light.
-export const FIGURE_FRAG = HEAD + COMMON + PERSON + /* glsl */ `
-in vec3 vWorld;
-in vec3 vNormal;
-in vec2 vUv;
-in vec3 vLocal;
-uniform vec2 uSize;
-uniform vec2 uLook;
-uniform float uWave;
-uniform float uPose;
-uniform float uSeed;
-uniform vec3 uRim;
-out vec4 outColor;
-void main() {
-  vec2 p = (vUv - vec2(.5, 0.)) * uSize;
-  vec3 g;
-  float d = person(p, uLook, uWave, uPose, uTime + uSeed * 10., g);
-  float inside = smoothstep(.004, -.004, d);
-  float rimL = exp(-abs(d) * 70.) * step(p.x, 0.);
-  float rimR = exp(-abs(d) * 70.) * step(0., p.x);
-  vec3 body = vec3(.018, .014, .03) + vec3(.05, .03, .08) * smoothstep(.7, 1.6, p.y);
-  vec3 c = body * inside + g * inside + uRim * rimL * 1.6 + vec3(.3, .85, 1.) * rimR * 1.2;
-  float alpha = max(inside, clamp(max(rimL, rimR) * 1.5, 0., 1.));
-  if (alpha < .01) discard;
-  outColor = vec4(c, alpha);
 }
 `;
 
@@ -490,7 +546,6 @@ in vec3 vCamL;
 in vec3 vWorld;
 uniform vec2 uHalf;
 uniform vec3 uLight;
-uniform vec3 uRim;
 uniform vec2 uLook;
 uniform float uFigX;
 uniform float uFigOn;
@@ -527,8 +582,7 @@ void main() {
   if (uFigOn > .5 && tf < t && abs(fh.x) < W) {
     vec3 g;
     float d = person(vec2(fh.x - uFigX, fh.y - yF), uLook, uWave, uPose, uTime + uSeed * 10., g);
-    float inside = smoothstep(.006, -.006, d);
-    col = mix(col, vec3(.02, .016, .03) + g, inside) + uRim * exp(-abs(d) * 60.) * .8;
+    col = mix(col, vec3(.022, .016, .02) + g, smoothstep(.02, -.02, d));
   }
   if (hash1(uSeed * 13.) > .5) {
     float cx = hash1(uSeed * 5.) > .5 ? 1. : -1.;
@@ -550,7 +604,6 @@ export const GROUND_FRAG = HEAD + COMMON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
-in vec3 vLocal;
 uniform vec3 uLP[16];
 uniform vec3 uLC[16];
 out vec4 outColor;
@@ -642,7 +695,6 @@ export const GLASS_FRAG = HEAD + COMMON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
-in vec3 vLocal;
 out vec4 outColor;
 void main() {
   vec2 uv = vUv;
@@ -697,7 +749,6 @@ export const AD_FRAG = HEAD + COMMON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
-in vec3 vLocal;
 uniform vec3 uA;
 uniform vec3 uB;
 uniform float uSeed;
@@ -725,37 +776,38 @@ export const HUD_FRAG = HEAD + COMMON + /* glsl */ `
 in vec3 vWorld;
 in vec3 vNormal;
 in vec2 vUv;
-in vec3 vLocal;
-uniform float uKind; // 0 windscreen, 1 table rings
 out vec4 outColor;
 void main() {
   vec2 uv = vUv;
   vec3 cy = vec3(.3, .9, 1.);
   vec3 c = vec3(0.);
-  if (uKind < .5) {
-    float hz = smoothstep(.006, 0., abs(uv.y - .55)) * step(.08, abs(uv.x - .5));
-    float ticks = smoothstep(.004, 0., abs(fract(uv.x * 24. + uTime * .25) - .5) - .47) * step(abs(uv.y - .55), .03);
-    vec2 q = abs(uv - vec2(.5, .55)) * vec2(1., 2.2);
-    float br = step(max(q.x, q.y), .07) * step(.06, max(q.x, q.y)) * step(.035, min(q.x, q.y));
-    float chev = 0.;
-    for (int i = 0; i < 3; i++) {
-      float y = .14 + float(i) * .06 - fract(uTime * .8) * .06;
-      chev += smoothstep(.008, 0., abs(uv.y - y - abs(uv.x - .5) * .5)) * step(abs(uv.x - .5), .06);
-    }
-    float bar = step(.04, uv.x) * step(uv.x, .055) * step(.2, uv.y) * step(uv.y, .2 + .5 * (.6 + .2 * sin(uTime * .9)));
-    c = cy * (hz + ticks * .7 + br * 1.4 + chev * .8 + bar * .9);
-    c += vec3(1., .7, .2) * step(.92, uv.x) * step(uv.x, .935) * step(.45, uv.y) * step(uv.y, .5) * step(.5, fract(uTime * 1.5));
-  } else {
-    vec2 q = uv - .5;
-    float r = length(q);
-    float a = atan(q.y, q.x);
-    for (int i = 0; i < 4; i++) {
-      float rr = .12 + float(i) * .09;
-      float seg = step(.35, fract(a / 6.2832 * (3. + float(i)) + uTime * (.1 + float(i) * .05) * (mod(float(i), 2.) * 2. - 1.)));
-      c += mix(cy, vec3(1., .3, .8), float(i) / 3.) * smoothstep(.008, 0., abs(r - rr)) * seg;
-    }
-    c += cy * smoothstep(.1, 0., r) * .4;
+  float hz = smoothstep(.006, 0., abs(uv.y - .55)) * step(.08, abs(uv.x - .5));
+  float ticks = smoothstep(.004, 0., abs(fract(uv.x * 24. + uTime * .25) - .5) - .47) * step(abs(uv.y - .55), .03);
+  vec2 q = abs(uv - vec2(.5, .55)) * vec2(1., 2.2);
+  float br = step(max(q.x, q.y), .07) * step(.06, max(q.x, q.y)) * step(.035, min(q.x, q.y));
+  float chev = 0.;
+  for (int i = 0; i < 3; i++) {
+    float y = .14 + float(i) * .06 - fract(uTime * .8) * .06;
+    chev += smoothstep(.008, 0., abs(uv.y - y - abs(uv.x - .5) * .5)) * step(abs(uv.x - .5), .06);
   }
+  float bar = step(.04, uv.x) * step(uv.x, .055) * step(.2, uv.y) * step(uv.y, .2 + .5 * (.6 + .2 * sin(uTime * .9)));
+  c = cy * (hz + ticks * .7 + br * 1.4 + chev * .8 + bar * .9);
+  c += vec3(1., .7, .2) * step(.92, uv.x) * step(uv.x, .935) * step(.45, uv.y) * step(uv.y, .5) * step(.5, fract(uTime * 1.5));
   outColor = vec4(c, 1.);
+}
+`;
+
+// A picture on a lit white panel (the Mixue shop sign).
+export const PANEL_FRAG = HEAD + COMMON + /* glsl */ `
+in vec3 vWorld;
+in vec3 vNormal;
+in vec2 vUv;
+uniform sampler2D tLogo;
+out vec4 outColor;
+void main() {
+  vec2 uv = (vUv - .5) * vec2(1.62, 1.06) + .5;
+  vec4 t = texture(tLogo, uv) * step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
+  vec2 e = min(vUv, 1. - vUv) * vec2(8.4, 1.8);
+  outColor = vec4(applyFog(mix(vec3(.93, .95, 1.), t.rgb, t.a) * (.72 + .28 * smoothstep(0., .3, min(e.x, e.y))), vWorld), 1.);
 }
 `;
