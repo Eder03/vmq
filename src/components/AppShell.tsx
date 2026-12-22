@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { getAccent, setAccent } from '../lib/accent';
 import { KingdomSky } from './KingdomSky';
@@ -18,10 +18,25 @@ export default function AppShell() {
   const [accent, setScheme] = useState(getAccent);
   const kingdom = accent === 'kh2';
   const night = accent === 'genshin';
+  const [buttonSound, setButtonSound] = useState(() => localStorage.getItem('kh2ButtonSound') !== 'off');
+  const sound = useRef<HTMLAudioElement>(null);
+
+  function playButtonSound(event: React.MouseEvent) {
+    const audio = sound.current;
+    if (!audio || !(event.target instanceof Element)) return;
+    const button = event.target.closest('button, a[href], [role="button"]');
+    if (!button || button.matches(':disabled, [aria-disabled="true"]')) return;
+    audio.currentTime = 0;
+    // Rapid clicks can interrupt a pending play request.
+    void audio.play().catch(() => {});
+  }
+
   const [theme, setTheme] = useState(getTheme);
 
   return (
-    <div className="isolate flex min-h-dvh flex-col">
+    <div className="isolate flex min-h-dvh flex-col" onClickCapture={playButtonSound}>
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption -- Decorative click sound without speech. */}
+      {kingdom && buttonSound && <audio ref={sound} src="/kh2/kh_select.mp3" preload="auto" />}
       {kingdom ? <KingdomSky path={pathname} /> : night ? <NightSky path={pathname} /> : <MusicBackdrop />}
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
@@ -41,7 +56,15 @@ export default function AppShell() {
             aria-label={theme === 'dark' ? t('nav.lightMode') : t('nav.darkMode')}
             className={buttonVariants({ variant: 'ghost', size: 'icon' })}
           />}
-          <SettingsDialog accent={accent} onAccent={a => { setAccent(a); setScheme(a); }} />
+          <SettingsDialog
+            accent={accent}
+            onAccent={a => { setAccent(a); setScheme(a); }}
+            buttonSound={buttonSound}
+            onButtonSound={enabled => {
+              localStorage.setItem('kh2ButtonSound', enabled ? 'on' : 'off');
+              setButtonSound(enabled);
+            }}
+          />
           {/* shortcut: profile is a placeholder until login exists (F18/F19). */}
           <Button variant="ghost" size="icon" disabled aria-label={t('nav.profile')} title={t('nav.profileSoon')}>
             {kingdom ? <img src="/kh2/icon.jpeg" alt="" className="size-10 rounded-full" /> : night ? <img src="/genshin/portrait.webp" alt="" className="size-8 rounded-full bg-surface-raised" /> : <span className="relative block" aria-hidden>

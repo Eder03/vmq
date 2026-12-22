@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-22 – Codex – dev-eder
+- KH2 spielt kh_select.mp3 bei Button- und Linkklicks. Button-Sound ist standardmäßig aktiv und lokal abschaltbar. Dialog, Navigation und Lobby-Buttons im Browser geprüft.
+
+## 2026-12-22 – Codex – dev-eder
 - KH2 markiert gewählte Plattformen und Genres dauerhaft rot. Hover bleibt bei ungewählten Optionen hellblau. Browser-Test für An- und Abwahl ergänzt. Keine offenen Punkte.
 
 ## 2026-12-21 – Codex – dev-eder
