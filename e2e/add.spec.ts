@@ -54,7 +54,7 @@ test('KH2 keeps selected platforms and genres highlighted after the pointer leav
 test('KH2 keeps platform and genre toggles silent while other buttons play', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('accent', 'kh2'));
   await page.goto('/addgame');
-  const audio = page.locator('audio[src="/kh2/kh_select1.m4a"]');
+  const audio = page.locator('audio[src="/kh2/kh_select_cut.mp3"]');
   await audio.evaluate(el => {
     (el as HTMLAudioElement).play = async () => { el.setAttribute('data-played', 'yes'); };
   });

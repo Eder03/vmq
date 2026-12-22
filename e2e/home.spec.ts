@@ -13,7 +13,7 @@ test('KH2 button sound follows navigation, dialog clicks and the saved preferenc
   await settings.click();
   await page.getByText('Kingdom Hearts 2').click();
   await expect(sound).toBeChecked();
-  const audio = page.locator('audio[src="/kh2/kh_select1.m4a"]');
+  const audio = page.locator('audio[src="/kh2/kh_select_cut.mp3"]');
   await audio.evaluate(el => el.addEventListener('playing', () => {
     el.setAttribute('data-played', 'yes');
   }));

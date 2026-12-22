@@ -36,7 +36,7 @@ export default function AppShell() {
   return (
     <div className="isolate flex min-h-dvh flex-col" onClickCapture={playButtonSound}>
       {/* eslint-disable-next-line jsx-a11y/media-has-caption -- Decorative click sound without speech. */}
-      {kingdom && buttonSound && <audio ref={sound} src="/kh2/kh_select1.m4a" preload="auto" />}
+      {kingdom && buttonSound && <audio ref={sound} src="/kh2/kh_select_cut.mp3" preload="auto" />}
       {kingdom ? <KingdomSky path={pathname} /> : night ? <NightSky path={pathname} /> : <MusicBackdrop />}
       <header className="flex h-14 items-center justify-between gap-4 border-b border-line bg-abyss px-4 md:px-8">
         <Link to="/" className="flex items-center gap-2 rounded-sm font-display text-title font-extrabold tracking-[-0.02em] text-ink" aria-label={t('nav.home')}>
