@@ -397,7 +397,7 @@ Das optionale Nachtmotiv unter Einstellungen → Farbschema zeigt Paimon links n
 
 Die Auswahl liegt im vorhandenen Schlüssel `accent` als `genshin`. Das Nachtmotiv überschreibt die Darstellung über `html[data-accent="genshin"]`, ohne die gespeicherte Hell-Dunkel-Präferenz zu ändern. Eine andere Akzentfarbe stellt diese wieder her. Beim Vorbeifahren mit der Maus weichen Sterne kurz aus. Reduzierte Bewegung deaktiviert beide Effekte.
 
-Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpanorama.zip`. Die UI orientiert sich an [Interface In Game](https://interfaceingame.com/games/genshin-impact-mobile/). Cinzel wird lokal mit SIL Open Font License ausgeliefert, siehe `public/genshin/OFL.txt`. Vor einer Veröffentlichung die Nutzungsrechte der Bilder prüfen.
+Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpanorama.zip`. Die UI orientiert sich an [Interface In Game](https://interfaceingame.com/games/genshin-impact-mobile/). Cinzel wird lokal mit SIL Open Font License ausgeliefert, siehe `public/themes/genshin/OFL.txt`. Vor einer Veröffentlichung die Nutzungsrechte der Bilder prüfen.
 
 ## Kingdom Hearts 2
 

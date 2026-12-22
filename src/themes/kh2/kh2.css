@@ -15,10 +15,10 @@
   z-index: -1;
 }
 .kh-sky.town {
-  background: linear-gradient(#170e203b, #0b081b80), url('/kh2/town.jpg') 56% center / cover;
+  background: linear-gradient(#170e203b, #0b081b80), url('/themes/kh2/town.jpg') 56% center / cover;
 }
 .kh-sky.twilight {
-  background: linear-gradient(#05153a22, #06163808 52%, #10093a65), url('/kh2/twilight.webp') center / cover;
+  background: linear-gradient(#05153a22, #06163808 52%, #10093a65), url('/themes/kh2/twilight.webp') center / cover;
 }
 .kh-trail {
   position: fixed;
@@ -149,7 +149,7 @@ html[data-accent="kh2"] {
       left: -29px;
       width: 46px;
       height: 31px;
-      background: url('/kh2/hand.svg') center / contain no-repeat;
+      background: url('/themes/kh2/hand.svg') center / contain no-repeat;
       filter: drop-shadow(1px 2px 2px #000);
       pointer-events: none;
     }

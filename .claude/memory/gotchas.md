@@ -2,6 +2,9 @@
 
 Fallen, in die wir (oder Claude) schon getappt sind. Neueste oben, eine bis zwei Zeilen pro Punkt.
 
+- **Per-Instanz-Werte in GLSL `flat` übergeben.** Interpolierte Instanz-Attribute schwanken in den letzten Bits; ein Hash darauf erzeugt Pixelrauschen (Neon-City-Fenster). (21.12.2026)
+- **Subagent-Worktrees starten auf `main`, nicht auf dem aktuellen Branch.** Im Brief den Basis-Commit nennen und `git reset --hard <commit>` verlangen, sonst landen `main`-Merges in der History. (20.12.2026)
+- **React-Bits-Komponenten füllen ihr Elternelement (`h-full w-full`).** Ohne Box mit fester Größe sind sie 0 px hoch und unsichtbar. (20.12.2026)
 - **Windows Smart App Control blockiert unsignierte `mongod`-Binaries** (z. B. 8.3.16 von `mongodb-memory-server`, Fehler `spawn UNKNOWN`). Vor jeder Installation oder jedem Download den User fragen, er gibt sie frei. Ob 7.0.14 läuft, ist ungeprüft. (20.12.2026)
 - **Ohne `"type": "module"` lädt Playwright `.ts` als CommonJS, dann wirft `import.meta`.** Seit Vite ist der Root ESM, in `e2e/` deshalb `import.meta.dirname`. (20.12.2026)
 - **Vercel baut mit `CI=true`, dann macht `react-scripts build` jede ESLint-Warnung zum Fehler.** Darum scheitert das Deployment seit 4.10. Lokal nachstellen: `CI=true npm run build`. (20.12.2026)

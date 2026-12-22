@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-22 – Codex – dev-eder
+- main integriert. KH2-Auswahl und Klicksound in die neue Theme-Struktur übernommen. Beide Verlaufsblöcke behalten.
+
+## 2026-12-22 – Codex – dev-eder
 - KH2-Klicksound durch die neue MP3 ersetzt. Build und drei Browser-Tests erfolgreich.
 
 ## 2026-12-22 – Codex – dev-eder
@@ -25,6 +28,26 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ## 2026-12-22 – Codex – dev-eder
 - KH2 markiert gewählte Plattformen und Genres dauerhaft rot. Hover bleibt bei ungewählten Optionen hellblau. Browser-Test für An- und Abwahl ergänzt. Keine offenen Punkte.
+
+## 2026-12-22 – Claude – dev-simon
+- Gemacht: Neon City auf Straßenhöhe umgebaut: Spieler steht auf nassem Asphalt (Pfützen spiegeln Laternen und Schilder, Regenringe), schaut nach oben zur Hochstraße mit Abzweig (Gleiter fahren und biegen ab, Abschuss = Absturz auf die Straße, brennendes Wrack). Laternen, Strommasten mit Kabelgewirr, Müll, Garküche, Dampf, Getränkeautomat, Mixue-Leuchtschild (Anspielung, kein echtes Logo), Leute auf dem Gehweg. Echte Fenster mit Zimmer (Interior Mapping): eine Bewohnerin wandert von Fenster zu Fenster, schaut dem Cursor nach, winkt; weitere rauchen/telefonieren. Billboard am Turm angeschlagen (steckt nicht mehr drin). Weniger Verkehr. Solo = Einsteigen ins geparkte Auto (Regen + Scheibenwischer), Multiplayer = Schwenk nach links zur VMQ BAR, Rundenstart = gemütliche Lounge ganz innen (Theke, Flaschenregale, Sofa, Arcade-Automaten, Holo-Tisch).
+- Warum: Feedback von Simon zur 3D-Version.
+- Offene TODOs: Echt-GPU-Test, ggf. Figuren als GLB (Mixamo), Mixue vor Veröffentlichung ersetzen.
+
+## 2026-12-21 – Claude – dev-simon
+- Gemacht: Neon City von SVG-Ebenen auf eine echte **WebGL-Stadt mit ogl** umgebaut (`src/themes/neon/city/`, lazy Chunk ~20 KB gzip). Hunderte gestufte Türme mit Shader-Fenstern (Sprossen, Jalousien, Flackern), Neonbänder, Höhen-Smog in Magenta, Himmels-Fahrspuren (Coruscant), Huangjuewan-Rampen, Brücken, Monorail, Regen, Neonschilder aus Canvas-Atlas (重庆, 夜市 …), schräges Holo-Map-Billboard über Chongqing mit klickbaren Pins, Fensterfigur (Augen folgen, winkt), abschießbare Gleiter mit Funken. Szenen: Straße, Cockpit (Armaturen, Blinker, HUD), Arcade-Eingang, Raum mit Holo-Tisch und zwei Spielern. Kamera schaut mit der Maus um Ecken. Touch = Light, Reduced Motion = Standbild.
+- Warum: Simon fand die 2D-Version zu flach; Recherche zu Chongqing, Coruscant und Blade Runner per zwei Sub-Agents.
+- Offene TODOs: Echt-GPU-Test (Laptop-iGPU, Handy), Feintuning Farben/Komposition nach Simons Feedback, PNG-Figuren optional.
+
+## 2026-12-21 – Claude – dev-simon
+- Gemacht: Themes nach `src/themes/<name>/` + `public/themes/<name>/` umgezogen, AppShell liest Backdrop/Logo/Avatar aus `THEMES` (Registry). Neues Theme **Neon City** (Cyberpunk) mit Platzhalter-SVGs: 4 Szenen (Straße, Cockpit/Solo, Haus/MP-Lobby, Raum/MP-Runde) mit Zoom-Übergang, Maus-Parallax, abschießbare fliegende Autos, Fenster-Figur (Augen folgen, winkt), Holo-Map mit Pins, glitchende Neonschilder. Touch = Light-Variante.
+- Warum: Simon will eigene, interaktive Themes (Grill-Session, Plan in `.claude/plans/ultra-quirky-key-…md`).
+- Offene TODOs: Finale Assets von Simon (Liste im Plan bzw. session-context), Handy echt testen, danach Theme „Jungle Temple“ im selben Muster.
+
+## 2026-12-21 – Claude – dev-simon
+- Gemacht: Handy-Leiste in einer Zeile (Back nur Pfeil, kurze Add-Labels unter 640 px), Solo mit Lautstärkeregler und Video statt Timer, `main` in `dev-simon` gemergt (Header-Konflikt mit Eders Stand gelöst). PR #13 nach `dev`.
+- Warum: Befunde vom Handy-Test; `dev` lag hinter `main`, weil Eders PRs direkt nach `main` gingen.
+- Offene TODOs: Handy-Ansicht mit Eders Header und Themes prüfen, Test mit zwei Geräten.
 
 ## 2026-12-21 – Codex – dev-eder
 - Statisches VMQ-Logo und kompakte Kopfzeile für normale Farbschemas wiederhergestellt. Test für die Wortmarke ergänzt.

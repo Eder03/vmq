@@ -63,6 +63,12 @@ export default function Multiplayer() {
     timers.current.push(setTimeout(() => setGainIds((ids) => ids.filter((id) => !gained.includes(id))), 1500));
   }, []);
 
+  // Themed backdrops (Neon City) switch scene when the player sits down at the table.
+  useEffect(() => {
+    document.documentElement.dataset.mpStep = step;
+    return () => { delete document.documentElement.dataset.mpStep; };
+  }, [step]);
+
   useEffect(() => {
     let alive = true;
     axios.get<{ game: string }[]>(`${API_URL}/getGames`).then((res) => alive && setOptions(res.data.map((g) => g.game))).catch(() => undefined);

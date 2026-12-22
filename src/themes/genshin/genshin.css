@@ -1,6 +1,6 @@
 @font-face {
   font-family: Cinzel;
-  src: url('/genshin/cinzel.ttf') format('truetype');
+  src: url('/themes/genshin/cinzel.ttf') format('truetype');
   font-weight: 400 900;
   font-display: swap;
 }
@@ -8,7 +8,7 @@
 /* The scheme picker is visible before the night theme is selected. */
 [data-scheme="genshin"] {
   color: #ffe6ad;
-  background: linear-gradient(110deg, #13223bde, #25477fcc), url('/genshin/sky.jpg') center / cover;
+  background: linear-gradient(110deg, #13223bde, #25477fcc), url('/themes/genshin/sky.jpg') center / cover;
   border-color: #bca57b;
 }
 [data-scheme="genshin"]:has(:checked) { box-shadow: inset 0 0 0 2px #f7d999; }
@@ -119,10 +119,10 @@ html[data-accent="genshin"] {
   pointer-events: none;
   z-index: -1;
   overflow: hidden;
-  background: linear-gradient(#07173155, #0c1a34b5), url('/genshin/sky.jpg') center / cover;
+  background: linear-gradient(#07173155, #0c1a34b5), url('/themes/genshin/sky.jpg') center / cover;
 }
 .night-sky.city {
-  background: linear-gradient(#07173844, #06153738 32%, #07183688 88%, #051330ef), url('/genshin/city.png') center 40% / cover;
+  background: linear-gradient(#07173844, #06153738 32%, #07183688 88%, #051330ef), url('/themes/genshin/city.png') center 40% / cover;
 }
 .night-sky.city::before {
   content: '';
@@ -143,7 +143,7 @@ html[data-accent="genshin"] {
 }
 @keyframes shimmer { from { opacity: .18; } to { opacity: 1; } }
 .night-sky.panorama {
-  background: linear-gradient(#07173120, #08142833), url('/genshin/panorama.jpg') center / cover;
+  background: linear-gradient(#07173120, #08142833), url('/themes/genshin/panorama.jpg') center / cover;
 }
 .paimon {
   position: absolute;
