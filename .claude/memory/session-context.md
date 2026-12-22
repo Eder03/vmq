@@ -12,7 +12,8 @@
   - Headless-Screenshots laufen per SwiftShader mit wenigen FPS: Übergänge brauchen dort ~10 s.
 
 ## Nächste Schritte
-- PR #15 (`dev-simon` → `dev`): Theme-Umzug + Neon City (WebGL).
+- PR #15 ist in `dev` gemergt (22.12.): Theme-Umzug + Neon City (WebGL, Straßenhöhe).
+- In `inbox/` liegen 12 Referenzbilder von Simon (main-street, car-inside, entrance, room-bar je 1–3): ansehen, Szenen daran ausrichten, danach einordnen.
 - Neon City am echten Handy prüfen; Assets einbauen sobald da.
 - Danach Theme „Jungle Temple“ (Vögel, Blätter, Frosch/Affe, Glühwürmchen) im selben Muster.
 - Offen von vorher: Test mit zwei Geräten, React-Bits-Lizenz, Dependabot/electron.
