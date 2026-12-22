@@ -1,12 +1,11 @@
 import { Geometry, Mesh, Plane, Program, Sphere, Cylinder, type OGLRenderingContext } from 'ogl';
 import * as G from './glsl';
 import { carBody } from './cars';
-import { box, figure, hCell, lit, type Glow, type Sign } from './props';
-import { additive, bridge, L, mixV, quad, ribbon, rng, ROADS, type Ctx, type Vec } from './world';
+import { box, hCell, lit, type Glow, type Sign } from './props';
+import { additive, bridge, mixV, quad, ribbon, type Ctx, type Vec } from './world';
+import { rng } from './pick';
 
 export type Light = { p: Vec; c: Vec };
-const STREET_CAM: Vec = [.5, 1.7, 40];
-const faceCam = (x: number, z: number) => Math.atan2(STREET_CAM[0] - x, STREET_CAM[2] - z);
 
 // --- Ground -----------------------------------------------------------------------------------
 export function buildGround(ctx: Ctx, lights: Light[]) {
@@ -20,23 +19,8 @@ export function buildGround(ctx: Ctx, lights: Light[]) {
   mesh.setParent(ctx.scene);
 }
 
-// --- Elevated roads, pillars, far bridges, monorail --------------------------------------------
-export function buildRoadNet(ctx: Ctx, program: Program, glows: Glow[]) {
-  for (const { pts, width } of ROADS) {
-    lit(ctx.gl, program, ribbon(ctx.gl, pts, width), { base: [.03, .03, .06], emissive: [.25, .88, 1], mode: 5 }, ctx.scene);
-    lit(ctx.gl, program, ribbon(ctx.gl, pts.map(([x, y, z]) => [x, y - 1.3, z] as Vec), width + .6), { base: [.025, .022, .04] }, ctx.scene);
-  }
-  const Y = L.road;
-  const rail = (size: Vec, pos: Vec, c: Vec) => box(ctx.gl, program, size, pos, { base: [.05, .045, .08], emissive: c, mode: 1 }, ctx.scene);
-  rail([840, .9, .25], [0, Y + .45, 1.2], [.25, .88, 1]);
-  rail([840, .9, .25], [0, Y + .45, 14.8], [1, .2, .6]);
-  rail([.25, .9, 900], [1.6, Y + .45, -470], [.25, .88, 1]);
-  rail([.25, .9, 900], [13.4, Y + .45, -470], [1, .2, .6]);
-  for (const x of [-12.5, 12.5]) box(ctx.gl, program, [1.4, Y - 1.3, 1.4], [x, (Y - 1.3) / 2, 8], { base: [.06, .055, .08], emissive: [.25, .88, 1], mode: 1 }, ctx.scene);
-  for (let z = -45; z > -900; z -= 45) box(ctx.gl, program, [1.6, Y - 1.3, 1.6], [7.5, (Y - 1.3) / 2, z], { base: [.06, .055, .08] }, ctx.scene);
-  // Light strips under the deck, seen from the street below.
-  for (let x = -60; x <= 60; x += 4) glows.push({ p: [x, Y - 1.5, 1.4], c: [.1, .45, .55], s: .7 }, { p: [x, Y - 1.5, 14.6], c: [.55, .1, .35], s: .7 });
-  for (let z = -16; z > -300; z -= 5) glows.push({ p: [1.8, Y - 1.5, z], c: [.1, .45, .55], s: .7 }, { p: [13.2, Y - 1.5, z], c: [.55, .1, .35], s: .7 });
+// --- Far bridges and the monorail ---------------------------------------------------------------
+export function buildBridges(ctx: Ctx, program: Program) {
   const far: [number, number, number, Vec][] = [[-250, 62, 5, [.25, .88, 1]], [-520, 108, 8, [1, .2, .6]], [-860, 150, 4, [1, .7, .25]], [-1250, 205, 12, [.25, .88, 1]]];
   for (const [z, y, sag, c] of far) {
     const pts = bridge(z, y, sag, -300, 300);
@@ -100,7 +84,17 @@ export function buildStreetFurniture(ctx: Ctx, program: Program, glows: Glow[], 
   new Mesh(ctx.gl, { geometry, program: new Program(ctx.gl, { vertex: G.LINE_VERT, fragment: G.LINE_FRAG, uniforms: { uTime: ctx.time } }), mode: ctx.gl.LINES }).setParent(ctx.scene);
 }
 
-// --- Trash, the noodle stall, a vending machine, steam, people ---------------------------------
+// --- Trash, food stalls, a vending machine, steam ----------------------------------------------
+// x, z, sign cell, sign colour, awning colour. Kept clear of lamps, poles, the bar door and the Mixue shop.
+const STALLS: [number, number, number, Vec, Vec][] = [
+  [-13.2, 15, 2, [1, .55, .2], [.42, .07, .08]],
+  [-13.2, -4, 3, [1, .2, .3], [.1, .3, .26]],
+  [-13.2, -20, 5, [.4, 1, .7], [.36, .1, .22]],
+  [-13.2, -45, 4, [1, .55, .2], [.42, .07, .08]],
+  [13.2, 6, 4, [1, .3, .15], [.1, .18, .42]],
+  [13.2, -8, 5, [.25, .9, 1], [.42, .07, .08]],
+  [13.2, -32, 3, [1, .55, .2], [.1, .3, .26]],
+];
 export function buildSidewalks(ctx: Ctx, program: Program, glows: Glow[], lights: Light[], signs: Sign[]) {
   const r = rng(77);
   const gl = ctx.gl;
@@ -128,51 +122,65 @@ export function buildSidewalks(ctx: Ctx, program: Program, glows: Glow[], lights
   box(gl, program, [2.4, 1.3, 1.2], [-15.6, .65, 27], { base: [.04, .1, .07] }, ctx.scene);
   box(gl, program, [2.5, .1, 1.3], [-15.6, 1.36, 27], { base: [.05, .12, .08] }, ctx.scene, [0, 0, .08]);
 
-  // Noodle stall on the left sidewalk.
-  const sx = -13.4, sz = 12;
-  box(gl, program, [3.2, 1.05, 1.4], [sx, .53, sz], { base: [.12, .06, .04] }, ctx.scene);
-  box(gl, program, [3.3, .06, 1.5], [sx, 1.08, sz], { base: [.2, .14, .1] }, ctx.scene);
-  for (const dx of [-1.55, 1.55]) box(gl, program, [.08, 2.6, .08], [sx + dx, 1.3, sz - .6], { base: [.08, .07, .08] }, ctx.scene);
-  box(gl, program, [3.8, .1, 2.1], [sx, 2.6, sz + .1], { base: [.08, .02, .04], emissive: [1, .2, .55], mode: 1 }, ctx.scene, [.12, 0, 0]);
-  const pot = lit(gl, program, new Cylinder(gl, { radiusTop: .3, radiusBottom: .26, height: .35, radialSegments: 14 }), { base: [.3, .3, .32] }, ctx.scene);
-  pot.position.set(sx - .8, 1.28, sz);
-  signs.push({ p: [sx, 3.15, sz + 1.1], axis: [1, 0, 0], size: [3.6, .9], cell: hCell(2), col: [1, .55, .2] });
-  glows.push({ p: [sx, 2.3, sz + .3], c: [1, .62, .32], s: 3.2 });
-  lights.push({ p: [sx, 2.3, sz + .3], c: [1, .55, .3] });
+  const lantern = new Sphere(gl, { radius: .17, widthSegments: 12, heightSegments: 8 });
+  const pan = new Cylinder(gl, { radiusTop: .28, radiusBottom: .22, height: .22, radialSegments: 14 });
+  for (const [x, z, cell, col, roof] of STALLS) {
+    box(gl, program, [3.2, 1, 1.2], [x, .5, z], { base: [.1, .055, .04] }, ctx.scene);
+    for (let i = 0; i < 6; i++) box(gl, program, [.46, .7, .03], [x - 1.32 + i * .53, .52, z + .61], { base: i % 2 ? [.17, .1, .06] : [.13, .075, .05] }, ctx.scene);
+    box(gl, program, [3.4, .07, 1.4], [x, 1.04, z], { base: [.2, .17, .15] }, ctx.scene);
+    // Lit back wall with rows of bottles and boxes.
+    box(gl, program, [3.1, 1.35, .06], [x, 1.8, z - .75], { base: [.62, .36, .17] }, ctx.scene);
+    for (let i = 0; i < 9; i++) box(gl, program, [.2, .2 + r() * .22, .16], [x - 1.3 + i * .325, 1.62 + (i % 2) * .5, z - .63], { base: [.12 + r() * .5, .1 + r() * .3, .08 + r() * .25] }, ctx.scene);
+    for (const dx of [-1.6, 1.6]) box(gl, program, [.07, 2.7, .07], [x + dx, 1.35, z + .6], { base: [.08, .07, .08] }, ctx.scene);
+    // Slanted awning in stripes.
+    for (let i = 0; i < 7; i++) box(gl, program, [.55, .06, 2.3], [x - 1.65 + i * .55, 2.68, z + .15], { base: i % 2 ? [.4, .36, .34] : roof }, ctx.scene, [.16, 0, 0]);
+    for (const dx of [-.9, .1]) lit(gl, program, pan, { base: [.24, .24, .27] }, ctx.scene).position.set(x + dx, 1.18, z + .1);
+    for (const dx of [-1.25, 1.25]) {
+      lit(gl, program, lantern, { base: [1, .3, .12], emissive: [1, .34, .14], mode: 3 }, ctx.scene).position.set(x + dx, 2.18, z + .95);
+      glows.push({ p: [x + dx, 2.18, z + 1], c: [.6, .22, .08], s: .8 });
+    }
+    for (const dx of [-.8, .5]) {
+      box(gl, program, [.38, .06, .38], [x + dx, .5, z + 1.5], { base: [.45, .08, .07] }, ctx.scene);
+      box(gl, program, [.3, .48, .3], [x + dx, .24, z + 1.5], { base: [.2, .04, .04] }, ctx.scene);
+    }
+    signs.push({ p: [x, 3.25, z + 1.2], axis: [1, 0, 0], size: [3.4, .85], cell: hCell(cell), col });
+    glows.push({ p: [x, 1.9, z], c: [.5, .28, .12], s: 2.2 });
+    lights.push({ p: [x, 2, z + .4], c: [1, .5, .24] });
+  }
   // Vending machine glowing on the right.
   box(gl, program, [1, 1.9, .8], [15.9, .95, 30], { base: [.05, .05, .1] }, ctx.scene);
   box(gl, program, [.05, 1.4, .65], [15.38, 1.1, 30], { base: [.3, .9, 1], emissive: [.3, .9, 1], mode: 2 }, ctx.scene);
   glows.push({ p: [15, 1.2, 30], c: [.15, .45, .6], s: 2 });
   lights.push({ p: [15, 1.4, 30], c: [.2, .6, .8] });
 
-  const vents: Vec[] = [[-3, 0, 18], [5, 0, -16], [sx - .8, 1.4, sz], [-2, 0, -70], [-15.6, 1.4, 27.6]];
+  const vents: Vec[] = [[-3, 0, 18], [5, 0, -16], [-2, 0, -70], [-15.6, 1.4, 27.6]];
   const seeds: number[] = [];
-  vents.forEach((v) => { for (let i = 0; i < (ctx.lite ? 8 : 16); i++) seeds.push(...v, r()); });
+  for (const [x, z] of STALLS) vents.push([x - .9, 1.3, z + .1]);
+  vents.forEach((v) => { for (let i = 0; i < 16; i++) seeds.push(...v, r()); });
   const geometry = quad(gl, { aSeed: { instanced: 1, size: 4, data: new Float32Array(seeds) } });
   new Mesh(gl, { geometry, program: additive(gl, G.STEAM_VERT, G.GLOW_FRAG, { uTime: ctx.time }), frustumCulled: false }).setParent(ctx.scene);
 
-  const people: [number, number, number, Vec][] = [[-12.2, 13.6, 1, [1, .45, .2]], [-14.6, 13.4, 0, [1, .25, .7]], [13.8, 4, 2, [.3, .85, 1]], [-14.4, 33.4, 1, [1, .25, .7]], [-14.8, 38.8, 2, [.62, .36, 1]], [11.4, -20, 0, [1, .7, .25]]];
-  people.forEach(([x, z, pose, rim], i) => {
-    const f = figure(ctx, { size: [1.2, 1.95], rim, seed: 11 + i, pose });
-    f.mesh.position.set(x, .975, z);
-    f.mesh.rotation.y = faceCam(x, z) + (i % 2 ? .4 : -.3);
-    f.mesh.setParent(ctx.scene);
-  });
 }
 
 // --- Your car, parked at the right curb --------------------------------------------------------
 export const CAR: Vec = [7, .85, 22];
 export function buildParkedCar(ctx: Ctx, program: Program, lights: Light[]) {
-  const root = carBody(ctx, program, [.25, .88, 1]);
+  const root = carBody(ctx, program, [.25, .88, 1], 0);
+  const tyre = new Cylinder(ctx.gl, { radiusTop: .43, radiusBottom: .43, height: .3, radialSegments: 24 });
+  const rim = new Cylinder(ctx.gl, { radiusTop: .27, radiusBottom: .27, height: .32, radialSegments: 10 });
+  for (const x of [-1.75, 1.75]) for (const z of [-1.08, 1.08]) for (const [geo, base] of [[tyre, [.012, .012, .015]], [rim, [.3, .3, .36]]] as [Cylinder, Vec][]) {
+    const wheel = lit(ctx.gl, program, geo, { base }, root);
+    wheel.position.set(x, -.31, z);
+    wheel.rotation.x = Math.PI / 2;
+  }
   root.position.set(...CAR);
   root.rotation.y = Math.PI / 2;
   root.scale.set(1.15);
-  lights.push({ p: [CAR[0], .5, CAR[2]], c: [.2, .7, .9] });
+  lights.push({ p: [CAR[0], .7, CAR[2] + 3], c: [.9, .08, .1] });
   // Drawn as dynamic glows: inside the car only the headlights in front stay visible.
   const head: Glow[] = [{ p: [CAR[0] - .85, CAR[1], CAR[2] - 3.2], c: [1, .95, .85], s: 1.2 }, { p: [CAR[0] + .85, CAR[1], CAR[2] - 3.2], c: [1, .95, .85], s: 1.2 }];
   const rest: Glow[] = [
-    { p: [CAR[0] - .9, CAR[1] + .1, CAR[2] + 3.2], c: [1, .12, .2], s: 1 }, { p: [CAR[0] + .9, CAR[1] + .1, CAR[2] + 3.2], c: [1, .12, .2], s: 1 },
-    { p: [CAR[0], .2, CAR[2]], c: [.15, .55, .7], s: 4.5 },
+    { p: [CAR[0] - .9, CAR[1] + .1, CAR[2] + 3.2], c: [1, .12, .2], s: .5 }, { p: [CAR[0] + .9, CAR[1] + .1, CAR[2] + 3.2], c: [1, .12, .2], s: .5 },
   ];
   return { root, head, rest };
 }
@@ -181,7 +189,7 @@ export function buildParkedCar(ctx: Ctx, program: Program, lights: Light[]) {
 export type Resident = { mesh: Mesh; u: Record<string, { value: number | number[] }> };
 export function residentWindow(gl: OGLRenderingContext, ctx: Ctx, pos: Vec, rotY: number, light: Vec, seed: number, pose: number, on: boolean): Resident {
   const u = {
-    uTime: ctx.time, uHalf: { value: [1.115, 1.11] }, uLight: { value: light }, uRim: { value: [1, .5, .3] }, uLook: { value: [0, 0] },
+    uTime: ctx.time, uHalf: { value: [1.115, 1.11] }, uLight: { value: light }, uLook: { value: [0, 0] },
     uFigX: { value: 0 }, uFigOn: { value: on ? 1 : 0 }, uPose: { value: pose }, uWave: { value: 99 }, uSeed: { value: seed },
   };
   const mesh = new Mesh(gl, { geometry: new Plane(gl, { width: 2.23, height: 2.22 }), program: new Program(gl, { vertex: G.WINDOW_VERT, fragment: G.WINDOW_FRAG, uniforms: u }) });
