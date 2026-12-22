@@ -11,6 +11,19 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-22 – Claude – dev-simon (Sync mit main)
+- Gemacht: `main` (KH2-Klicksound und Auswahl, PR #18) in `dev-simon` gemergt. Konflikt nur in `PROGRESS.md`, beide Verläufe behalten. Lint, tsc, Vitest, Build und Playwright grün.
+- Warum: Vorbereitung für die PRs nach `dev` und `main`.
+- Offene TODOs: Mixue vor `main` mit Eder klären.
+
+## 2026-12-22 – Claude – dev-simon (Neon City: Bilder statt 3D)
+- Gemacht: Handys zeigen im Theme Neon City nur noch ein Bild (`public/themes/neon/mobile.webp`) und laden kein 3D. Ein Versuch mit React Three Fiber wurde gebaut und wieder entfernt.
+- Warum: Die 3D-Straße lief bei Simon zu langsam. Neuer Plan: ein Bild pro Szene mit leichten Effekten.
+- Dazu: Bildversion für den PC (`src/themes/neon/PictureCity.tsx`, `picture.css`): 4 Szenen, Neonflackern, Gleiter weichen aus, Silhouetten winken, Wandkarte mit Zoom.
+- Am PC ist die ogl-3D-Stadt der Standard, Klick auf das Mixue-Schild (Easter Egg) führt in die Bildversion und zurück. Läuft 3D unter 25 fps oder fehlt WebGL, übernehmen die Bilder von selbst.
+- 3D-Stadt überarbeitet: gemalte Fassaden mit leuchtenden Fenstern, keine Hochstraße, Karte flach an der Wand, 7 Essensstände, keine Figuren mehr auf der Straße, drei Autodesigns, geparktes Coupé mit Rädern. Die Bar ist neu in 3D modelliert (`city/bar.ts`, Vorlage `bar.png`), ohne Personen.
+- Offene TODOs: Mixue (Name, Logo) vor `main` mit Eder abstimmen. Größere Bilder (jetzt 1344 px breit). Handy echt testen.
+
 ## 2026-12-22 – Codex – dev-eder
 - main integriert. KH2-Auswahl und Klicksound in die neue Theme-Struktur übernommen. Beide Verlaufsblöcke behalten.
 

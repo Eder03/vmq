@@ -1,0 +1,64 @@
+/* Picture city: one image per scene. Only transform and opacity are animated. */
+.neon-city.np { top: 56px; background: #07080d; }
+.np-scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .7s .25s, visibility 0s 1s; }
+.np-scene.active { opacity: 1; visibility: visible; animation: np-in .8s; transition: none; }
+.np-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 1s cubic-bezier(.45, 0, .2, 1); }
+.np-scene.active .np-stage { transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.np-stage > *, .np-sky > *, .np-windshield > * { position: absolute; }
+.np-stage > img { inset: 0; max-width: none; }
+.np button { padding: 0; border: 0; background: none; color: inherit; pointer-events: none; cursor: pointer; }
+.np .np-scene.active :is(.np-map, .np-mixue, .np-resident, .near, .far) { pointer-events: auto; }
+@keyframes np-in { from { opacity: 0; } }
+
+.np-flicker { background: #07060c; border-radius: 6px; box-shadow: 0 0 10px 6px #07060c; opacity: 0; animation: np-flicker 9s infinite; }
+@keyframes np-flicker {
+  0%, 86%, 88.4%, 90%, 92.5%, 100% { opacity: 0; }
+  87%, 88%, 91%, 92% { opacity: .72; }
+}
+
+/* The four corners of the empty panel and of the white shop sign in street.webp. */
+.np-stage > .np-map { left: 0; top: 0; width: 1024px; height: 640px; transform-origin: 0 0; transform: matrix3d(0.128214,-0.0453538,0,-0.000119116,-0.00220463,0.212711,0,-0.0000043753,0,0,1,0,860,172,0,1); }
+.np-map canvas { width: 1024px; height: 640px; }
+.np-mixue { left: 0; top: 0; width: 915px; height: 145px; display: grid; place-items: center; transform-origin: 0 0; transform: matrix3d(0.123379,-0.0520455,0,-0.000118151,0,0.227586,0,0,0,0,1,0,878,358,0,1); }
+.np-mixue img { height: 138px; width: auto; max-width: none; }
+
+.np-resident { overflow: hidden; }
+.np-resident svg { width: 100%; height: 100%; fill: #1c120c; stroke: none; opacity: .94; animation: np-sway 7s ease-in-out infinite alternate; }
+.np-resident .np-arm { stroke: #1c120c; transform-origin: 43px 43px; }
+.np-resident.wave .np-arm { animation: np-wave 2.4s ease-in-out; }
+@keyframes np-sway { from { translate: -2px 0; } to { translate: 3px 0; } }
+@keyframes np-wave { 0%, 100% { transform: rotate(0); } 20%, 50%, 80% { transform: rotate(-165deg); } 35%, 65% { transform: rotate(-130deg); } }
+
+.np-sky, .np-windshield { inset: 0; }
+/* Open sky only, so the far glider passes behind houses and the pole. */
+.np-sky { clip-path: path('M242 0H314V130H262L242 60ZM328 0H570V158L512 176V215L424 250H372L350 290H328Z'); }
+.np-windshield { clip-path: path('M480 128H560L590 126H770L800 128H880L850 250L740 290H620L580 250Z'); }
+.np-glider svg { display: block; width: 100%; overflow: visible; }
+.np-glider.near { left: 0; top: 40px; width: 230px; animation: np-near 26s linear infinite 4s backwards; }
+.np-glider.far { left: 0; top: 108px; width: 62px; animation: np-far 19s linear infinite 1s backwards; }
+.np-glider.ahead { left: 0; top: 176px; width: 46px; animation: np-ahead 17s linear infinite 2s backwards; }
+.np-glider.second { top: 140px; width: 30px; animation-delay: 9s; animation-direction: reverse; }
+.np-glider.second svg { transform: scaleX(-1); }
+@keyframes np-near { from { transform: translate(-300px, 60px) rotate(-3deg); } 42%, to { transform: translate(1420px, -30px) rotate(-3deg); } }
+@keyframes np-far { from { transform: translateX(620px) scaleX(-1); } 55%, to { transform: translateX(170px) scaleX(-1); } }
+@keyframes np-ahead { from { transform: translateX(420px); } 35%, to { transform: translateX(900px); } }
+.np-glider.dodge svg { animation: np-dodge 1.3s ease-in-out; }
+.np-glider.dodge .np-lights { animation: np-blink .18s steps(2, jump-none) 7; }
+@keyframes np-dodge { 40% { transform: translateY(-55%) rotate(-14deg); } 70% { transform: translateY(-30%) rotate(7deg); } }
+@keyframes np-blink { from { opacity: 1; } to { opacity: 0; } }
+
+/* Through the shop door into the 3D city. */
+.np::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #05040d; opacity: 0; transition: opacity .4s .4s; }
+.np.entering::before { opacity: 1; }
+.neon-city > canvas { animation: np-in 1s; }
+
+/* Looking at the wall map: the page steps aside. */
+html.neon-map main { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .np *, .np .np-scene { animation: none !important; transition: none !important; }
+  .np-glider { display: none !important; }
+}
+/* The empty part of the action row must not block the windows behind it. */
+html[data-accent="neon"] body nav { pointer-events: none; }
+html[data-accent="neon"] body nav a { pointer-events: auto; }

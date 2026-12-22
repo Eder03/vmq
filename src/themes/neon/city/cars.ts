@@ -1,5 +1,5 @@
-import { Transform, Vec3, type Program } from 'ogl';
-import { ACCENT, box, type dynamicGlows } from './props';
+import { Geometry, Transform, Vec3, type Program } from 'ogl';
+import { ACCENT, box, lit, type dynamicGlows } from './props';
 import { PATHS, type Ctx, type Vec } from './world';
 
 type Dyn = ReturnType<typeof dynamicGlows>;
@@ -11,14 +11,63 @@ const LIGHTS: [Vec, Vec, number][] = [
   [[-2.8, .1, .8], [1, .12, .2], .9], [[-2.8, .1, -.8], [1, .12, .2], .9],
 ];
 
-// Hover car built from boxes; local +x is forward.
-export function carBody(ctx: Ctx, program: Program, col: Vec) {
-  const root = new Transform();
+// A side profile (x forward, y up) pulled out to both sides; `half` gives the half width at a height.
+function extrude(ctx: Ctx, pts: [number, number][], half: (y: number) => number) {
+  const pos: number[] = [], nor: number[] = [];
+  const tri = (a: Vec, b: Vec, c: Vec) => {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
+    pos.push(...a, ...b, ...c);
+    for (let i = 0; i < 3; i++) nor.push(n[0] / l, n[1] / l, n[2] / l);
+  };
+  const at = ([x, y]: [number, number], side: number): Vec => [x, y, side * half(y)];
+  const mid = pts.reduce<[number, number]>((m, p) => [m[0] + p[0] / pts.length, m[1] + p[1] / pts.length], [0, 0]);
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length];
+    tri(at(mid, 1), at(q, 1), at(p, 1));
+    tri(at(mid, -1), at(p, -1), at(q, -1));
+    tri(at(p, 1), at(q, 1), at(q, -1));
+    tri(at(p, 1), at(q, -1), at(p, -1));
+  });
+  return new Geometry(ctx.gl, { position: { size: 3, data: new Float32Array(pos) }, normal: { size: 3, data: new Float32Array(nor) }, uv: { size: 2, data: new Float32Array(pos.length / 3 * 2) } });
+}
+
+// Three designs, local +x is forward: wedge coupe (also your parked car), taxi with a roof sign, delivery van.
+const BODIES: { low: [number, number][]; cabin: [number, number][]; taper: number }[] = [
+  { low: [[2.85, -.2], [2.75, 0], [1.1, .27], [-.3, .36], [-2.45, .5], [-2.75, .42], [-2.8, -.1], [-2.6, -.42], [2.5, -.42]], cabin: [[1.15, .25], [.05, .84], [-.95, .88], [-2.45, .5]], taper: .62 },
+  { low: [[2.6, -.2], [2.55, .22], [1.25, .4], [-1.9, .42], [-2.6, .36], [-2.65, -.2], [-2.4, -.45], [2.3, -.45]], cabin: [[1.3, .38], [.6, 1.08], [-1.2, 1.1], [-1.9, .4]], taper: .4 },
+  { low: [[2.6, -.3], [2.55, .15], [2.1, .4], [-2.7, .4], [-2.75, -.35], [2.4, -.5]], cabin: [[2.1, .38], [1.45, 1.35], [-2.6, 1.42], [-2.7, .38]], taper: .18 },
+];
+export function carBody(ctx: Ctx, program: Program, col: Vec, kind: number) {
+  const root = new Transform(), g = ctx.gl, { low, cabin, taper } = BODIES[kind];
   root.setParent(ctx.scene);
-  box(ctx.gl, program, [5.4, 1, 2.3], [0, 0, 0], { base: [.07, .06, .12], emissive: col, mode: 1 }, root);
-  box(ctx.gl, program, [3.4, .5, 2.1], [1.6, -.2, 0], { base: [.05, .05, .1] }, root, [0, 0, -.18]);
-  box(ctx.gl, program, [2.4, .75, 1.8], [-.3, .8, 0], { base: [.1, .1, .2], emissive: [.3, .9, 1], mode: 4 }, root);
-  for (const z of [-1.5, 1.5]) box(ctx.gl, program, [1.8, .55, .6], [-1.4, -.15, z], { base: col, emissive: col, mode: 3 }, root);
+  const base = ([[.035, .035, .05], [.2, .12, .02], [.1, .11, .14]] as Vec[])[kind];
+  const paint = { base, mode: 8 };
+  const strip = (size: Vec, pos: Vec, c: Vec) => box(g, program, size, pos, { base: c, emissive: c, mode: 3 }, root);
+  lit(g, program, extrude(ctx, low, (y) => 1.2 - Math.max(0, y) * .2), paint, root);
+  lit(g, program, extrude(ctx, cabin, (y) => 1.08 - Math.max(0, y - .3) * taper), { base: [0, 0, 0], mode: 4 }, root);
+  if (kind === 0) {
+    // Louvres over the rear window, a wing and a split light bar.
+    for (let i = 0; i < 5; i++) box(g, program, [.16, .03, 1.45 + i * .1], [-1.15 - i * .25, .87 - i * .06, 0], paint, root, [0, 0, .1]);
+    box(g, program, [.34, .05, 2.3], [-2.6, .68, 0], paint, root, [0, 0, -.1]);
+    for (const z of [-1, 1]) box(g, program, [.2, .24, .06], [-2.55, .56, z], paint, root);
+  } else if (kind === 1) {
+    box(g, program, [.9, .06, 1.3], [-.3, 1.11, 0], paint, root);
+    strip([.3, .2, .8], [-.2, 1.25, 0], [1, .7, .2]);
+  } else {
+    box(g, program, [2.9, .95, .04], [-1.15, .85, 1.0], paint, root);
+    box(g, program, [2.9, .95, .04], [-1.15, .85, -1.0], paint, root);
+    strip([2.4, .1, .03], [-1.15, .95, 1.04], col);
+    strip([2.4, .1, .03], [-1.15, .95, -1.04], col);
+  }
+  const back = kind === 0 ? -2.8 : kind === 1 ? -2.65 : -2.75;
+  box(g, program, [.03, .3, 2], [back, .14, 0], { base: [.01, .01, .012] }, root);
+  for (const z of [-1, 1]) {
+    for (let i = 0; i < 3; i++) strip([.04, .13, .22], [back - .01, .17, z * (.34 + i * .27)], [1, .1, .1]);
+    strip([.05, .08, .5], [2.6, 0, z * .8], [1, .95, .8]);
+    box(g, program, [4.6, .1, .05], [-.05, -.4, z * 1.2], { base: [.012, .012, .016] }, root);
+  }
+  box(g, program, [.02, .14, .5], [back - .015, -.12, 0], { base: [.45, .45, .42] }, root);
   return root;
 }
 
@@ -46,7 +95,7 @@ export function buildCars(ctx: Ctx, program: Program, count: number) {
   const sparks: Spark[] = [];
   const cars: Car[] = Array.from({ length: count }, (_, i) => {
     const col = ACCENT[i % 4];
-    const car: Car = { root: carBody(ctx, program, col), col, path: 0, s: 0, speed: 0, falling: false, wreck: 0, vel: new Vec3(), spin: new Vec3() };
+    const car: Car = { root: carBody(ctx, program, col, i % 3), col, path: 0, s: 0, speed: 0, falling: false, wreck: 0, vel: new Vec3(), spin: new Vec3() };
     spawn(car, true);
     return car;
   });

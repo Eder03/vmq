@@ -4,6 +4,7 @@ Kurzes Entscheidungslog, neueste oben. Getroffene Entscheidungen hier festhalten
 
 | Datum | Entscheidung | Grund |
 | --- | --- | --- |
+| 22.12.2026 | **Neon City am PC: überarbeitete ogl-3D-Stadt**, Bildversion als Easter Egg hinter Mixue und als Ersatz bei schwacher Grafik. Handy: nur Bild. Mixue mit echtem Namen und Logo (Simon), vor `main` mit Eder abstimmen | 3D-Versuch mit React Three Fiber lief bei Simon trotz RX 9070 XT zu langsam |
 | 21.12.2026 | Header-Logo bleibt der **statische VMQ-Schriftzug** (Eders Stand auf `main`), kein Neon-Logo | Simon hat Eders Version beim Merge bestätigt |
 | 20.12.2026 | **Themes statt Akzentfarben**: jede Farbe hat Primär plus zwei Effektfarben (`--color-accent`, `-2`, `-3`). Stimmungen geplant: Blau Meer, Rot Kampf, Lila Cyberpunk, Grün Natur, Orange offen. Holocard erst mit Battle Royale (F24) | Wunsch des Users, Basis für spätere Theme-Welten |
 | 20.12.2026 | **Mattes, minimalistisches Theme**: neutrale Grautöne (Hintergrund `#1C1D21`, nicht Schwarz), gedämpfte Akzente, keine Neonfarben, keine Glows, keine Verläufe. Light/Dark-Umschalter (Magic UI `animated-theme-toggler`). Nach der Runde öffnet das Video an der Stelle des Timers (Magic UI `hero-video-dialog`, `motion`). Magic-UI-Komponenten liegen kopiert in `src/components/magicui/` | User-Feedback, der User will die Magic-UI-Library ausdrücklich |

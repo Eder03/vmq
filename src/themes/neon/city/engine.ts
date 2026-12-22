@@ -1,10 +1,12 @@
 import { Camera, Renderer, Transform, Vec3 } from 'ogl';
 import { buildCars } from './cars';
-import { BAR_DOOR, buildBarFront, buildCockpit, buildLounge, LOUNGE_CAM } from './interiors';
+import { buildLounge, LOUNGE_CAM } from './bar';
+import { BAR_DOOR, buildBarFront, buildCockpit } from './interiors';
 import { nearest, type Scene } from './pick';
-import { ad, buildBillboard, buildSigns, dynamicGlows, hCell, litProgram, PINS, staticGlows, type Glow, type Sign } from './props';
-import { buildGround, buildParkedCar, buildRoadNet, buildSidewalks, buildStreetFurniture, CAR, facadeWindow, residentWindow, type Light, type Resident } from './street';
-import { L, buildRain, buildSky, buildTowers, buildTraffic, mixV, type Ctx, type Vec } from './world';
+import { PINS } from '../map';
+import { ad, buildBillboard, buildMixue, buildSigns, dynamicGlows, hCell, litProgram, MIXUE, staticGlows, type Glow, type Sign } from './props';
+import { buildBridges, buildGround, buildParkedCar, buildSidewalks, buildStreetFurniture, CAR, facadeWindow, residentWindow, type Light, type Resident } from './street';
+import { L, buildRain, buildSky, buildTowers, buildTraffic, mixV, type Ctx, type Pics, type Vec } from './world';
 
 export type City = { setScene(s: Scene): void; dispose(): void };
 type Pose = { pos: Vec; at: Vec };
@@ -22,12 +24,12 @@ const APPROACH: Partial<Record<Scene, Pose>> = {
   cockpit: { pos: [CAR[0] - 2.4, 1.6, CAR[2] + 1.6], at: [CAR[0], 1.1, CAR[2] - 1] },
   room: { pos: [BAR_DOOR[0] + 1.2, 1.6, BAR_DOOR[2]], at: [BAR_DOOR[0] - 3, 1.5, BAR_DOOR[2]] },
 };
-const PEEK: Record<Scene, number> = { street: 1.2, house: .7, room: .35, cockpit: .12 };
+const PEEK: Record<Scene, number> = { street: 1.2, house: .7, room: .55, cockpit: .12 };
 
-export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Scene; lite: boolean; still: boolean }): City | null {
+export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Scene; still: boolean; pics: Pics; onExit: () => void; onSlow?: () => void }): City | null {
   let renderer: Renderer;
   try {
-    renderer = new Renderer({ dpr: Math.min(devicePixelRatio, opts.lite ? 1 : 1.5), antialias: !opts.lite });
+    renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 1.5), antialias: true });
   } catch {
     return null; // no WebGL (jsdom, old devices): the CSS gradient stays
   }
@@ -40,30 +42,30 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
   const scene = new Transform();
   const camera = new Camera(gl, { fov: 55, near: .05, far: 3200 });
   const time = { value: 0 };
-  const ctx: Ctx = { gl, scene, time, lite: opts.lite };
+  const ctx: Ctx = { gl, scene, time, pics: opts.pics };
   const program = litProgram(ctx);
   const sky = buildSky(ctx);
   const { tops } = buildTowers(ctx);
   buildTraffic(ctx);
-  const rain = opts.lite ? null : buildRain(ctx);
+  const rain = buildRain(ctx);
   const glows: Glow[] = [], lights: Light[] = [], extra: Sign[] = [];
-  buildRoadNet(ctx, program, glows);
+  buildBridges(ctx, program);
+  buildMixue(ctx, program);
   buildStreetFurniture(ctx, program, glows, lights);
   buildSidewalks(ctx, program, glows, lights, extra);
   buildBarFront(ctx, program, glows, extra, lights);
   const car = buildParkedCar(ctx, program, lights);
   const parked = car.root;
-  const loungePeople = buildLounge(ctx, program, glows, extra);
+  buildLounge(ctx, glows, extra);
   const billboard = buildBillboard(ctx, program);
   const cockpit = buildCockpit(ctx, program);
   const fig = L.figure;
   extra.push(
     { p: [L.arasaka.x + 4, L.arasaka.top - 30, L.arasaka.z + L.arasaka.d / 2 + .5], axis: [1, 0, 0], size: [40, 10], cell: hCell(0), col: [1, .18, .28] },
     { p: [L.arasaka.x + L.arasaka.w / 2 + .5, L.arasaka.top - 30, L.arasaka.z], axis: [0, 0, -1], size: [40, 10], cell: hCell(0), col: [1, .18, .28] },
-    { p: [fig.x - fig.w / 2 - .3, 5, 16], axis: [0, 0, 1], size: [8, 1.8], cell: hCell(4), col: [1, .1, .15] },
     { p: [fig.x - fig.w / 2 - .3, 34, 20], axis: [0, 0, 1], size: [16, 4], cell: hCell(3), col: [.22, .88, 1] },
   );
-  lights.push({ p: [fig.x - fig.w / 2 - .5, 5, 16], c: [.9, .1, .15] });
+  lights.push({ p: [fig.x - fig.w / 2 - .5, 5, 16], c: [.8, .75, .8] });
   const signs = buildSigns(ctx, extra);
   glows.push(...signs.halos);
   signs.list.filter((s) => s.p[1] < 16 && s.p[2] > -40 && s.p[0] < 4000).slice(0, 6).forEach((s) => lights.push({ p: s.p, c: s.col.map((v) => v * .7) as Vec }));
@@ -82,7 +84,7 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
   const walker = { i: 1, phase: 'stay' as 'stay' | 'out' | 'in', t: 0, dir: 1 };
 
   staticGlows(ctx, glows);
-  const cars = opts.lite ? null : buildCars(ctx, program, 5);
+  const cars = buildCars(ctx, program, 5);
   const dyn = dynamicGlows(ctx, 320);
 
   let current: Scene = opts.scene;
@@ -109,17 +111,19 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
   }
   const camRight = (): Vec => { const m = camera.worldMatrix; return [m[0], m[1], m[2]]; };
 
-  type Target = { kind: 'car' | 'pin' | 'resident' | 'sign'; i: number };
+  type Target = { kind: 'car' | 'pin' | 'resident' | 'sign' | 'exit'; i: number };
   const residents = () => [walkWins[walker.i], ...idlers];
   function targets() {
     const out: { x: number; y: number; r: number; t: Target }[] = [];
-    cars?.cars.forEach((c, i) => {
+    cars.cars.forEach((c, i) => {
       if (c.falling || c.wreck > 0) return;
       const s = screen(c.root.position);
       const r = camRight();
       const e = s && screen([c.root.position.x + r[0] * 3, c.root.position.y + r[1] * 3, c.root.position.z + r[2] * 3]);
       if (s && e) out.push({ x: s[0], y: s[1], r: Math.max(26, Math.hypot(e[0] - s[0], e[1] - s[1]) * 1.3), t: { kind: 'car', i } });
     });
+    const door = screen(MIXUE);
+    if (door) out.push({ x: door[0], y: door[1], r: size.h * .09, t: { kind: 'exit', i: 0 } });
     PINS.forEach((_, i) => {
       const s = screen(billboard.pinWorld(i));
       if (s) out.push({ x: s[0], y: s[1], r: 22, t: { kind: 'pin', i } });
@@ -135,7 +139,7 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
     return out;
   }
 
-  const interactive = () => current === 'street' && !move && !opts.lite && !opts.still;
+  const interactive = () => current === 'street' && !move && !opts.still;
   const onUi = (e: Event) => e.target instanceof Element && !!e.target.closest(UI);
   function onMove(e: PointerEvent) {
     const r = el.getBoundingClientRect();
@@ -150,7 +154,8 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
     const r = el.getBoundingClientRect();
     const hit = nearest(targets(), e.clientX - r.left, e.clientY - r.top);
     if (!hit) return;
-    if (hit.kind === 'car') cars?.crash(hit.i);
+    if (hit.kind === 'exit') opts.onExit();
+    else if (hit.kind === 'car') cars.crash(hit.i);
     else if (hit.kind === 'pin') billboard.select(hit.i);
     else if (hit.kind === 'resident') residents()[hit.i].u.uWave.value = 0;
     else signs.glitch(hit.i, time.value);
@@ -162,14 +167,14 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
     size.w = el.clientWidth || innerWidth;
     size.h = el.clientHeight || innerHeight;
     renderer.setSize(size.w, size.h);
-    const aspect = size.w / size.h;
-    camera.perspective({ aspect, fov: aspect < 1 ? 72 : 55 });
     if (opts.still) render();
   }
   const ro = new ResizeObserver(resize);
   ro.observe(el);
 
   function apply(p: Pose) {
+    const aspect = size.w / size.h;
+    camera.perspective({ aspect, fov: aspect < 1 ? 72 : 55 });
     const k = PEEK[current];
     camera.position.set(...p.pos);
     camera.lookAt(new Vec3(...p.at));
@@ -187,7 +192,7 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
     parked.visible = !inCar;
     cockpit.position.copy(camera.position);
     cockpit.quaternion.copy(camera.quaternion);
-    if (rain) rain.visible = current !== 'room';
+    rain.visible = current !== 'room';
     const m = camera.worldMatrix;
     sky.uFwd.value = [-m[8], -m[9], -m[10]];
     sky.uRight.value = [m[0], m[1], m[2]];
@@ -217,13 +222,19 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
     }
   }
 
-  let raf = 0, last = 0, skip = false, t = 0;
+  let raf = 0, last = 0, t = 0;
+  let since = 0, frames = 0, warm = false;
   function frame(ms: number) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(.05, last ? (ms - last) / 1000 : .016);
     last = ms;
-    if (opts.lite && (skip = !skip)) return; // ~30 fps on phones
-    t += dt * (opts.lite ? 2 : 1);
+    // Weak graphics: after 1.5 s of warm-up, 60 frames must take less than 2.4 s (25 fps).
+    if (opts.onSlow && ++frames >= 0) {
+      if (!since) { since = ms; frames = 0; }
+      else if (!warm && ms - since > 1500) { warm = true; since = ms; frames = 0; }
+      else if (warm && ms - since > 2400) { const slow = frames < 60; const tell = opts.onSlow; opts.onSlow = undefined; if (slow) { tell(); return; } }
+    }
+    t += dt;
     time.value = t;
     peek[0] += (mouse[0] - peek[0]) * (1 - Math.exp(-dt * 3));
     peek[1] += (mouse[1] - peek[1]) * (1 - Math.exp(-dt * 3));
@@ -263,14 +274,9 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
       const v = w.u.uWave.value as number;
       if (v < 99) w.u.uWave.value = v + dt;
     }
-    loungePeople.forEach((p, i) => {
-      p.uniforms.uWave.value = (t + i * 5) % 11;
-      p.uniforms.uLook.value = [Math.sin(t * .3 + i * 2) * .6, Math.sin(t * .2 + i) * .3];
-    });
-    parked.position.y = CAR[1] + Math.sin(t * 1.6) * .05;
     dyn.begin();
     if (parked.visible) for (const g of [...car.head, ...car.rest]) dyn.add(g.p, g.c, g.s);
-    if (current !== 'room') cars?.update(dt, t, dyn);
+    if (current !== 'room') cars.update(dt, t, dyn);
     dyn.end();
     render();
   }
@@ -280,7 +286,8 @@ export function createCity(el: HTMLElement, fade: HTMLElement, opts: { scene: Sc
   else raf = requestAnimationFrame(frame);
   const onVis = () => {
     cancelAnimationFrame(raf);
-    last = 0;
+    last = since = frames = 0;
+    warm = false;
     if (!document.hidden && !opts.still) raf = requestAnimationFrame(frame);
   };
   document.addEventListener('visibilitychange', onVis);
