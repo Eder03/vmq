@@ -33,7 +33,7 @@ html[data-accent="neon"] {
   & main { pointer-events: none; }
   & main > * { pointer-events: auto; }
   & .home-screen { pointer-events: none; }
-  & .home-screen :is(a, button) { pointer-events: auto; }
+  & .home-screen :is(a, button) { pointer-events: auto; background-color: #0d0826cc; }
   /* Cards become the car's dashboard screen / the table terminal. */
   & :is(.vmq-card, [role=dialog], .bg-surface.border) {
     background: linear-gradient(160deg, #1a1048ee, #0d0826f2);
@@ -60,6 +60,9 @@ html[data-accent="neon"] {
   pointer-events: none;
   /* Shown until (or instead of, without WebGL) the 3D city. */
   background: radial-gradient(ellipse at 50% 85%, #c2338f88, transparent 55%), linear-gradient(#05060f, #1d1250 55%, #5a1f7a);
+}
+@media (pointer: coarse) {
+  .neon-city { background: #0a0c14 url("/themes/neon/mobile.webp") center / cover; }
 }
 .neon-city canvas { display: block; }
 .neon-fade { position: absolute; inset: 0; background: #05040d; opacity: 0; }
