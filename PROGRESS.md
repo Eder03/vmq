@@ -12,6 +12,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-24 – Codex – dev-eder
+- Drei interaktive Sticker zum Ausprobieren im Persona-Hauptmenü ergänzt. Brief mit Mutproben, Schallplatte mit Farbwechsel und Espresso-Kombo sind nur auf der Startseite aktiv.
+- 46 Unit-Tests, drei Persona-Browsertests, Typecheck, Lint und Build erfolgreich. Desktop und Mobilansicht geprüft. Keine neuen offenen Punkte.
+
+## 2026-12-24 – Codex – dev-eder
 - Früheres Persona-Rot im Hauptmenü wiederhergestellt und den Hintergrund der Multiplayer-Partie um 20 % abgedunkelt. Build, beide Persona-Browsertests und simulierter Szenenwechsel erfolgreich. Keine neuen offenen Punkte.
 
 ## 2026-12-24 – Codex – dev-eder

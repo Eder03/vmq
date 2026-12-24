@@ -411,6 +411,8 @@ Das optionale Theme `persona` kombiniert schräg gesetzte Menütexte mit Schwarz
 
 Die Maske neben dem VMQ-Schriftzug ist ein eigenes SVG. Im Hauptmenü bestimmt dieselbe Kontur die sichtbare Form und die Klickfläche. Beide Buttons sind im Ruhezustand schwarz. Hover und Tastaturfokus verwenden das kräftige Rot des Persona-Menüs. Bei Tastaturfokus wird der Rand goldfarben.
 
+Auf der Startseite liegen drei anklickbare Sticker in der Shibuya-Szene. Auf schmalen oder niedrigen Bildschirmen stehen sie unter dem Menü. Der Brief zieht eine von fünf freiwilligen Mutproben. Die Schallplatte wechselt die Beleuchtung zwischen Rot, Eisblau und Gold. Drei Klicks auf die Tasse lösen einen Sterneneffekt aus. Nach 1,8 Sekunden Pause beginnt die Espresso-Kombo von vorn. Bei reduzierter Bewegung bleiben die Rückmeldungen lesbar und die Sticker stehen still. Beim Verlassen der Startseite oder des Themes werden die Effekte zurückgesetzt. Spielregeln und Punkte bleiben unverändert.
+
 Futaba und die UI-Vorlagen stammen aus `referenz.zip`. Die Hintergrundbilder stammen aus den unten verlinkten Quellen und der bereitgestellten ZIP-Datei.
 
 | Ansicht | Motiv |

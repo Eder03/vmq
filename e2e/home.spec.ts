@@ -96,3 +96,24 @@ test('Persona menu highlights only the cutout and keeps its hit area steady', as
     expect(await fills()).toEqual(idle);
   }
 });
+
+test('Persona stickers work on mobile and reset when leaving the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('accent', 'persona'));
+  await page.goto('/');
+  const letter = page.getByRole('button', { name: 'Draw a challenge' });
+  await letter.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(letter).toBeFocused();
+  await page.getByRole('button', { name: 'Remix the lights' }).click();
+  await expect(page.getByText('Ice mix')).toBeVisible();
+  await page.getByRole('button', { name: 'Espresso combo' }).click({ clickCount: 3 });
+  await expect(page.getByText('Overdrive!')).toBeVisible();
+  await expect(page.getByText('Ice mix')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Add song' }).click();
+  await expect(letter).toHaveCount(0);
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page.locator('.shibuya-extras')).toHaveAttribute('data-mix', 'red');
+});

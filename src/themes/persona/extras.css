@@ -1,0 +1,187 @@
+/* The stickers follow the crossing on desktop. Keep the menu first in tab order. */
+.shibuya-extras {
+  position: fixed;
+  inset: max(7.5rem, 12vh) 56% 8vh 0;
+  pointer-events: none;
+  --sticker: clamp(4.5rem, min(8vw, 14vh), 8rem);
+}
+
+.shibuya-sticker {
+  position: absolute;
+  width: var(--sticker);
+  aspect-ratio: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  isolation: isolate;
+  filter: drop-shadow(3px 4px 0 #000);
+  &.p5-letter { left: 22%; top: 8%; --tilt: -14deg; }
+  &.p5-record { right: 7%; top: 32%; --tilt: 10deg; }
+  &.p5-espresso { left: 34%; bottom: 12%; --tilt: -9deg; }
+  & img {
+    width: 100%;
+    rotate: var(--tilt);
+    transition: scale .16s, rotate .16s;
+    user-select: none;
+    pointer-events: none;
+  }
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -18%;
+    clip-path: polygon(3% 30%,36% 38%,27% 4%,52% 28%,73% 1%,68% 32%,98% 20%,78% 53%,100% 70%,67% 67%,78% 98%,50% 77%,31% 96%,32% 71%,0 79%,23% 51%);
+    background: var(--p5-red);
+    scale: 0;
+    transition: scale .16s;
+  }
+  &:is(:hover, :focus-visible) {
+    &::before { scale: 1; }
+    & img { scale: 1.12; rotate: 0deg; }
+  }
+  &:active img { scale: .92; }
+  &:focus-visible { outline: 3px dashed var(--color-gold); outline-offset: 3px; }
+  &::after {
+    content: attr(aria-label);
+    position: absolute;
+    left: 50%;
+    top: 108%;
+    translate: -50%;
+    background: white;
+    color: black;
+    padding: .18em .6em;
+    font: 1.1rem/1.1 var(--font-display);
+    letter-spacing: .04em;
+    white-space: nowrap;
+    rotate: -4deg;
+    opacity: 0;
+    pointer-events: none;
+  }
+  &:focus-visible::after { opacity: 1; }
+}
+
+@media (hover: hover) {
+  .shibuya-sticker:hover::after { opacity: 1; }
+}
+
+/* Tint the city print only, leaving the interactive layer and logo untouched. */
+.persona-scene.crossing:has(~ main [data-mix="ice"]) { --tint: #00cfff; }
+.persona-scene.crossing:has(~ main [data-mix="gold"]) { --tint: #ffba00; }
+.persona-scene.crossing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--tint, transparent);
+  mix-blend-mode: color;
+  transition: background-color .35s;
+}
+.shibuya-extras:not([data-mix="red"]) .p5-record img { animation: vinyl-spin 3s linear infinite; }
+@keyframes vinyl-spin { to { rotate: 370deg; } }
+
+.shibuya-pop {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50%;
+  rotate: -10deg;
+  white-space: nowrap;
+  font: clamp(1.7rem, 3.2vw, 3.2rem)/1 var(--font-display);
+  letter-spacing: .035em;
+  color: white;
+  text-shadow: 3px 4px var(--p5-red);
+  -webkit-text-stroke: 6px black;
+  paint-order: stroke fill;
+  pointer-events: none;
+  animation: shibuya-pop 1.8s both;
+}
+.p5-espresso[data-shots="2"] .shibuya-pop { color: var(--color-gold); }
+.p5-espresso[data-shots="3"] {
+  &::before { scale: 1.25; background: var(--color-gold); rotate: -12deg; }
+  & img { animation: coffee-jolt .17s alternate 6; }
+  & .shibuya-pop { scale: 1.25; }
+}
+.espresso-burst {
+  position: absolute;
+  inset: -85%;
+  z-index: -1;
+  pointer-events: none;
+  & i {
+    position: absolute;
+    inset: 0;
+    animation: espresso-burst .95s ease-out both;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 45%;
+      width: 10%;
+      aspect-ratio: 1;
+      background: white;
+      clip-path: polygon(50% 0,62% 36%,100% 36%,69% 59%,81% 96%,50% 74%,19% 96%,31% 59%,0 36%,38% 36%);
+    }
+    &:nth-child(even) {
+      animation-delay: .08s;
+      &::before { background: var(--color-gold); }
+    }
+  }
+}
+@keyframes espresso-burst {
+  from { transform: scale(.2); opacity: 0; }
+  45% { opacity: 1; }
+  to { transform: scale(1) rotate(25deg); opacity: 0; }
+}
+@keyframes coffee-jolt {
+  from { transform: translate(-4%, 0) rotate(-8deg); }
+  to { transform: translate(4%, -7%) rotate(9deg); }
+}
+@keyframes shibuya-pop {
+  0% { transform: scale(.2) rotate(12deg); opacity: 0; }
+  12% { transform: scale(1.2); opacity: 1; }
+  22%, 78% { transform: scale(1); opacity: 1; }
+  100% { transform: translateY(-45%); opacity: 0; }
+}
+
+html[data-accent="persona"] [role="dialog"].calling-card {
+  background:
+    linear-gradient(110deg, transparent 72%, #0009 72% 74%, transparent 74%),
+    radial-gradient(#0006 1.2px, transparent 1.5px) 0 0 / 6px 6px,
+    linear-gradient(110deg, #090909 68%, #ec002a 68%);
+  & h2 { font-size: 1.2rem; }
+  & .calling-title {
+    rotate: -4deg;
+    margin-block: 1.5rem;
+    font: clamp(2.2rem, 8vw, 3.6rem)/1 var(--font-display);
+    text-shadow: 3px 4px #000, 6px 6px #ec002a;
+  }
+  & p {
+    margin-bottom: 1.5rem;
+    background: white;
+    color: black;
+    font-weight: 750;
+    padding: 1rem 1.5rem;
+    clip-path: polygon(0 5%, 100% 0, 96% 95%, 2% 100%);
+  }
+  & button[aria-label="Close"] { color: white; background: black; }
+}
+
+@media (max-width: 760px), (max-height: 510px) {
+  .shibuya-extras {
+    position: relative;
+    inset: auto;
+    margin: 2rem auto 1.5rem;
+    display: flex;
+    justify-content: space-evenly;
+    max-width: 26rem;
+    --sticker: clamp(3.75rem, 20vw, 5rem);
+    & .shibuya-sticker { position: relative; inset: auto; }
+    & .p5-letter::after { left: 0; translate: 0; }
+    & .p5-espresso::after, & .p5-espresso .shibuya-pop { left: auto; right: 0; translate: 0; transform-origin: right; }
+    & .espresso-burst { inset: -35%; overflow: clip; }
+    & .p5-espresso[data-shots="3"] .shibuya-pop { scale: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shibuya-extras .shibuya-sticker img { animation: none; }
+  .shibuya-pop { animation: none; }
+  .espresso-burst { display: none; }
+}
