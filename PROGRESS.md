@@ -12,6 +12,12 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-24 – Codex – dev-eder
+- Das Persona-Menü nutzt dieselbe Kontur für Hover und Klicks. Die Kopfzeile zeigt eine eigene Maske, die Skinauswahl eine schlichte Überschrift in Bangers.
+- Die Skin- und Lobby-Auswahl zeigen Café Leblanc von außen. Beim Betreten der Partie wechselt der Hintergrund zum Innenraum aus `hintergrund.zip`.
+- 38 Unit-Tests, zwei Persona-Browsertests, Typecheck, Lint und Build erfolgreich. Ansichten von 320 bis 1440 Pixeln und Wechsel bis zum Podium mit lokalem Testserver geprüft.
+- Vor öffentlicher Veröffentlichung die Rechte an den Bildern prüfen.
+
+## 2026-12-24 – Codex – dev-eder
 - Persona 5 Royal als wählbares Theme nach der Bildauswahl und `referenz.zip` umgesetzt. Shibuya, Tokio, Café, Futaba, eigene Quiz- und Ergebnisbilder, Collage-Menü und Sternenspur integriert.
 - 38 Unit-Tests, Typecheck, Lint, Build und Persona-Browsertest erfolgreich. Layout auf 320 bis 1440 Pixeln und Multiplayer-Wechsel mit lokal simulierten Socket-Ereignissen geprüft.
 - Offen bleiben die Bildrechte vor einer öffentlichen Veröffentlichung. Für den Menülook kommen Bangers und Onest zum Einsatz.

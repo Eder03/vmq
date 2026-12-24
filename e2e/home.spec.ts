@@ -47,11 +47,46 @@ test('Persona 5 Royal keeps the menu accessible and changes artwork with the rou
   await expect(page.getByRole('link', { name: 'Play', exact: true })).toBeVisible();
   await expect(page.locator('.persona-scene')).toHaveCSS('background-image', /crossing\.jpg/);
   await page.getByRole('link', { name: 'Multiplayer' }).click();
-  await expect(page.locator('.persona-scene')).toHaveCSS('background-image', /multiplayer\.jpg/);
+  const scene = page.locator('.persona-scene');
+  await expect(scene).toHaveCSS('background-image', /lobby\.webp/);
+  await expect(page.getByRole('heading', { name: 'Choose a skin and a username' })).toHaveCSS('text-shadow', 'none');
+  await page.getByLabel('Username').fill('Jules');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByLabel('Lobby name')).toBeVisible();
+  await expect(scene).toHaveCSS('background-image', /lobby\.webp/);
   await page.getByRole('link', { name: 'Add song' }).click();
   await expect(page.locator('.persona-scene')).toHaveCSS('background-image', /tokyo\.webp/);
   await expect(page.locator('.song-art')).toHaveCount(0);
   await settings.click();
   await page.getByText('Blue', { exact: true }).click();
   await expect(page.locator('.persona-scene')).toHaveCount(0);
+});
+
+test('Persona menu highlights only the cutout and keeps its hit area steady', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accent', 'persona'));
+  await page.goto('/');
+  const links = page.locator('.home-actions a');
+  await expect(links).toHaveCount(2);
+  await page.evaluate(() => document.fonts.ready);
+  for (const link of await links.all()) {
+    const rect = await link.boundingBox();
+    await link.hover();
+    await expect(link).toHaveCSS('box-shadow', 'none');
+    await expect(link).toHaveCSS('clip-path', /^polygon/);
+    await expect(link).toHaveCSS('transform', 'none');
+    expect(await link.boundingBox()).toEqual(rect);
+    // Map a transparent corner and the center through both menu rotations.
+    const hits = await link.evaluate(el => {
+      const probe = document.createElement('span');
+      el.appendChild(probe);
+      const points = [1, 50].map(percent => {
+        probe.style.cssText = `position:absolute;left:${percent}%;top:${percent}%;pointer-events:none`;
+        const { x, y } = probe.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x, y));
+      });
+      probe.remove();
+      return points;
+    });
+    expect(hits).toEqual([false, true]);
+  }
 });

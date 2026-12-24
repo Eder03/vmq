@@ -27,7 +27,14 @@ export const THEMES: Partial<Record<Accent, ThemeKit>> = {
   neon: { Backdrop: NeonCity },
   persona: {
     Backdrop: PersonaScene,
-    logo: <span className="persona-star" aria-hidden />,
+    logo: (
+      <svg className="persona-mask" viewBox="0 0 64 44" aria-hidden>
+        <path fill="var(--p5-red)" d="M1 34 19 5 63 0 45 39 15 44l6-9Z" />
+        <path fill="white" stroke="#080808" strokeWidth="2"
+          d="M2 5 23 10 32 17 42 9 62 3 55 27 41 34 36 31 32 39 27 31 20 34 9 28Z" />
+        <path fill="#080808" d="M13 16 24 20 27 26 17 24Z M51 15 40 20 37 26 47 23Z" />
+      </svg>
+    ),
     avatar: <img alt="" className="size-11 object-contain" src="/themes/persona/futaba.webp" />,
   },
 };

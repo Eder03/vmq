@@ -10,7 +10,7 @@
   border-color: #ef2642;
 }
 
-.persona-swatch, .persona-star, .persona-trail i, .persona-print::before, .persona-print::after {
+.persona-swatch, .persona-trail i, .persona-print::before, .persona-print::after {
   clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 59%, 81% 96%, 50% 74%, 19% 96%, 31% 59%, 0 36%, 38% 36%);
   background: white;
 }
@@ -27,11 +27,28 @@
   background: center / cover no-repeat;
   &.crossing { background-image: url('/themes/persona/crossing.jpg'); }
   &.tokyo { background-image: url('/themes/persona/tokyo.webp'); }
-  &.multiplayer { background-image: url('/themes/persona/multiplayer.jpg'); }
+  &.multiplayer { background-image: url('/themes/persona/lobby.webp'); }
   &.quiz { background-image: linear-gradient(#0003, #0005), url('/themes/persona/quiz.webp'); }
 }
 
-html[data-mp-step="lobby"] .persona-scene.multiplayer { background-image: url('/themes/persona/lobby.webp'); }
+/* Frame the storefront to the right of the forms and keep the in-game date offscreen. */
+html:is([data-mp-step="profile"], [data-mp-step="lobby"]) .persona-scene.multiplayer {
+  inset: 3.5rem -19% 0 -35%;
+  background-position: 74% top;
+  & ~ main > div {
+    width: 61%;
+    margin-left: 1vw;
+  }
+  @media (max-width: 1023px) {
+    inset: 0 0 0 -31%;
+    & ~ main > div {
+      width: 100%;
+      margin-inline: auto;
+      margin-top: clamp(1.5rem, 26svh - 120px, 7rem);
+    }
+  }
+}
+html[data-mp-step="game"] .persona-scene.multiplayer { background-image: url('/themes/persona/multiplayer.jpg'); }
 .persona-scene.multiplayer:has(~ main .podium) { background-image: url('/themes/persona/results.webp'); }
 
 /* Printed dots and offset stars on the edge of the crossing. */
@@ -92,12 +109,19 @@ html[data-accent="persona"] {
   --radius-xl: 0;
 
   & header {
-    background: linear-gradient(110deg, #000 8rem, #fff 8rem 8.3rem, var(--p5-red) 8.3rem 10rem, #050505 10rem);
+    background: #050505;
     border-bottom: 3px solid white;
     box-shadow: 0 4px #000;
   }
-  & header a { font-size: 2rem; letter-spacing: .04em; font-weight: normal; }
-  & .persona-star { width: 1.8rem; height: 1.8rem; rotate: -16deg; background: var(--color-accent); }
+  & header a {
+    gap: .25rem;
+    min-height: 44px;
+    font: 2.15rem/1 var(--font-display);
+    letter-spacing: .04em;
+    text-shadow: 2px 3px var(--p5-red);
+    rotate: -4deg;
+  }
+  & .persona-mask { width: 3.25rem; }
   & header button:has(img) {
     opacity: 1;
     background: var(--p5-red);
@@ -111,7 +135,7 @@ html[data-accent="persona"] {
     letter-spacing: .055em;
   }
   & h1, & h2 { line-height: 1.18; }
-  & h1 {
+  & h1:not(.vmq-card h1) {
     width: fit-content;
     margin-inline: auto;
     font-size: clamp(2rem, 5vw, 3.75rem);
@@ -120,12 +144,12 @@ html[data-accent="persona"] {
     -webkit-text-stroke: 5px #000;
     paint-order: stroke fill;
   }
-  & .vmq-card h1 { font-size: 2.2rem; margin-inline: 0; transform: rotate(-2deg); }
+  & .vmq-card h1 { font-size: 2rem; }
   & h2 {
     width: fit-content;
     color: #080808;
     background: white;
-    padding: .08em .7em .1em .4em;
+    padding: .19em .7em .1em .4em;
     clip-path: polygon(0 6%, 100% 0, 92% 93%, 2% 100%);
   }
   & :is(.vmq-card, [role=dialog], .bg-surface.border) {
@@ -185,35 +209,38 @@ html[data-accent="persona"] {
     max-width: min(100%, 56vh);
   }
   & .home-actions {
+    filter: drop-shadow(5px 6px black);
     max-width: 100%;
     align-items: center;
     gap: 1.15rem;
     font-size: clamp(2.2rem, min(4vw, 7vh), 3.8rem);
   }
-  & .home-actions a {
+  & .home-actions a.vmq-primary {
     position: relative;
     isolation: isolate;
     font-size: inherit;
     width: fit-content;
-    padding: .14em .75em .2em;
+    padding: .23em .85em .28em;
     height: auto;
     gap: .25em;
     color: white;
-    background: none;
+    background: white;
     border: 0;
     box-shadow: none;
-    filter: drop-shadow(5px 6px black);
     transform: none;
+    scale: none;
+    /* The link itself defines the hit area, including its white rim. */
+    clip-path: polygon(0 10%, 18% 14%, 16% 0, 100% 7%, 94% 80%, 97% 98%, 65% 93%, 6% 100%);
+    &:focus-visible { background: var(--color-gold); }
     & svg { width: .72em; height: .72em; stroke-width: 2.5; }
-    &::before, &::after {
+    &::before {
       content: '';
       position: absolute;
-      inset: -5px;
+      inset: clamp(3px, .08em, 5px);
       z-index: -1;
-      background: white;
-      clip-path: polygon(0 10%, 18% 14%, 16% 0, 100% 7%, 94% 80%, 97% 98%, 65% 93%, 6% 100%);
+      background: black;
+      clip-path: inherit;
     }
-    &::after { inset: 0; background: black; }
   }
   & .home-actions a:first-child {
     margin-left: 12%;
@@ -222,8 +249,7 @@ html[data-accent="persona"] {
   }
   & .home-actions a:last-child { rotate: -1deg; }
   & .home-actions a:is(:hover, :focus-visible), & .home-actions:not(:has(a:is(:hover, :focus-visible))) a:first-child {
-    transform: translateX(-.16em) scale(1.05);
-    &::after { background: var(--p5-red); }
+    &::before { background: var(--p5-red); }
   }
   & .persona-cutout {
     display: flex;
