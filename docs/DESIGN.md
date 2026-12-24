@@ -404,3 +404,22 @@ Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpano
 Das Farbschema `kh2` nutzt auf der Startseite Twilight Town als Hintergrund und ein dunkles Befehlsmenü mit blauen Konturen, roter Auswahl und weißer Hand. Beide Spielmodi nutzen das Startseitenmotiv. Dieses Motiv stammt aus `kingdomhearts+.zip`. Das Stadtpanorama auf Add Game und Add Song sowie die Vorlage für den Auswahlhandschuh stammen aus `Reference.zip`. Das runde Profilbild oben rechts und die Menüreferenzen stammen aus `KingdomHeartsUIReference.zip`. CSS maskiert die schwarzen Ecken des Originalbilds. Vor einer Veröffentlichung die Nutzungsrechte prüfen.
 
 Die Auswahl wird unter `accent` gespeichert. Das Theme behält die bisherige Hell-Dunkel-Präferenz für den Wechsel zurück. Die Maus hinterlässt kurz goldene Sterne und blaue Rauten. Bei reduzierter Bewegung entfällt die Spur.
+
+## Persona 5 Royal
+
+Das optionale Theme `persona` kombiniert schräg gesetzte Menütexte mit Schwarz-Weiß-Kontrasten, roten Auswahlflächen und einer kurzen Sternenspur. Bei reduzierter Bewegung entfällt die Spur. Die Auswahl wird unter `accent` gespeichert. Der vorherige Hell-Dunkel-Modus bleibt erhalten.
+
+Die Maske neben dem VMQ-Schriftzug ist ein eigenes SVG. Im Hauptmenü bestimmt dieselbe Kontur die sichtbare Form und die Klickfläche. Beide Buttons sind im Ruhezustand schwarz. Hover und Tastaturfokus verwenden das kräftige Rot des Persona-Menüs. Bei Tastaturfokus wird der Rand goldfarben.
+
+Futaba und die UI-Vorlagen stammen aus `referenz.zip`. Die Hintergrundbilder stammen aus den unten verlinkten Quellen und der bereitgestellten ZIP-Datei.
+
+| Ansicht | Motiv |
+| --- | --- |
+| Startseite | [Shibuya Crossing](https://images4.alphacoders.com/139/1397546.jpg) |
+| Spiel oder Song hinzufügen | [Tokio von oben](https://images.alphacoders.com/139/1397545.jpg) |
+| Einzelspieler | [Morgana](https://images6.alphacoders.com/138/1383076.webp) |
+| Skin- und Lobby-Auswahl | [Café Leblanc von außen, Persona 5 Royal, Megami Tensei Wiki](https://megatenwiki.com/wiki/File:P5R_Backstreets_Screenshot.png) |
+| Multiplayer-Partie | Café-Innenraum aus `hintergrund.zip` (`latest.png, 3840 × 2160, mit 20 % schwarzer Überlagerung`) |
+| Podium | [All-Out Attack](https://images6.alphacoders.com/121/1210759.png) |
+
+Die Menütexte kombinieren die vorhandene Schrift Onest mit [Bangers](https://github.com/googlefonts/bangers). Bangers liegt lokal mit SIL Open Font License unter `public/themes/persona/OFL.txt`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.

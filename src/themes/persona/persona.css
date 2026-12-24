@@ -1,0 +1,314 @@
+@font-face {
+  font-family: Bangers;
+  src: url('/themes/persona/bangers.woff2') format('woff2');
+  font-display: swap;
+}
+
+[data-scheme="persona"] {
+  color: white;
+  background: linear-gradient(116deg, #ed002b 24%, #080808 24%);
+  border-color: #ef2642;
+}
+
+.persona-swatch, .persona-trail i, .persona-print::before, .persona-print::after {
+  clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 59%, 81% 96%, 50% 74%, 19% 96%, 31% 59%, 0 36%, 38% 36%);
+  background: white;
+}
+
+.persona-scene, .persona-trail {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.persona-scene {
+  background: center / cover no-repeat;
+  &.crossing { background-image: url('/themes/persona/crossing.jpg'); }
+  &.tokyo { background-image: url('/themes/persona/tokyo.webp'); }
+  &.multiplayer { background-image: url('/themes/persona/lobby.webp'); }
+  &.quiz { background-image: linear-gradient(#0003, #0005), url('/themes/persona/quiz.webp'); }
+}
+
+/* Keep the entrance visible beside the forms. */
+html:is([data-mp-step="profile"], [data-mp-step="lobby"]) .persona-scene.multiplayer {
+  inset: 3.5rem 0 0;
+  background-position: 74% top;
+  /* Cover the screenshot's date behind Back without magnifying the street. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #080808;
+    clip-path: polygon(0 0, 27% 0, 19% 29%, 0 34%);
+  }
+  & ~ main > div {
+    width: 61%;
+    margin-left: 1vw;
+  }
+  @media (max-width: 1023px) {
+    &::before { display: none; }
+    background-size: max(130vw, 100svh) auto;
+    background-position: 83% top;
+    background-color: #080808;
+    mask-image: linear-gradient(black 38%, transparent 58%);
+    & ~ main > div {
+      width: 100%;
+      margin-inline: auto;
+      margin-top: clamp(3rem, 14svh, 8rem);
+    }
+  }
+}
+html[data-mp-step="game"] .persona-scene.multiplayer {
+  background-image: linear-gradient(#0003, #0003), url('/themes/persona/multiplayer.jpg');
+}
+.persona-scene.multiplayer:has(~ main .podium) { background-image: url('/themes/persona/results.webp'); }
+
+/* Printed dots and offset stars on the edge of the crossing. */
+.persona-print {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(#0006 1.4px, transparent 1.6px) 0 0 / 6px 6px,
+    linear-gradient(118deg, #fc0034, #df0027);
+  clip-path: polygon(77% 0, 100% 0, 100% 100%, 42% 100%, 69% 60%, 54% 66%);
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    width: 38vmax;
+    aspect-ratio: 1;
+    right: -13vmax;
+    bottom: -13vmax;
+    rotate: 17deg;
+  }
+  &::after { background: black; scale: .82; }
+}
+.persona-trail {
+  z-index: 80;
+  & i {
+    position: absolute;
+    inset: -10px auto auto -10px;
+    width: 20px;
+    height: 20px;
+    opacity: 0;
+    background: #ff0037;
+  }
+  & i:nth-child(even) { background: white; width: 14px; height: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .persona-trail { display: none; } }
+
+html[data-accent="persona"] {
+  color-scheme: dark;
+  --color-void: #080808;
+  --color-abyss: #030303;
+  --color-surface: #0c0c0c;
+  --color-surface-raised: #242424;
+  --color-line: #959595;
+  --color-ink: white;
+  --color-ink-muted: #e0dfdf;
+  --color-ink-faint: #ccc;
+  --color-accent: #ff3855;
+  --color-accent-2: #fff;
+  --color-accent-3: #ffcb45;
+  --color-hit: #7cf1c2;
+  --color-signal: #ff6575;
+  --color-miss: #ff798b;
+  --color-gold: #ffdc53;
+  --p5-red: #e00028;
+  --font-display: Bangers, Impact, sans-serif;
+  --radius-lg: 0;
+  --radius-md: 0;
+  --radius-sm: 0;
+  --radius-xl: 0;
+
+  & header {
+    background: #050505;
+    border-bottom: 3px solid white;
+    box-shadow: 0 4px #000;
+  }
+  & header a {
+    gap: .25rem;
+    min-height: 44px;
+    font: 2.15rem/1 var(--font-display);
+    letter-spacing: .04em;
+    text-shadow: 2px 3px var(--p5-red);
+    rotate: -4deg;
+  }
+  & .persona-mask { width: 3.25rem; }
+  & header button:has(img) {
+    opacity: 1;
+    background: var(--p5-red);
+    border-radius: 0;
+    clip-path: polygon(6% 14%, 100% 0, 96% 95%, 0 100%);
+  }
+  & nav { padding-top: 1rem; }
+  & :is(h1, h2, .vmq-primary, .vmq-secondary) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: .055em;
+  }
+  & h1, & h2 { line-height: 1.18; }
+  & h1:not(.vmq-card h1) {
+    width: fit-content;
+    margin-inline: auto;
+    font-size: clamp(2rem, 5vw, 3.75rem);
+    transform: rotate(-4deg);
+    text-shadow: 3px 3px black, 6px 6px var(--p5-red);
+    -webkit-text-stroke: 5px #000;
+    paint-order: stroke fill;
+  }
+  & .vmq-card h1 { font-size: 2rem; }
+  & h2 {
+    width: fit-content;
+    color: #080808;
+    background: white;
+    padding: .19em .7em .1em .4em;
+    clip-path: polygon(0 6%, 100% 0, 92% 93%, 2% 100%);
+  }
+  & :is(.vmq-card, [role=dialog], .bg-surface.border) {
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px black, 7px 7px var(--p5-red), 10px 10px black;
+    background: linear-gradient(115deg, #070707fa 78%, #121212f7 78%);
+  }
+  & .vmq-button { border-radius: 0; }
+  & :is(.vmq-primary, .vmq-secondary) {
+    font-size: 1.25rem;
+    color: #050505;
+    background: white;
+    border: 2px solid black;
+    box-shadow: 3px 3px black;
+    transform: skew(-7deg);
+  }
+  & :is(.vmq-primary, .vmq-secondary):is(:hover, :focus-visible), & .vmq-primary {
+    color: white;
+    background: var(--p5-red);
+    border-color: white;
+  }
+  & .vmq-primary:is(:hover, :focus-visible) { box-shadow: 3px 3px black, 5px 5px white; background: #b90020; }
+  & .vmq-button[aria-pressed] { font: 700 .9rem var(--font-sans); letter-spacing: normal; }
+  & .vmq-button[aria-pressed=false]:hover { color: black; background: #ffcfd4; }
+  & button[aria-pressed=true] { border-color: white; background: #ca0025; color: white; }
+  & [data-scheme]:has(:checked) { outline: 2px solid white; outline-offset: 1px; }
+  & :is(input, select).bg-surface-raised, & [cmdk-root] > .bg-surface-raised {
+    border-radius: 0;
+    border: 2px solid white;
+    border-left-width: 7px;
+    background: #191919;
+    &:focus-within { border-color: var(--color-accent); }
+  }
+  & [cmdk-item][data-selected=true] { background: var(--p5-red); }
+  & [cmdk-root] p, & [role=alert] { background: black; padding-inline: .5rem; }
+  & [role=timer] {
+    background: #000;
+    box-shadow: 0 0 0 3px #fff, 5px 5px 0 4px #000;
+    border-radius: 50%;
+    & .font-hud { font: 4rem/1 var(--font-display); transform: rotate(-7deg); }
+    & .text-small { max-width: 90%; }
+  }
+  & [aria-live] .vmq-card { box-shadow: inset 6px 0 var(--p5-red); border-width: 2px; }
+  & [aria-live] .vmq-card :is(.text-hit, .text-miss) { font: 1.45rem var(--font-display); rotate: -5deg; }
+}
+
+html[data-accent="persona"] {
+  & .home-screen {
+    width: min(45vw, 35rem);
+    margin-right: 6vw;
+    padding-top: clamp(0rem, 8vh - 3rem, 5rem);
+    gap: .75rem;
+    transform: rotate(-6deg);
+  }
+  & .home-logo {
+    filter: drop-shadow(4px 5px #000) drop-shadow(-3px -3px #000) drop-shadow(5px 5px #df0027);
+    max-width: min(100%, 56vh);
+  }
+  & .home-actions {
+    filter: drop-shadow(5px 6px black);
+    max-width: 100%;
+    align-items: center;
+    gap: 1.15rem;
+    font-size: clamp(2.2rem, min(4vw, 7vh), 3.8rem);
+  }
+  & .home-actions a.vmq-primary {
+    position: relative;
+    isolation: isolate;
+    font-size: inherit;
+    width: fit-content;
+    padding: .23em .85em .28em;
+    height: auto;
+    gap: .25em;
+    color: white;
+    background: white;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+    scale: none;
+    /* The link itself defines the hit area, including its white rim. */
+    clip-path: polygon(0 10%, 18% 14%, 16% 0, 100% 7%, 94% 80%, 97% 98%, 65% 93%, 6% 100%);
+    &:focus-visible { background: var(--color-gold); }
+    & svg { width: .72em; height: .72em; stroke-width: 2.5; }
+    &::before {
+      content: '';
+      position: absolute;
+      inset: clamp(3px, .08em, 5px);
+      z-index: -1;
+      background: black;
+      clip-path: inherit;
+    }
+  }
+  & .home-actions a:first-child {
+    margin-left: 12%;
+    font-size: 1.24em;
+    rotate: 3deg;
+  }
+  & .home-actions a:last-child { rotate: -1deg; }
+  & .home-actions a:is(:hover, :focus-visible) {
+    &::before { background: var(--p5-red); }
+  }
+  & .persona-cutout {
+    display: flex;
+    align-items: center;
+    line-height: 1;
+    column-gap: .045em;
+    letter-spacing: .015em;
+    & span { display: block; }
+    & span:nth-child(3n+1) { rotate: 6deg; }
+    & span:nth-child(3n+2) {
+      font: 950 .8em/1.1 var(--font-sans);
+      text-transform: uppercase;
+      rotate: -7deg;
+    }
+    & span:nth-child(5n+3) {
+      padding: 0 .065em;
+      background: white;
+      color: black;
+      rotate: 8deg;
+      font-size: .88em;
+    }
+    & span:nth-child(4n) { transform: translateY(-.05em) scale(1.1); }
+  }
+}
+
+/* Let Morgana sit beside the controls on wide screens. */
+@media (min-width: 1024px) {
+  .persona-scene.quiz {
+    background-size: cover, 154% auto;
+    background-position: left 38%;
+    background-color: #222;
+  }
+  .persona-scene.quiz ~ main > div { width: 58%; margin-left: 2vw; }
+}
+
+@media (max-width: 760px) {
+  .persona-print { clip-path: polygon(100% 53%, 100% 100%, 33% 100%, 85% 81%, 62% 83%); }
+  .persona-scene.crossing { background-position: 40% center; }
+  html[data-accent="persona"] {
+    & .home-screen { width: 92%; margin-inline: auto; padding-top: 6svh; }
+    & .home-actions { font-size: clamp(1.55rem, 8.6vw, 2.6rem); }
+    & .home-logo { max-width: min(100%, 23rem); }
+    & nav .vmq-button { font-size: 1.05rem; }
+    & .vmq-card { padding-inline: 1rem; }
+    & .vmq-button { white-space: normal; }
+    & .vmq-card h1 { font-size: 1.85rem; }
+  }
+}

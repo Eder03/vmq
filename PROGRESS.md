@@ -11,6 +11,26 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-24 – Codex – dev-eder
+- Früheres Persona-Rot im Hauptmenü wiederhergestellt und den Hintergrund der Multiplayer-Partie um 20 % abgedunkelt. Build, beide Persona-Browsertests und simulierter Szenenwechsel erfolgreich. Keine neuen offenen Punkte.
+
+## 2026-12-24 – Codex – dev-eder
+- Persona-Menü ohne vorausgewähltes Play, dunkleres Rot vom Zebrastreifen und mehr sichtbare Straße bei Skin- und Lobby-Auswahl. Die Partie zeigt den neuen 4K-Innenraum aus `latest.png`.
+- Ruhezustand vor und nach Hover im Browsertest abgesichert. Szenenwechsel mit lokal simulierten Socket-Ereignissen geprüft. Bildrechte vor Veröffentlichung prüfen.
+
+## 2026-12-24 – Codex – dev-eder
+- Das Persona-Menü nutzt dieselbe Kontur für Hover und Klicks. Die Kopfzeile zeigt eine eigene Maske, die Skinauswahl eine schlichte Überschrift in Bangers.
+- Die Skin- und Lobby-Auswahl zeigen Café Leblanc von außen. Beim Betreten der Partie wechselt der Hintergrund zum Innenraum aus `hintergrund.zip`.
+- 38 Unit-Tests, zwei Persona-Browsertests, Typecheck, Lint und Build erfolgreich. Ansichten von 320 bis 1440 Pixeln und Wechsel bis zum Podium mit lokalem Testserver geprüft.
+- Vor öffentlicher Veröffentlichung die Rechte an den Bildern prüfen.
+
+## 2026-12-24 – Codex – dev-eder
+- Persona 5 Royal als wählbares Theme nach der Bildauswahl und `referenz.zip` umgesetzt. Shibuya, Tokio, Café, Futaba, eigene Quiz- und Ergebnisbilder, Collage-Menü und Sternenspur integriert.
+- 38 Unit-Tests, Typecheck, Lint, Build und Persona-Browsertest erfolgreich. Layout auf 320 bis 1440 Pixeln und Multiplayer-Wechsel mit lokal simulierten Socket-Ereignissen geprüft.
+- Offen bleiben die Bildrechte vor einer öffentlichen Veröffentlichung. Für den Menülook kommen Bangers und Onest zum Einsatz.
+
+## 2026-12-22 – Codex – dev-eder
+- Genshin-3D-Modus samt Schalter auf Wunsch entfernt und das vorherige illustrierte Theme wiederhergestellt. Keine offenen Punkte.
 ## 2026-12-22 – Claude – dev-simon (Sync mit main)
 - Gemacht: `main` (KH2-Klicksound und Auswahl, PR #18) in `dev-simon` gemergt. Konflikt nur in `PROGRESS.md`, beide Verläufe behalten. Lint, tsc, Vitest, Build und Playwright grün.
 - Warum: Vorbereitung für die PRs nach `dev` und `main`.
