@@ -19,7 +19,7 @@ export default function Podium({ players, isHost, onBack }: Props) {
   const top = players.filter((p) => p.rank <= 3);
   const rest = players.filter((p) => p.rank > 3);
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 text-center">
+    <div className="podium mx-auto w-full max-w-3xl space-y-8 text-center">
       <h1 className="font-display text-display">{t('mp.final')}</h1>
       <ul className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-end sm:justify-center">
         {top.map((p) => (

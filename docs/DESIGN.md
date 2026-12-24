@@ -404,3 +404,19 @@ Die Bilder stammen aus den bereitgestellten Dateien `genshin.zip` und `nachtpano
 Das Farbschema `kh2` nutzt auf der Startseite Twilight Town als Hintergrund und ein dunkles Befehlsmenü mit blauen Konturen, roter Auswahl und weißer Hand. Beide Spielmodi nutzen das Startseitenmotiv. Dieses Motiv stammt aus `kingdomhearts+.zip`. Das Stadtpanorama auf Add Game und Add Song sowie die Vorlage für den Auswahlhandschuh stammen aus `Reference.zip`. Das runde Profilbild oben rechts und die Menüreferenzen stammen aus `KingdomHeartsUIReference.zip`. CSS maskiert die schwarzen Ecken des Originalbilds. Vor einer Veröffentlichung die Nutzungsrechte prüfen.
 
 Die Auswahl wird unter `accent` gespeichert. Das Theme behält die bisherige Hell-Dunkel-Präferenz für den Wechsel zurück. Die Maus hinterlässt kurz goldene Sterne und blaue Rauten. Bei reduzierter Bewegung entfällt die Spur.
+
+## Persona 5 Royal
+
+Das optionale Theme `persona` kombiniert schräg gesetzte Menütexte mit Schwarz-Weiß-Kontrasten, roten Auswahlflächen und einer kurzen Sternenspur. Bei reduzierter Bewegung entfällt die Spur. Die Auswahl wird unter `accent` gespeichert. Der vorherige Hell-Dunkel-Modus bleibt erhalten.
+
+Futaba im Profil, das Café bei der Multiplayer-Profilauswahl und während der Partie sowie die UI-Vorlagen stammen aus `referenz.zip`. Die weiteren ausgewählten Motive stammen von Alpha Coders.
+
+| Ansicht | Motiv |
+| --- | --- |
+| Startseite | [Shibuya Crossing](https://images4.alphacoders.com/139/1397546.jpg) |
+| Spiel oder Song hinzufügen | [Tokio von oben](https://images.alphacoders.com/139/1397545.jpg) |
+| Einzelspieler | [Morgana](https://images6.alphacoders.com/138/1383076.webp) |
+| Lobby-Auswahl | [Café Leblanc](https://images7.alphacoders.com/137/1371095.jpeg) |
+| Podium | [All-Out Attack](https://images6.alphacoders.com/121/1210759.png) |
+
+Die Menütexte kombinieren die vorhandene Schrift Onest mit [Bangers](https://github.com/googlefonts/bangers). Bangers liegt lokal mit SIL Open Font License unter `public/themes/persona/OFL.txt`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.

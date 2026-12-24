@@ -3,6 +3,7 @@ import { Crown } from 'lucide-react';
 import type { Accent } from '../lib/accent';
 import { NightSky } from './genshin/NightSky';
 import { KingdomSky } from './kh2/KingdomSky';
+import { PersonaScene } from './persona/PersonaScene';
 import { NeonCity } from './neon/NeonCity';
 
 // A themed accent brings its own backdrop and is always dark (no light toggle). Assets live in public/themes/<name>/.
@@ -24,4 +25,9 @@ export const THEMES: Partial<Record<Accent, ThemeKit>> = {
     avatar: <img src="/themes/genshin/portrait.webp" alt="" className="size-8 rounded-full bg-surface-raised" />,
   },
   neon: { Backdrop: NeonCity },
+  persona: {
+    Backdrop: PersonaScene,
+    logo: <span className="persona-star" aria-hidden />,
+    avatar: <img alt="" className="size-11 object-contain" src="/themes/persona/futaba.webp" />,
+  },
 };

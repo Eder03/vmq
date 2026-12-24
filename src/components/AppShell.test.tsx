@@ -58,3 +58,16 @@ it('keeps the VMQ wordmark static when an accent color is available', () => {
     document.documentElement.style.removeProperty('--color-accent');
   }
 });
+
+it.each([
+  ['/', 'crossing'],
+  ['/singleplayer', 'quiz'],
+  ['/multiplayer', 'multiplayer'],
+  ['/addgame', 'tokyo'],
+  ['/addsong/', 'tokyo'],
+])('uses the Persona 5 Royal scene for %s', (path, scene) => {
+  localStorage.setItem('accent', 'persona');
+  render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
+  expect(document.querySelector('.persona-scene')).toHaveClass(scene);
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/persona/futaba.webp');
+});

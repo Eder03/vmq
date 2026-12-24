@@ -36,3 +36,22 @@ test('KH2 button sound follows navigation, dialog clicks and the saved preferenc
   await expect(audio).toHaveCount(0);
   await expect(sound).toHaveCount(0);
 });
+
+test('Persona 5 Royal keeps the menu accessible and changes artwork with the route', async ({ page }) => {
+  await page.goto('/');
+  const settings = page.getByRole('button', { name: 'Settings' });
+  await settings.click();
+  await page.getByText('Persona 5 Royal').click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'Play', exact: true })).toBeVisible();
+  await expect(page.locator('.persona-scene')).toHaveCSS('background-image', /crossing\.jpg/);
+  await page.getByRole('link', { name: 'Multiplayer' }).click();
+  await expect(page.locator('.persona-scene')).toHaveCSS('background-image', /multiplayer\.jpg/);
+  await page.getByRole('link', { name: 'Add song' }).click();
+  await expect(page.locator('.persona-scene')).toHaveCSS('background-image', /tokyo\.webp/);
+  await expect(page.locator('.song-art')).toHaveCount(0);
+  await settings.click();
+  await page.getByText('Blue', { exact: true }).click();
+  await expect(page.locator('.persona-scene')).toHaveCount(0);
+});

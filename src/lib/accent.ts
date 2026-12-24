@@ -1,4 +1,4 @@
-export const ACCENTS = ['blue', 'red', 'purple', 'green', 'orange', 'genshin', 'kh2', 'neon'] as const;
+export const ACCENTS = ['blue', 'red', 'purple', 'green', 'orange', 'genshin', 'kh2', 'neon', 'persona'] as const;
 export type Accent = (typeof ACCENTS)[number];
 
 export function getAccent(): Accent {

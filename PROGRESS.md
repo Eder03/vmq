@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-24 – Codex – dev-eder
+- Persona 5 Royal als wählbares Theme nach der Bildauswahl und `referenz.zip` umgesetzt. Shibuya, Tokio, Café, Futaba, eigene Quiz- und Ergebnisbilder, Collage-Menü und Sternenspur integriert.
+- 38 Unit-Tests, Typecheck, Lint, Build und Persona-Browsertest erfolgreich. Layout auf 320 bis 1440 Pixeln und Multiplayer-Wechsel mit lokal simulierten Socket-Ereignissen geprüft.
+- Offen bleiben die Bildrechte vor einer öffentlichen Veröffentlichung. Für den Menülook kommen Bangers und Onest zum Einsatz.
+
 ## 2026-12-22 – Codex – dev-eder
 - Genshin-3D-Modus samt Schalter auf Wunsch entfernt und das vorherige illustrierte Theme wiederhergestellt. Keine offenen Punkte.
 
