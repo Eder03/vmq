@@ -409,7 +409,7 @@ Die Auswahl wird unter `accent` gespeichert. Das Theme behält die bisherige Hel
 
 Das optionale Theme `persona` kombiniert schräg gesetzte Menütexte mit Schwarz-Weiß-Kontrasten, roten Auswahlflächen und einer kurzen Sternenspur. Bei reduzierter Bewegung entfällt die Spur. Die Auswahl wird unter `accent` gespeichert. Der vorherige Hell-Dunkel-Modus bleibt erhalten.
 
-Die Maske neben dem VMQ-Schriftzug ist ein eigenes SVG. Im Hauptmenü bestimmt dieselbe Kontur die sichtbare Form und die Klickfläche. Die Auswahl wechselt die Füllfarbe, bei Tastaturfokus wird der Rand goldfarben.
+Die Maske neben dem VMQ-Schriftzug ist ein eigenes SVG. Im Hauptmenü bestimmt dieselbe Kontur die sichtbare Form und die Klickfläche. Beide Buttons sind im Ruhezustand schwarz. Hover und Tastaturfokus verwenden ein dunkles Rot aus dem Zebrastreifen. Bei Tastaturfokus wird der Rand goldfarben.
 
 Futaba und die UI-Vorlagen stammen aus `referenz.zip`. Die Hintergrundbilder stammen aus den unten verlinkten Quellen und der bereitgestellten ZIP-Datei.
 
@@ -419,7 +419,7 @@ Futaba und die UI-Vorlagen stammen aus `referenz.zip`. Die Hintergrundbilder sta
 | Spiel oder Song hinzufügen | [Tokio von oben](https://images.alphacoders.com/139/1397545.jpg) |
 | Einzelspieler | [Morgana](https://images6.alphacoders.com/138/1383076.webp) |
 | Skin- und Lobby-Auswahl | [Café Leblanc von außen, Persona 5 Royal, Megami Tensei Wiki](https://megatenwiki.com/wiki/File:P5R_Backstreets_Screenshot.png) |
-| Multiplayer-Partie | Café-Innenraum aus `hintergrund.zip` (`lucas-papini-highresscreenshot00002.jpg`) |
+| Multiplayer-Partie | Café-Innenraum aus `hintergrund.zip` (`latest.png, 3840 × 2160`) |
 | Podium | [All-Out Attack](https://images6.alphacoders.com/121/1210759.png) |
 
 Die Menütexte kombinieren die vorhandene Schrift Onest mit [Bangers](https://github.com/googlefonts/bangers). Bangers liegt lokal mit SIL Open Font License unter `public/themes/persona/OFL.txt`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.

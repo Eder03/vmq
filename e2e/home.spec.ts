@@ -68,6 +68,9 @@ test('Persona menu highlights only the cutout and keeps its hit area steady', as
   const links = page.locator('.home-actions a');
   await expect(links).toHaveCount(2);
   await page.evaluate(() => document.fonts.ready);
+  const fills = () => links.evaluateAll(items => items.map(el => getComputedStyle(el, '::before').backgroundColor));
+  const idle = ['rgb(0, 0, 0)', 'rgb(0, 0, 0)'];
+  expect(await fills()).toEqual(idle);
   for (const link of await links.all()) {
     const rect = await link.boundingBox();
     await link.hover();
@@ -88,5 +91,8 @@ test('Persona menu highlights only the cutout and keeps its hit area steady', as
       return points;
     });
     expect(hits).toEqual([false, true]);
+    expect(await link.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).not.toBe(idle[0]);
+    await page.mouse.move(0, 0);
+    expect(await fills()).toEqual(idle);
   }
 });
