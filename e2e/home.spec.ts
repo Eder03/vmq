@@ -91,7 +91,7 @@ test('Persona menu highlights only the cutout and keeps its hit area steady', as
       return points;
     });
     expect(hits).toEqual([false, true]);
-    expect(await link.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).not.toBe(idle[0]);
+    expect(await link.evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(224, 0, 40)');
     await page.mouse.move(0, 0);
     expect(await fills()).toEqual(idle);
   }

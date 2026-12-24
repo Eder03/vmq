@@ -60,7 +60,9 @@ html:is([data-mp-step="profile"], [data-mp-step="lobby"]) .persona-scene.multipl
     }
   }
 }
-html[data-mp-step="game"] .persona-scene.multiplayer { background-image: url('/themes/persona/multiplayer.jpg'); }
+html[data-mp-step="game"] .persona-scene.multiplayer {
+  background-image: linear-gradient(#0003, #0003), url('/themes/persona/multiplayer.jpg');
+}
 .persona-scene.multiplayer:has(~ main .podium) { background-image: url('/themes/persona/results.webp'); }
 
 /* Printed dots and offset stars on the edge of the crossing. */
@@ -69,7 +71,7 @@ html[data-mp-step="game"] .persona-scene.multiplayer { background-image: url('/t
   inset: 0;
   background:
     radial-gradient(#0006 1.4px, transparent 1.6px) 0 0 / 6px 6px,
-    linear-gradient(118deg, #cd1f20, #a4090f);
+    linear-gradient(118deg, #fc0034, #df0027);
   clip-path: polygon(77% 0, 100% 0, 100% 100%, 42% 100%, 69% 60%, 54% 66%);
   &::before, &::after {
     content: '';
@@ -210,7 +212,6 @@ html[data-accent="persona"] {
 
 html[data-accent="persona"] {
   & .home-screen {
-    --p5-red: #c2191e;
     width: min(45vw, 35rem);
     margin-right: 6vw;
     padding-top: clamp(0rem, 8vh - 3rem, 5rem);
@@ -218,7 +219,7 @@ html[data-accent="persona"] {
     transform: rotate(-6deg);
   }
   & .home-logo {
-    filter: drop-shadow(4px 5px #000) drop-shadow(-3px -3px #000) drop-shadow(5px 5px var(--p5-red));
+    filter: drop-shadow(4px 5px #000) drop-shadow(-3px -3px #000) drop-shadow(5px 5px #df0027);
     max-width: min(100%, 56vh);
   }
   & .home-actions {

@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-24 – Codex – dev-eder
+- Früheres Persona-Rot im Hauptmenü wiederhergestellt und den Hintergrund der Multiplayer-Partie um 20 % abgedunkelt. Build, beide Persona-Browsertests und simulierter Szenenwechsel erfolgreich. Keine neuen offenen Punkte.
+
+## 2026-12-24 – Codex – dev-eder
 - Persona-Menü ohne vorausgewähltes Play, dunkleres Rot vom Zebrastreifen und mehr sichtbare Straße bei Skin- und Lobby-Auswahl. Die Partie zeigt den neuen 4K-Innenraum aus `latest.png`.
 - Ruhezustand vor und nach Hover im Browsertest abgesichert. Szenenwechsel mit lokal simulierten Socket-Ereignissen geprüft. Bildrechte vor Veröffentlichung prüfen.
 
