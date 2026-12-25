@@ -12,6 +12,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-25 – Codex – dev-eder
+- Den regulären Multiplayer-Chat unten rechts verankert. Auf dem Desktop bleibt Platz neben den Spielerkarten, mobil steht der Chat-Button rechts unter der Liste. SIGNALIS behält den integrierten Chat.
+- 49 Unit-Tests, neuer Browsertest zur Chatposition, Typecheck, Lint und Build erfolgreich. Alle Themes mit simulierten Spielern geprüft. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
 - SIGNALIS nach `referenceneu.zip` überarbeitet. Das Dreieck steht in der Kopfzeile, das Standardlogo im Hauptmenü. Auch Einstellungen, Spiel hinzufügen und Song hinzufügen stimmen den Empfänger per Maus oder Tastatur um.
 - Multiplayerraum im Inventarstil mit scrollbaren Spielerplätzen, Statusmonitor, Timer und Chat gestaltet. Auf kleinen Displays bleibt der Chat über einen Dialog erreichbar.
 - 49 Unit-Tests, fünf Browsertests zum Hauptmenü, Typecheck, Lint und Build erfolgreich. Mit simulierten Spielern bis zum Podium geprüft, einschließlich Theme-Wechsel und mobiler Ansicht. Keine neuen offenen Punkte.

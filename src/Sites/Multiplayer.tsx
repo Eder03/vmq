@@ -148,7 +148,7 @@ export default function Multiplayer() {
   });
 
   return (
-    <div className={signal ? 'signal-room' : 'w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]'}>
+    <div className={signal ? 'signal-room' : 'w-full lg:pr-96'}>
       {signal && <div className="signal-unit"><UnitBadge /><span title={room}>{room}</span></div>}
       {finished && fastestId !== null && fastestId === myId && <Celebration key={round} />}
       <div className={signal ? 'signal-grid' : 'mx-auto w-full min-w-0 max-w-4xl space-y-4'}>
@@ -165,11 +165,12 @@ export default function Multiplayer() {
           </section>
         )}
         <Dialog>
-          <DialogTrigger asChild><Button variant="secondary" className="lg:hidden"><MessageSquare aria-hidden />{t('mp.chat')}</Button></DialogTrigger>
+          <DialogTrigger asChild><Button variant="secondary" className={signal ? 'lg:hidden' : 'ml-auto flex lg:hidden'}><MessageSquare aria-hidden />{t('mp.chat')}</Button></DialogTrigger>
           <DialogContent title={t('mp.chat')} side="bottom"><Chat messages={messages} onSend={send} /></DialogContent>
         </Dialog>
       </div>
-      <Card className="sticky top-6 hidden h-[36rem] self-start lg:block">
+      {/* The standard layout reserves 24rem for the 22rem chat and a 2rem gap. */}
+      <Card className={signal ? 'hidden lg:block' : 'fixed! right-8 bottom-6 hidden h-[55dvh] max-h-[36rem] w-[22rem] lg:block'}>
         {signal && <><h2>{t('mp.chat')}</h2><UnitBadge /></>}
         <Chat messages={messages} onSend={send} />
       </Card>
