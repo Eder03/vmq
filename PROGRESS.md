@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-25 – Codex – dev-eder
+- SIGNALIS nach `referenceneu.zip` überarbeitet. Das Dreieck steht in der Kopfzeile, das Standardlogo im Hauptmenü. Auch Einstellungen, Spiel hinzufügen und Song hinzufügen stimmen den Empfänger per Maus oder Tastatur um.
+- Multiplayerraum im Inventarstil mit scrollbaren Spielerplätzen, Statusmonitor, Timer und Chat gestaltet. Auf kleinen Displays bleibt der Chat über einen Dialog erreichbar.
+- 49 Unit-Tests, fünf Browsertests zum Hauptmenü, Typecheck, Lint und Build erfolgreich. Mit simulierten Spielern bis zum Podium geprüft, einschließlich Theme-Wechsel und mobiler Ansicht. Keine neuen offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
 - Die drei experimentellen Persona-Sticker auf Wunsch entfernt und SIGNALIS als eigenes Farbschema ergänzt. Die Motive aus `reference.zip`, die CRT-Anzeige, das Funkmenü und der Timer greifen die Gestaltung der Vorlagen auf.
 - 48 Unit-Tests, fünf Browsertests zum Hauptmenü, Typecheck, Lint und Build erfolgreich. Desktop, Mobilansicht und Multiplayer bis zum Podium mit simulierten Spielern geprüft. Vor öffentlicher Veröffentlichung die Bildrechte klären.
 

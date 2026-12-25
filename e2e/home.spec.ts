@@ -109,6 +109,22 @@ test('SIGNALIS keeps both modes accessible and removes its effects on theme chan
   const multiplayer = page.getByRole('link', { name: 'Multiplayer', exact: true });
   const frequency = () => page.locator('.signal-frequency b').evaluate(el => getComputedStyle(el, '::before').content);
   await page.mouse.move(0, 0);
+  await expect(page.locator('header a img')).toHaveAttribute('src', '/themes/signalis/mark.png');
+  await expect(page.getByRole('img', { name: 'VMQ' })).toHaveAttribute('src', '/logo.webp');
+  const controls = [settings, page.getByRole('link', { name: 'Add game' }), page.getByRole('link', { name: 'Add song' })];
+  const stations = ['145.500', '121.000', '174.800'];
+  for (const [i, control] of controls.entries()) {
+    await control.hover();
+    await expect.poll(frequency).toContain(stations[i]);
+    await page.mouse.move(0, 0);
+    await expect.poll(frequency).toContain('163.000');
+  }
+  await play.focus();
+  for (let i = controls.length - 1; i >= 0; i--) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(controls[i]).toBeFocused();
+    await expect.poll(frequency).toContain(stations[i]);
+  }
   await multiplayer.hover();
   await expect.poll(frequency).toContain('189.000');
   await page.mouse.move(0, 0);

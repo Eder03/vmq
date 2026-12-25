@@ -3,14 +3,6 @@ import { useT } from '../../i18n';
 import { PointerTrail } from '../PointerTrail';
 import './signalis.css';
 
-export function SignalMark() {
-  return (
-    <svg viewBox="0 0 36 32" width="36" height="32" fill="currentColor" aria-hidden>
-      <path d="M0 30 16 2h7L10 24h13l4 6Z M18 14l4-7 13 23h-6Z M14 22l3-6 4 6Z" />
-    </svg>
-  );
-}
-
 export function SignalScene({ path }: { path: string }) {
   const route = path.toLowerCase().replace(/\/$/, '');
   const game = route === '/singleplayer' || route === '/multiplayer';
@@ -45,13 +37,10 @@ function Receiver() {
 }
 
 export function SignalMenu({ children }: { children: ReactNode }) {
-  const { t } = useT();
   return (
     <div className="signal-menu">
       <div className="signal-window">
         <div className="signal-console">
-          <h1>VMQ</h1>
-          <p>{t('home.vmq')}</p>
           {children}
         </div>
       </div>

@@ -426,13 +426,15 @@ Die Menütexte kombinieren die vorhandene Schrift Onest mit [Bangers](https://gi
 
 ## SIGNALIS
 
-Das Farbschema `signalis` kombiniert schwarze Flächen, orange Auswahlrahmen und cyanfarbene Statusanzeigen. Die Menüführung orientiert sich an den Vorlagen in `reference.zip` und der [UI-Sprite-Übersicht](https://signalis.wiki.gg/wiki/Category:UI_Sprites). Das dreieckige VMQ-Zeichen und die Auswahlpfeile sind eigene Vektorgrafiken bzw. CSS-Formen.
+Das Farbschema `signalis` kombiniert schwarze Flächen, orange Auswahlrahmen und cyanfarbene Statusanzeigen. Die Menüführung orientiert sich an den Vorlagen in `reference.zip` und der [UI-Sprite-Übersicht](https://signalis.wiki.gg/wiki/Category:UI_Sprites). Das dreieckige Zeichen in der Kopfzeile stammt aus `referenceneu.zip` (`images.png`). CSS blendet den weißen Rand und die Mitte aus. Im Hauptmenü bleibt das reguläre VMQ-Logo erhalten.
 
 | Ansicht | Motiv aus `reference.zip` |
 | --- | --- |
 | Startseite | Rotes Seitenprofil, `sss.png` |
 | Einzelspieler, Skins und Lobby | Replika, `b6v9x9sdo0x91.png` |
-| Formulare, Multiplayer-Partie und Podium | Tor, `e0uduqdiyk7c1.png` |
+| Formulare und Podium | Tor, `e0uduqdiyk7c1.png` |
 | Kopfzeile und Einzelspielerkarte | `icon_oben rechts.webp` |
 
-Im Hauptmenü ändern Maus und Tastaturfokus die angezeigte Frequenz. Die Anzeige ist rein visuell. Bei reduzierter Bewegung entfallen die laufende Bildzeile, die Animation des Spektrums und die Pixelspur. Rajdhani und Share Tech Mono liegen mit ihren SIL-Open-Font-Lizenzen in `public/themes/signalis/`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.
+Der Multiplayerraum orientiert sich am Inventar aus `referenceneu.zip` (`thumb-1920-1351229.png`). Oben stehen die Spieler mit Skins, Punkten und Tippstatus. Der weiße Rahmen kennzeichnet den eigenen Platz. Die Pfeile scrollen die Leiste bei größeren Gruppen. Links stehen Statusbild, Runde, Punkte und Lautstärke, in der Mitte Timer, Video und Tippfeld, rechts der Chat. Auf schmalen Geräten öffnet sich der Chat als Dialog.
+
+Im Hauptmenü ändern Maus und Tastaturfokus die angezeigte Frequenz bei beiden Spielmodi, den Einstellungen und den beiden Links zum Hinzufügen von Spielen und Songs. Die Anzeige ist rein visuell. Bei reduzierter Bewegung entfallen die laufende Bildzeile, die Animationen von Spektrum und Puls sowie die Pixelspur. Rajdhani und Share Tech Mono liegen mit ihren SIL-Open-Font-Lizenzen in `public/themes/signalis/`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.

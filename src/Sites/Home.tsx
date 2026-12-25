@@ -10,6 +10,7 @@ export default function Home() {
   const accent = useOutletContext<Accent>();
   const persona = accent === 'persona';
   const { t } = useT();
+  const logo = <img src="/logo.webp" alt="VMQ" width={896} height={565} className="home-logo h-auto w-full max-w-md" />;
   const actions = (
     <div className="home-actions flex w-full max-w-xs flex-col gap-6">
       {accent === 'kh2' && <span className="kh-command">{t('home.command')}</span>}
@@ -22,11 +23,11 @@ export default function Home() {
     </div>
   );
 
-  if (accent === 'signalis') return <SignalMenu>{actions}</SignalMenu>;
+  if (accent === 'signalis') return <SignalMenu>{logo}{actions}</SignalMenu>;
 
   return (
     <div className="home-screen mx-auto flex max-w-xl flex-col items-center gap-10 py-6">
-      <img src="/logo.webp" alt="VMQ" width={896} height={565} className="home-logo h-auto w-full max-w-md" />
+      {logo}
       {actions}
     </div>
   );

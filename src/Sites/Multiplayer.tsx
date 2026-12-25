@@ -1,3 +1,6 @@
+import { useOutletContext } from 'react-router-dom';
+import type { Accent } from '../lib/accent';
+import { SignalRoster, SignalStatus, UnitBadge } from '../themes/signalis/SignalRoom';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { io, type Socket } from 'socket.io-client';
@@ -26,6 +29,8 @@ const SKINS_URL = 'https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins
 
 export default function Multiplayer() {
   const { t } = useT();
+  const signal = useOutletContext<Accent>() === 'signalis';
+  const [room, setRoom] = useState('');
   const socketRef = useRef<Socket | null>(null);
   const clientsRef = useRef<Client[]>([]);
   const usernameRef = useRef('');
@@ -113,8 +118,8 @@ export default function Multiplayer() {
   const me = clients.find((c) => c.id === myId);
 
   const confirmProfile = () => { usernameRef.current = username; setStep('lobby'); emit('getLobbies'); };
-  const join = (roomName: string, password: string) => { setError(''); setStep('game'); emit('joinLobby', { roomName, password, username, skin }); };
-  const create = (v: { roomName: string; password: string; rounds: string }) => { setError(''); setStep('game'); emit('createLobby', { ...v, username, skin }); };
+  const join = (roomName: string, password: string) => { setError(''); setRoom(roomName); setStep('game'); emit('joinLobby', { roomName, password, username, skin }); };
+  const create = (v: { roomName: string; password: string; rounds: string }) => { setError(''); setRoom(v.roomName); setStep('game'); emit('createLobby', { ...v, username, skin }); };
   const guess = (game: string) => { if (finished || !video) return; emit('userGuess', { guess: game }); };
   const start = () => { emit('resetGameAndPoints'); emit('startGameAndHideButton'); emit('startGame'); setShowStart(false); };
   const send = (message: string) => emit('sendMessage', { username, message });
@@ -129,37 +134,45 @@ export default function Multiplayer() {
   if (step === 'profile') return <ProfileStep skins={skins} skin={skin} onSkin={setSkin} username={username} onUsername={setUsername} onConfirm={confirmProfile} />;
   if (step === 'lobby') return <>{errorLine}<LobbyStep lobbies={lobbies} onCreate={create} onJoin={join} /></>;
 
+  const hud = <Hud round={round > 0 || signal ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />;
+  const players = clients.map((c, i) => {
+    const g = guesses[c.username];
+    return (
+      <li key={c.id} aria-current={signal && c.id === myId ? true : undefined}>
+        <PlayerCard
+          skin={signal && !c.skin ? '/themes/signalis/portrait.webp' : c.skin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
+          badge={g && { text: g.guess ?? t('mp.guessed'), tone: g.isCorrect === null ? 'neutral' : g.isCorrect ? 'hit' : 'miss' }}
+        />
+      </li>
+    );
+  });
+
   return (
-    <div className="w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]">
+    <div className={signal ? 'signal-room' : 'w-full gap-8 lg:grid lg:grid-cols-[1fr_22rem]'}>
+      {signal && <div className="signal-unit"><UnitBadge /><span title={room}>{room}</span></div>}
       {finished && fastestId !== null && fastestId === myId && <Celebration key={round} />}
-      <div className="mx-auto w-full min-w-0 max-w-4xl space-y-4">
-        <Hud round={round > 0 ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />
+      <div className={signal ? 'signal-grid' : 'mx-auto w-full min-w-0 max-w-4xl space-y-4'}>
+        {signal ? <SignalStatus>{hud}</SignalStatus> : hud}
         <PlayArea
           remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result}
           inlineReveal video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
         />
-        {showStart && isHost && <div className="flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
-        <section aria-label={t('mp.players')}>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {clients.map((c, i) => {
-              const g = guesses[c.username];
-              return (
-                <li key={c.id}>
-                  <PlayerCard
-                    skin={c.skin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
-                    badge={g && { text: g.guess ?? t('mp.guessed'), tone: g.isCorrect === null ? 'neutral' : g.isCorrect ? 'hit' : 'miss' }}
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        {showStart && isHost && <div className="mp-start flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
+        {signal && !round && !isHost && <p className="signal-wait">{t('mp.wait')}</p>}
+        {signal ? <SignalRoster>{players}</SignalRoster> : (
+          <section aria-label={t('mp.players')}>
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{players}</ul>
+          </section>
+        )}
         <Dialog>
           <DialogTrigger asChild><Button variant="secondary" className="lg:hidden"><MessageSquare aria-hidden />{t('mp.chat')}</Button></DialogTrigger>
           <DialogContent title={t('mp.chat')} side="bottom"><Chat messages={messages} onSend={send} /></DialogContent>
         </Dialog>
       </div>
-      <Card className="sticky top-6 hidden h-[36rem] self-start lg:block"><Chat messages={messages} onSend={send} /></Card>
+      <Card className="sticky top-6 hidden h-[36rem] self-start lg:block">
+        {signal && <><h2>{t('mp.chat')}</h2><UnitBadge /></>}
+        <Chat messages={messages} onSend={send} />
+      </Card>
     </div>
   );
 }

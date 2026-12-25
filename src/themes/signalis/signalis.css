@@ -98,7 +98,14 @@ html[data-accent="signalis"] {
     background: var(--color-void);
     border-color: #3a3836;
     & a { color: white; font: 600 1.65rem var(--font-display); letter-spacing: .15em; }
-    & a svg { color: var(--signal-orange); }
+    & .signal-mark {
+      width: 40px;
+      filter: drop-shadow(0 0 1px #fff9);
+      /* Clip the white margins and center of the supplied triangle. */
+      & img {
+        clip-path: polygon(evenodd, 1% 82%, 40.4% 7.6%, 55.8% 8%, 98.6% 81.5%, 90% 93.8%, 8.5% 94%, 1% 82%, 38.6% 66.9%, 60.8% 66.9%, 49.3% 46%, 38.6% 66.9%);
+      }
+    }
     & button:has(img) { opacity: 1; }
   }
   & .signal-portrait {
@@ -222,13 +229,33 @@ html[data-accent="signalis"] main:has(.signal-menu) {
   margin-block: 1.25rem;
   --dial: 63%;
   --frequency: "163.000";
-  &:has(a[href="/singleplayer"]:is(:hover, :focus-visible)) {
+}
+/* Use keyboard focus only when the pointer is off the menu controls. */
+html[data-accent="signalis"] {
+  &:has(a[href="/singleplayer"]:hover) .signal-menu,
+  &:not(:has(:is(a, button):hover)) .signal-menu:has(a[href="/singleplayer"]:focus-visible) {
     --dial: 12.6%;
     --frequency: "112.600";
   }
-  &:has(a[href="/multiplayer"]:is(:hover, :focus-visible)) {
+  &:has(a[href="/multiplayer"]:hover) .signal-menu,
+  &:not(:has(:is(a, button):hover)) .signal-menu:has(a[href="/multiplayer"]:focus-visible) {
     --dial: 89%;
     --frequency: "189.000";
+  }
+  &:has(header button[aria-haspopup="dialog"]:hover) .signal-menu,
+  &:not(:has(:is(a, button):hover)):has(header button[aria-haspopup="dialog"]:focus-visible) .signal-menu {
+    --dial: 45.5%;
+    --frequency: "145.500";
+  }
+  &:has(a[href="/addgame"]:hover) .signal-menu,
+  &:not(:has(:is(a, button):hover)):has(a[href="/addgame"]:focus-visible) .signal-menu {
+    --dial: 21%;
+    --frequency: "121.000";
+  }
+  &:has(a[href="/addsong"]:hover) .signal-menu,
+  &:not(:has(:is(a, button):hover)):has(a[href="/addsong"]:focus-visible) .signal-menu {
+    --dial: 74.8%;
+    --frequency: "174.800";
   }
 }
 .signal-window {
@@ -252,24 +279,13 @@ html[data-accent="signalis"] main:has(.signal-menu) {
   }
   &::after { top: 100%; }
 }
-html[data-accent="signalis"] .signal-console h1 { letter-spacing: .3em; }
 .signal-console {
   width: min(29vw, 26rem);
   margin-left: 60%;
-  padding-block: 2rem;
-  text-align: center;
-  color: white;
-  & h1 {
-    font-size: clamp(4.5rem, 7.8vw, 8rem);
-    line-height: 1;
-    padding-left: .3em;
-    text-shadow: -2px 0 #72dfff88, 3px 0 #ff442b, 0 0 16px #fff3;
-  }
-  & p {
-    margin: .55rem 0 clamp(1.4rem, 4.5vh, 3rem);
-    font: clamp(.85rem, 1.16vw, 1.12rem) var(--font-hud);
-    text-transform: uppercase;
-    letter-spacing: .19em;
+  padding-block: 1.25rem;
+  & .home-logo {
+    width: min(85%, 39svh);
+    margin: 0 auto 1rem;
   }
   & .home-actions {
     max-width: none;
@@ -388,7 +404,7 @@ html[data-accent="signalis"] .home-actions a {
       content: '';
       translate: none;
       width: 100%;
-      height: clamp(10rem, 30svh, 52vw);
+      height: clamp(7rem, 25svh, 52vw);
       background: url('/themes/signalis/profile.png') 28% center / max(100%, 90svh) auto;
       border-block: 1px solid #ff4326;
     }
@@ -398,8 +414,7 @@ html[data-accent="signalis"] .home-actions a {
     margin-inline: auto;
     width: min(85%, 22rem);
     padding: 1.5rem 0 .25rem;
-    & h1 { font-size: 3.5rem; }
-    & p { margin: .35rem 0 1rem; }
+    & .home-logo { width: min(72%, 30svh); }
   }
   .signal-receiver { gap: 4vw; margin-top: 1.75rem; }
   .signal-serial { display: none; }

@@ -4,7 +4,7 @@ import type { Accent } from '../lib/accent';
 import { NightSky } from './genshin/NightSky';
 import { KingdomSky } from './kh2/KingdomSky';
 import { PersonaScene } from './persona/PersonaScene';
-import { SignalScene, SignalMark } from './signalis/SignalScene';
+import { SignalScene } from './signalis/SignalScene';
 import { NeonCity } from './neon/NeonCity';
 
 // A themed accent brings its own backdrop and is always dark (no light toggle). Assets live in public/themes/<name>/.
@@ -35,7 +35,7 @@ export const THEMES: Partial<Record<Accent, ThemeKit>> = {
     hideSongArt: true,
     soloPortrait: '/themes/signalis/portrait.webp',
     Backdrop: SignalScene,
-    logo: <SignalMark />,
+    logo: <span className="signal-mark"><img alt="" src="/themes/signalis/mark.png" /></span>,
     avatar: <img alt="" className="signal-portrait" src="/themes/signalis/portrait.webp" />,
   },
   persona: {
