@@ -85,6 +85,7 @@ test('Looting hides labels until hover and uses the configured inventory', async
   await page.route('**/embed/*', route => route.fulfill({ body: 'mock' }));
   await page.getByLabel('Lobby name').fill('loot-test');
   await page.getByLabel('Game mode').selectOption('loot');
+  await expect(page.getByLabel('Rounds')).toHaveCount(0);
   await page.getByLabel('Loot time').fill('60');
   await page.getByLabel('Inventory').fill('2');
   await page.getByRole('button', { name: 'Create & join' }).click();
@@ -105,5 +106,9 @@ test('Looting hides labels until hover and uses the configured inventory', async
   await expect(page.locator('.loot-bag h2')).toContainText('1/2');
   await page.getByRole('button', { name: 'Ready', exact: true }).click();
   await expect(page.locator('iframe')).toHaveCount(1, { timeout: 15000 });
+  await expect(page.getByText('1/1', { exact: true })).toBeVisible();
+  await expect(page.getByText('Collected by')).toHaveCount(0);
+  await expect(page.locator('.round-result').getByText('Collector', { exact: true })).toBeVisible({ timeout: 35000 });
+  await expect(page.getByText('Final result')).toBeVisible({ timeout: 12000 });
   await page.close();
 });

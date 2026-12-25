@@ -85,5 +85,5 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F23 | Multiplayer | Battle Royale: 2D-Karte, Songs einsammeln, daraus Quiz, Bestenliste, kein Ausscheiden (PO-Roadmap Phase 3) | Could | erledigt | Looting mit 16 Sektoren, 15–300 Sekunden und 1–20 Inventarplätzen. Danach reguläres Quiz mit den gesammelten Spielen. |
+| F23 | Multiplayer | Battle Royale: 2D-Karte, Songs einsammeln, daraus Quiz, Bestenliste, kein Ausscheiden (PO-Roadmap Phase 3) | Could | erledigt | Looting mit 16 Sektoren, 15–300 Sekunden und 1–20 Inventarplätzen. Pro Fund eine Runde, begrenzt auf unterschiedliche Videos je Spiel. Die Auflösung nennt alle Sammler. |
 | F24 | Multiplayer | Items (Power-ups, Sabotage, Karten-, Meme-Items) wirken nur auf Match-Punkte. Item-Karten als Holo-Card darstellen ([React Bits Holo Card](https://reactbits.dev/components/holo-card)) | Could | offen | – |

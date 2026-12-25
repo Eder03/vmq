@@ -2,6 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createLoot, act, tick, view, pool } from './loot.ts';
 
+import { newRound, publicSong, roundResult } from './game.ts';
+
+const clients = [{ id: 'a', username: 'Mona' }, { id: 'b', username: 'Jules' }];
 const games = Array.from({ length: 50 }, (_, i) => ({
   game: 'Game ' + i,
   songs: [{ name: 'secret', link: 'hidden' }],
@@ -19,19 +22,19 @@ test('only nearby pickups enter a private bag, once, and only collected games en
   act(s, 'a', pick);
   assert.equal(a.bag.length, 0);
   act(s, 'a', { type: 'walk', x: item.x, y: item.y });
-  for (let i = 0; i < 30; i++) tick(s);
+  for (let i = 0; i < 40; i++) tick(s);
   act(s, 'a', pick);
   act(s, 'a', pick);
   assert.deepEqual(a.bag, [title]);
   assert.deepEqual(
-    pool(s, games).map((g) => g.game),
+    pool(s, games, clients).map((g) => g.currentGame.game),
     [title],
   );
   assert.equal(JSON.stringify(view(s, 'b')).includes('hidden'), false);
   assert.equal('bag' in view(s, 'b').players[0], false);
   act(s, 'a', { type: 'drop', title });
   assert.deepEqual(a.bag, []);
-  assert.equal(pool(s, games).length, games.length);
+  assert.equal(pool(s, games, clients).length, 0);
 });
 test('crates, capacity, ready lock and sector boundaries', (t) => {
   t.mock.method(Math, 'random', () => 0.5, { times: 2 });
@@ -49,7 +52,7 @@ test('crates, capacity, ready lock and sector boundaries', (t) => {
   assert.equal(a.bag.length, 3);
   act(s, 'a', { type: 'walk', x: NaN, y: 1 });
   act(s, 'a', { type: 'walk', x: 100, y: 50 });
-  for (let i = 0; i < 30; i++) tick(s);
+  for (let i = 0; i < 40; i++) tick(s);
   assert.equal(a.zone, 1);
   act(s, 'a', { type: 'ready' });
   act(s, 'a', { type: 'drop', title: a.bag[0] });
@@ -115,4 +118,44 @@ test('rejects repeated occupied positions without snapping the next free point t
   const first = createLoot(['a'], games).zones[0][0];
   assert.equal(first.x, 8 + 84 * 0.237);
   assert.equal(first.y, 8 + 84 * 0.927);
+});
+
+test('movement is limited to 3 units per server tick even on diagonals', () => {
+  const s = createLoot(['a'], games);
+  act(s, 'a', { type: 'spawn', zone: 0 });
+  act(s, 'a', { type: 'walk', x: 90, y: 90 });
+  tick(s);
+  const p = s.players.get('a')!;
+  assert.ok(Math.abs(Math.hypot(p.x - 50, p.y - 50) - 3) < 1e-8);
+});
+
+test('one round per pickup, capped by unique videos, with all collectors only on reveal', () => {
+  const catalog = [
+    { game: 'A', songs: [{ name: 'One', link: '1' }, { name: 'Two', link: '2' }] },
+    { game: 'B', songs: [{ name: 'Three', link: '3' }, { name: 'Copy', link: '3' }] },
+    { game: 'C', songs: [{ name: 'Four', link: '4' }, { name: 'Five', link: '5' }] },
+  ];
+  const s = createLoot(['a', 'b'], catalog);
+  s.players.get('a')!.bag = ['A', 'B', 'C'];
+  s.players.get('b')!.bag = ['A', 'B'];
+  const rounds = pool(s, catalog, clients);
+  assert.deepEqual(rounds.map(r => r.currentGame.game).sort(), ['A', 'A', 'B', 'C']);
+  assert.equal(new Set(rounds.map(r => r.currentSong.link)).size, 4);
+  for (const entry of rounds) {
+    const song = { ...entry, video: 'test' };
+    assert.deepEqual(publicSong(song), { video: 'test' });
+    const result = roundResult(song, newRound(entry.currentGame.game), []);
+    assert.deepEqual(result.collectors, result.game === 'C' ? ['Mona'] : ['Mona', 'Jules']);
+  }
+});
+
+test('one pickup randomly selects one song even when more are available', (t) => {
+  const catalog = [{ game: 'Super Mario 64', songs: [{ name: 'A', link: '1' }, { name: 'B', link: '2' }] }];
+  const s = createLoot(['a'], catalog);
+  s.players.get('a')!.bag = ['Super Mario 64'];
+  let roll = 0;
+  t.mock.method(Math, 'random', () => roll);
+  assert.deepEqual(pool(s, catalog, clients).map(r => r.currentSong.link), ['2']);
+  roll = 0.9;
+  assert.deepEqual(pool(s, catalog, clients).map(r => r.currentSong.link), ['1']);
 });

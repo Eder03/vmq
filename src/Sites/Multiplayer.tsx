@@ -24,7 +24,7 @@ import ProfileStep, { type Skin } from './multiplayer/ProfileStep';
 import { rankClients, type Client, type RankedClient } from './multiplayer/ranking';
 
 type Guess = { guess: string | null; isCorrect: boolean | null };
-type RoundResultPayload = { game: string; series: string; song: string; guesses: { username: string; guess: string; correct: boolean }[]; fastestId?: string | null };
+type RoundResultPayload = Result & { guesses: { username: string; guess: string; correct: boolean }[]; fastestId?: string | null };
 
 const ROUND_S = 20;
 const SKINS_URL = 'https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins.json';
@@ -46,7 +46,7 @@ export default function Multiplayer() {
   const [skins, setSkins] = useState<Skin[]>([]);
   const [options, setOptions] = useState<string[]>([]);
   const [loot,setLoot] = useState<LootView | null>(null);
-  const [catalogError,setCatalogError] = useState(false);
+  const [lootNotice, setLootNotice] = useState<'loot.error' | 'loot.noPicks'>();
   const [lobbies, setLobbies] = useState<Lobby[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [gainIds, setGainIds] = useState<string[]>([]);
@@ -88,7 +88,7 @@ export default function Multiplayer() {
     const resetRound = () => { setGuesses({}); };
     socket.on('lootState', setLoot);
     socket.on('lootEnd', () => setLoot(null));
-    socket.on('catalogError', () => setCatalogError(true));
+    socket.on('catalogError', () => setLootNotice('loot.error'));
     socket.on('connect', () => setMyId(socket.id));
     socket.on('updatePoints', applyClients);
     socket.on('updateClients', applyClients);
@@ -103,12 +103,14 @@ export default function Multiplayer() {
       setRemaining(0); setFinished(true); setFastestId(res?.fastestId ?? null);
       if (!res) return;
       setGuesses(Object.fromEntries(res.guesses.map((g) => [g.username, { guess: g.guess, isCorrect: g.correct }])));
-      setResult({ game: res.game, series: res.series, song: res.song, correct: res.guesses.find((g) => g.username === usernameRef.current)?.correct });
+      setResult({ game: res.game, series: res.series, song: res.song, collectors: res.collectors, correct: res.guesses.find((g) => g.username === usernameRef.current)?.correct });
     });
     // Only status during the round, no guess text (F38).
     socket.on('guessStatus', ({ username: name }: { username: string }) => setGuesses((g) => ({ ...g, [name]: { guess: null, isCorrect: null } })));
-    socket.on('resetGameState', () => {
-      setLoot(null); setCatalogError(false); setPodium(null); setRound(0); setGuesses({}); setFinished(false); setShowStart(true); setRemaining(ROUND_S); setVideo(''); setResult(null);
+    socket.on('resetGameState', (reason?: string) => {
+      setLootNotice(reason === 'emptyLoot' ? 'loot.noPicks' : undefined);
+      setMaxRounds(0);
+      setLoot(null); setPodium(null); setRound(0); setGuesses({}); setFinished(false); setShowStart(true); setRemaining(ROUND_S); setVideo(''); setResult(null);
     });
     socket.on('hideStartButton', () => setShowStart(false));
     socket.on('receiveMessage', (m: ChatMessage) => setMessages((ms) => [...ms, m]));
@@ -162,7 +164,7 @@ export default function Multiplayer() {
       {signal && <div className="signal-unit"><UnitBadge /><span title={room}>{room}</span></div>}
       {finished && fastestId !== null && fastestId === myId && <Celebration key={round} />}
       <div className={signal ? 'signal-grid' : 'mx-auto w-full min-w-0 max-w-4xl space-y-4'}>
-        {catalogError && <p role="alert">{t('loot.error')}</p>}
+        {lootNotice && <p role="status">{t(lootNotice)}</p>}
         {signal ? <SignalStatus>{hud}</SignalStatus> : hud}
         <PlayArea
           remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result}

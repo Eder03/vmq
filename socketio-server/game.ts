@@ -2,7 +2,7 @@
 
 export type Song = { name: string; link: string; composers?: string[] | string };
 export type Game = { game: string; series?: string; songs: Song[] };
-export type SelectedSong = { video: string; currentGame: Game; currentSong: Song };
+export type SelectedSong = { video: string; currentGame: Game; currentSong: Song; collectors?: string[] };
 export type Player = { id: string; username: string; points: number };
 export type Round = {
   answer: string;
@@ -58,6 +58,7 @@ export function roundResult(selected: SelectedSong, round: Round, players: Playe
     series: selected.currentGame.series,
     song: selected.currentSong.name,
     composers: selected.currentSong.composers,
+    ...(selected.collectors && { collectors: selected.collectors }),
     guesses: players
       .filter((p) => round.guesses[p.id])
       .map((p) => ({ username: p.username, guess: round.guesses[p.id].guess, correct: round.guesses[p.id].correct })),
