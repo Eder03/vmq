@@ -12,6 +12,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-25 – Codex – dev-eder
+- Im Multiplayer-Standardlayout sind Statusleiste, Timer, Video, Tippfeld und Spielerliste horizontal zum Fenster zentriert. Die flexible Chatbreite hält rechts unten Platz frei. SIGNALIS bleibt unverändert.
+- Abstände in allen Standardlayouts mit simulierten Spielern geprüft. Erweiterter Browsertest, 49 Unit-Tests, Typecheck, Lint und Build erfolgreich. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
 - Den regulären Multiplayer-Chat unten rechts verankert. Auf dem Desktop bleibt Platz neben den Spielerkarten, mobil steht der Chat-Button rechts unter der Liste. SIGNALIS behält den integrierten Chat.
 - 49 Unit-Tests, neuer Browsertest zur Chatposition, Typecheck, Lint und Build erfolgreich. Alle Themes mit simulierten Spielern geprüft. Keine offenen Punkte.
 

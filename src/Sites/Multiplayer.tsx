@@ -147,8 +147,9 @@ export default function Multiplayer() {
     );
   });
 
+  // Mirror the fixed chat's width and gap on the left so play stays centered in the viewport.
   return (
-    <div className={signal ? 'signal-room' : 'w-full lg:pr-96'}>
+    <div className={signal ? 'signal-room' : 'w-full lg:[--chat-width:clamp(15rem,20vw,22rem)] lg:px-[calc(var(--chat-width)+1.5rem)]'}>
       {signal && <div className="signal-unit"><UnitBadge /><span title={room}>{room}</span></div>}
       {finished && fastestId !== null && fastestId === myId && <Celebration key={round} />}
       <div className={signal ? 'signal-grid' : 'mx-auto w-full min-w-0 max-w-4xl space-y-4'}>
@@ -169,8 +170,7 @@ export default function Multiplayer() {
           <DialogContent title={t('mp.chat')} side="bottom"><Chat messages={messages} onSend={send} /></DialogContent>
         </Dialog>
       </div>
-      {/* The standard layout reserves 24rem for the 22rem chat and a 2rem gap. */}
-      <Card className={signal ? 'hidden lg:block' : 'fixed! right-8 bottom-6 hidden h-[55dvh] max-h-[36rem] w-[22rem] lg:block'}>
+      <Card className={signal ? 'hidden lg:block' : 'fixed! right-8 bottom-6 hidden h-[55dvh] max-h-[36rem] w-(--chat-width) lg:block lg:max-xl:p-4'}>
         {signal && <><h2>{t('mp.chat')}</h2><UnitBadge /></>}
         <Chat messages={messages} onSend={send} />
       </Card>

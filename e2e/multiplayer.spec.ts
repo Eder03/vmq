@@ -38,7 +38,7 @@ test('multiplayer: two players, lobby, hit and points', async ({ browser }) => {
   await expect(guest.getByRole('listitem').filter({ hasText: 'Guest' }).getByText('0 pts')).toBeVisible();
 });
 
-test('the standard room keeps chat at the bottom right and clear of the players', async ({ browser }) => {
+test('the standard room centers play in the viewport and keeps chat clear of the players', async ({ browser }) => {
   const page = await enter(browser, 'ChatHost');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByLabel('Lobby name').fill('chat-placement');
@@ -48,12 +48,19 @@ test('the standard room keeps chat at the bottom right and clear of the players'
   const panel = page.locator('.vmq-card').filter({ has: page.getByRole('log') });
   const players = page.getByRole('region', { name: 'Players' });
   await expect(panel).toHaveCSS('position', 'fixed');
-  for (const height of [900, 600]) {
-    await page.setViewportSize({ width: 1440, height });
+  const centered = page.locator('[role="timer"], .play-area [cmdk-root], main .border:has(input[type="range"]), .mp-start button, main section[aria-label]');
+  await expect(centered).toHaveCount(5);
+  for (const [width, height] of [[1440, 900], [1024, 600], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    const offsets = await centered.evaluateAll(elements => elements.map(el => {
+      const { left, width } = el.getBoundingClientRect();
+      return Math.abs(left + width / 2 - document.documentElement.clientWidth / 2);
+    }));
+    expect(Math.max(...offsets)).toBeLessThan(1);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().bottom)).toBeCloseTo(height - 24);
     const rect = await panel.evaluate(el => el.getBoundingClientRect());
-    expect(rect.right).toBeCloseTo(1440 - 32);
+    expect(rect.right).toBeCloseTo(width - 32);
     expect(rect.left).toBeGreaterThan(await players.evaluate(el => el.getBoundingClientRect().right));
   }
 
