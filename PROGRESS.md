@@ -11,6 +11,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-25 – Codex – dev-eder
+- Die drei experimentellen Persona-Sticker auf Wunsch entfernt und SIGNALIS als eigenes Farbschema ergänzt. Die Motive aus `reference.zip`, die CRT-Anzeige, das Funkmenü und der Timer greifen die Gestaltung der Vorlagen auf.
+- 48 Unit-Tests, fünf Browsertests zum Hauptmenü, Typecheck, Lint und Build erfolgreich. Desktop, Mobilansicht und Multiplayer bis zum Podium mit simulierten Spielern geprüft. Vor öffentlicher Veröffentlichung die Bildrechte klären.
+
 ## 2026-12-24 – Codex – dev-eder
 - Drei interaktive Sticker zum Ausprobieren im Persona-Hauptmenü ergänzt. Brief mit Mutproben, Schallplatte mit Farbwechsel und Espresso-Kombo sind nur auf der Startseite aktiv.
 - 46 Unit-Tests, drei Persona-Browsertests, Typecheck, Lint und Build erfolgreich. Desktop und Mobilansicht geprüft. Keine neuen offenen Punkte.

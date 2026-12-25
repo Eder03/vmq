@@ -4,6 +4,7 @@ import type { Accent } from '../lib/accent';
 import { NightSky } from './genshin/NightSky';
 import { KingdomSky } from './kh2/KingdomSky';
 import { PersonaScene } from './persona/PersonaScene';
+import { SignalScene, SignalMark } from './signalis/SignalScene';
 import { NeonCity } from './neon/NeonCity';
 
 // A themed accent brings its own backdrop and is always dark (no light toggle). Assets live in public/themes/<name>/.
@@ -11,21 +12,34 @@ export type ThemeKit = {
   Backdrop: ComponentType<{ path: string }>;
   logo?: ReactNode;
   avatar?: ReactNode;
+  soloPortrait?: string;
+  hideSongArt?: boolean;
 };
 
 export const THEMES: Partial<Record<Accent, ThemeKit>> = {
   kh2: {
+    hideSongArt: true,
     Backdrop: KingdomSky,
     logo: <Crown aria-hidden className="size-7 fill-accent text-accent" />,
     avatar: <img src="/themes/kh2/icon.jpeg" alt="" className="size-10 rounded-full" />,
   },
   genshin: {
+    hideSongArt: true,
+    soloPortrait: '/themes/genshin/portrait.webp',
     Backdrop: NightSky,
     logo: <img alt="" className="size-9 rounded-full border border-accent" src="/themes/genshin/icon.webp" />,
     avatar: <img src="/themes/genshin/portrait.webp" alt="" className="size-8 rounded-full bg-surface-raised" />,
   },
   neon: { Backdrop: NeonCity },
+  signalis: {
+    hideSongArt: true,
+    soloPortrait: '/themes/signalis/portrait.webp',
+    Backdrop: SignalScene,
+    logo: <SignalMark />,
+    avatar: <img alt="" className="signal-portrait" src="/themes/signalis/portrait.webp" />,
+  },
   persona: {
+    hideSongArt: true,
     Backdrop: PersonaScene,
     logo: (
       <svg className="persona-mask" viewBox="0 0 64 44" aria-hidden>

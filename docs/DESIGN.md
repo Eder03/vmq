@@ -423,3 +423,16 @@ Futaba und die UI-Vorlagen stammen aus `referenz.zip`. Die Hintergrundbilder sta
 | Podium | [All-Out Attack](https://images6.alphacoders.com/121/1210759.png) |
 
 Die Menütexte kombinieren die vorhandene Schrift Onest mit [Bangers](https://github.com/googlefonts/bangers). Bangers liegt lokal mit SIL Open Font License unter `public/themes/persona/OFL.txt`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.
+
+## SIGNALIS
+
+Das Farbschema `signalis` kombiniert schwarze Flächen, orange Auswahlrahmen und cyanfarbene Statusanzeigen. Die Menüführung orientiert sich an den Vorlagen in `reference.zip` und der [UI-Sprite-Übersicht](https://signalis.wiki.gg/wiki/Category:UI_Sprites). Das dreieckige VMQ-Zeichen und die Auswahlpfeile sind eigene Vektorgrafiken bzw. CSS-Formen.
+
+| Ansicht | Motiv aus `reference.zip` |
+| --- | --- |
+| Startseite | Rotes Seitenprofil, `sss.png` |
+| Einzelspieler, Skins und Lobby | Replika, `b6v9x9sdo0x91.png` |
+| Formulare, Multiplayer-Partie und Podium | Tor, `e0uduqdiyk7c1.png` |
+| Kopfzeile und Einzelspielerkarte | `icon_oben rechts.webp` |
+
+Im Hauptmenü ändern Maus und Tastaturfokus die angezeigte Frequenz. Die Anzeige ist rein visuell. Bei reduzierter Bewegung entfallen die laufende Bildzeile, die Animation des Spektrums und die Pixelspur. Rajdhani und Share Tech Mono liegen mit ihren SIL-Open-Font-Lizenzen in `public/themes/signalis/`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.

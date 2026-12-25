@@ -1,3 +1,4 @@
+import { THEMES } from '../themes';
 import type { Accent } from '../lib/accent';
 import { useOutletContext } from 'react-router-dom';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -106,7 +107,7 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
 
   return (
     <section className="relative mx-auto flex max-w-2xl flex-col gap-6 py-6 sm:px-4 md:pt-14">
-      {accent !== 'genshin' && accent !== 'kh2' && accent !== 'persona' && mode === 'song' && <SongArt />}
+      {mode === 'song' && !THEMES[accent]?.hideSongArt && <SongArt />}
       <h1 className="text-center font-display text-title sm:text-display">{t(mode === 'song' ? 'add.songTitle' : 'add.title')}</h1>
       {message && (
         <p role={message.kind === 'error' ? 'alert' : 'status'} className={message.kind === 'error' ? 'text-miss' : 'text-hit'}>

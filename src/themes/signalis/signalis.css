@@ -1,0 +1,419 @@
+@font-face {
+  font-family: Rajdhani;
+  src: url('/themes/signalis/rajdhani.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url('/themes/signalis/share-tech-mono.woff2') format('woff2');
+  font-display: swap;
+}
+
+[data-scheme="signalis"] {
+  color: #ff7444;
+  border-color: #eb5826;
+  background: #100e10;
+}
+.signal-swatch {
+  background: #ff4d21;
+  clip-path: polygon(50% 4%,100% 92%,0 92%,50% 4%,50% 37%,29% 76%,71% 76%,50% 37%);
+}
+
+.signal-scene, .signal-crt, .signal-trail {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.signal-scene {
+  z-index: -1;
+  background: #050507 center / cover no-repeat;
+  &.unit {
+    top: 3.5rem;
+    background-image: linear-gradient(90deg, #0b0207aa, #1002040d), url('/themes/signalis/unit.png');
+    background-position: 79% center;
+  }
+}
+.signal-scene.gate, html[data-mp-step="game"] .signal-scene.unit {
+  background-image: linear-gradient(#13050765, #0a050735), url('/themes/signalis/gate.png');
+  background-position: 38% center;
+}
+.signal-crt {
+  z-index: 35;
+  background: repeating-linear-gradient(#0000 0 2px, #0002 2px 3px);
+  box-shadow: inset 0 0 6vw #02010269;
+  &::after {
+    content: '';
+    display: block;
+    height: 12%;
+    background: linear-gradient(transparent, #ffebe608, transparent);
+    animation: signal-sweep 9s linear infinite;
+  }
+}
+@keyframes signal-sweep {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(900%); }
+}
+.signal-trail {
+  z-index: 80;
+  & i {
+    position: absolute;
+    inset: -3px auto auto -3px;
+    width: 6px;
+    height: 6px;
+    opacity: 0;
+    background: #ff5423;
+    box-shadow: 5px -5px 0 -2px #fff;
+  }
+  & i:nth-child(3n) { background: #b7efff; width: 2px; }
+}
+
+html[data-accent="signalis"] {
+  color-scheme: dark;
+  --color-void: #050507;
+  --color-abyss: #09090b;
+  --color-surface: #121214;
+  --color-surface-raised: #242328;
+  --color-line: #656365;
+  --color-ink: #f6f3eb;
+  --color-ink-muted: #c3beba;
+  --color-ink-faint: #ada8a7;
+  --color-accent: #ff6837;
+  --color-accent-2: #51dfff;
+  --color-accent-3: #ff2921;
+  --color-hit: #50dfff;
+  --color-signal: #ff4937;
+  --color-miss: #ff7970;
+  --signal-orange: #fa521d;
+  --font-display: Rajdhani, "Arial Narrow", sans-serif;
+  --font-hud: "Share Tech Mono", monospace;
+  --radius-pill: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+
+  & header {
+    background: var(--color-void);
+    border-color: #3a3836;
+    & a { color: white; font: 600 1.65rem var(--font-display); letter-spacing: .15em; }
+    & a svg { color: var(--signal-orange); }
+    & button:has(img) { opacity: 1; }
+  }
+  & .signal-portrait {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    object-position: 50% 23%;
+    image-rendering: pixelated;
+    border: 1px solid var(--color-hit);
+    box-shadow: -3px 0 var(--color-hit);
+  }
+  & nav { padding-top: .75rem; }
+  & :is(h1, h2, .vmq-button, legend, label:not([data-scheme])) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: .065em;
+    text-transform: uppercase;
+  }
+  & .vmq-button { font-size: 1.12rem; }
+  & :is(.vmq-primary, .vmq-secondary) {
+    background: #0b0b0d;
+    border: 1px solid var(--color-accent);
+    color: var(--color-accent);
+    &:is(:hover, :focus-visible) {
+      color: #080808;
+      border-color: var(--color-ink);
+      background: var(--color-ink);
+    }
+  }
+  & .vmq-primary { background: var(--signal-orange); color: #080808; }
+  & button[aria-pressed] { font-size: 1rem; letter-spacing: .035em; }
+  & button[aria-pressed=true] {
+    background: var(--signal-orange);
+    color: #080808;
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 2px #090909;
+  }
+  & :focus-visible:not([cmdk-input]) { outline: 2px solid var(--color-hit); outline-offset: 3px; }
+  & [data-scheme]:has(:checked) { outline: 2px solid var(--color-hit); outline-offset: 1px; }
+  & :is(.vmq-card, [role=dialog], .border.bg-surface) {
+    background: linear-gradient(#171719fa, #0c0c0ff7);
+    border: 1px solid var(--signal-orange);
+    box-shadow: 0 0 0 3px #070708, 0 8px 26px #0006;
+  }
+  & :is(.vmq-card, [role=dialog]) :is(h1, h2), & section > h1 {
+    background: var(--signal-orange);
+    color: #080808;
+    font-size: 1.35rem;
+    line-height: 1.15;
+    padding: .18rem .6rem;
+    text-align: center;
+  }
+  & section > h1 { font-size: clamp(1.45rem, 3vw, 2rem); background: var(--color-ink); }
+  & [role=dialog] > h2 { margin-right: 2.5rem; }
+  & :is(input, select).bg-surface-raised, & [cmdk-root] > .bg-surface-raised {
+    background: #0c0c0f;
+    border-color: #8d8887;
+    &:focus-within { border-color: var(--color-accent); box-shadow: inset 4px 0 var(--color-accent); }
+  }
+  & [cmdk-item][data-selected=true] { background: var(--color-ink); color: black; }
+  & [cmdk-root] p, & [role=alert] { background: #080808; padding-inline: .5rem; }
+  & .vmq-card li button[aria-pressed] {
+    & span { font: 1rem var(--font-hud); }
+    & img { background: #151519; }
+    &:hover { border-color: var(--color-ink); }
+  }
+  & .vmq-card > img { border: 1px solid var(--color-hit); }
+  & .border.bg-surface:has(input[type=range]) {
+    background: linear-gradient(90deg, #163238, #0b1014 40%, #121214);
+    border-color: var(--color-hit);
+    & .text-hud { font-size: 1.65rem; }
+    & .uppercase { font: 1rem var(--font-display); color: var(--color-hit); }
+  }
+  & [role=timer] {
+    background: radial-gradient(circle, #070709 0 50%, #18181c 68%, transparent 69%);
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 9%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(#ece6dc 0deg 1deg, transparent 1deg 6deg);
+      mask: radial-gradient(closest-side, transparent 93%, black 94%);
+    }
+    & circle { stroke-linecap: butt; stroke-width: 5; }
+    & .font-hud { font-size: 4rem; }
+    & .text-small { max-width: 76%; font-family: var(--font-hud); text-wrap: balance; }
+  }
+  & .font-hud { font-weight: 400; }
+  & .text-hud { font-size: 1.5rem; color: var(--color-hit); }
+  & .podium h1 { background: black; color: var(--color-ink); }
+}
+
+/* Leave the right-hand portrait visible beside the forms and solo controls. */
+@media (min-width: 1024px) {
+  html:not([data-mp-step="game"]) .signal-scene.unit ~ main > div {
+    width: 60%;
+    margin-left: 1.5vw;
+  }
+  .signal-scene.gate ~ main > section { margin-right: 3vw; width: 55%; }
+}
+@media (max-width: 1023px) {
+  html:is([data-mp-step="profile"], [data-mp-step="lobby"]) .signal-scene.unit {
+    background-size: max(100%, 46rem) auto;
+    background-position: 96% top;
+    mask-image: linear-gradient(black 15rem, transparent 26rem);
+    & ~ main { padding-top: clamp(6.5rem, 14vw, 9.5rem); }
+  }
+  html[data-accent="signalis"] main .vmq-card:has(button[aria-pressed] img) {
+    & > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & li button span { padding: .3rem; font-size: .86rem; }
+  }
+}
+
+/* Title screen and receiver. Keep the artwork in the central widescreen strip. */
+html[data-accent="signalis"] main:has(.signal-menu) {
+  padding: 0;
+  display: grid;
+  align-items: center;
+}
+.signal-menu {
+  margin-block: 1.25rem;
+  --dial: 63%;
+  --frequency: "163.000";
+  &:has(a[href="/singleplayer"]:is(:hover, :focus-visible)) {
+    --dial: 12.6%;
+    --frequency: "112.600";
+  }
+  &:has(a[href="/multiplayer"]:is(:hover, :focus-visible)) {
+    --dial: 89%;
+    --frequency: "189.000";
+  }
+}
+.signal-window {
+  display: grid;
+  align-items: center;
+  position: relative;
+  min-height: clamp(22rem, 35vw, 60svh);
+  background: linear-gradient(90deg, transparent 40%, #12000340 62%, #140103af), url('/themes/signalis/profile.png') 30% center / max(100%, 63rem) auto;
+  border-block: 1px solid #fc432e;
+  &::before, &::after {
+    position: absolute;
+    content: '';
+    width: 14px;
+    height: 14px;
+    background:
+      linear-gradient(white,white) center / 100% 2px no-repeat,
+      linear-gradient(white,white) center / 2px 100% no-repeat;
+    top: 0;
+    left: 2.2vw;
+    translate: 0 -50%;
+  }
+  &::after { top: 100%; }
+}
+html[data-accent="signalis"] .signal-console h1 { letter-spacing: .3em; }
+.signal-console {
+  width: min(29vw, 26rem);
+  margin-left: 60%;
+  padding-block: 2rem;
+  text-align: center;
+  color: white;
+  & h1 {
+    font-size: clamp(4.5rem, 7.8vw, 8rem);
+    line-height: 1;
+    padding-left: .3em;
+    text-shadow: -2px 0 #72dfff88, 3px 0 #ff442b, 0 0 16px #fff3;
+  }
+  & p {
+    margin: .55rem 0 clamp(1.4rem, 4.5vh, 3rem);
+    font: clamp(.85rem, 1.16vw, 1.12rem) var(--font-hud);
+    text-transform: uppercase;
+    letter-spacing: .19em;
+  }
+  & .home-actions {
+    max-width: none;
+    gap: .7rem;
+  }
+}
+html[data-accent="signalis"] .home-actions a {
+  position: relative;
+  height: clamp(3rem, 6.5vh, 4rem);
+  font-size: clamp(1.25rem, 1.7vw, 1.65rem);
+  letter-spacing: .13em;
+  border: 1px solid #ff8061;
+  color: white;
+  background: #09080bf7;
+  & svg { display: none; }
+  &::before {
+    content: '01';
+    position: absolute;
+    left: .65rem;
+    font: .9rem var(--font-hud);
+    color: var(--color-accent);
+  }
+  &:last-child::before { content: '02'; }
+  &::after {
+    position: absolute;
+    content: '';
+    right: .8rem;
+    width: .65rem;
+    height: 1rem;
+    background: var(--signal-orange);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  &:is(:hover, :focus-visible) {
+    background: var(--color-ink);
+    color: #09090b;
+    border-color: white;
+    &::before { color: #8d2504; }
+    &::after { background: #151213; }
+  }
+}
+.signal-receiver {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  margin: clamp(1.25rem, 5vh, 4rem) 4vw 0;
+  font: .95rem var(--font-hud);
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+.signal-frequency {
+  white-space: nowrap;
+  & span {
+    display: block;
+    font: 600 .85rem/1.1 var(--font-display);
+    text-align: center;
+    color: #0a0a0a;
+    background: var(--signal-orange);
+    letter-spacing: .12em;
+  }
+  & b::before { content: var(--frequency); font: 2rem/1.2 var(--font-hud); }
+}
+.signal-spectrum {
+  width: 17vw;
+  height: 3rem;
+  display: flex;
+  gap: 2px;
+  align-items: end;
+  & i {
+    flex: 1;
+    background: #ded9d3;
+    transform-origin: bottom;
+    animation: signal-level .95s alternate infinite ease-in-out;
+    &:nth-child(3n) { animation-duration: .53s; }
+    &:nth-child(4n) { animation-duration: 1.25s; }
+  }
+}
+@keyframes signal-level { from { transform: scaleY(.15); } to { transform: scaleY(1); } }
+.signal-dial {
+  position: relative;
+  flex: 1;
+  height: 2rem;
+  background:
+    repeating-linear-gradient(90deg, #878083 0 1px, transparent 1px 5%) left center / 100% 100% no-repeat,
+    repeating-linear-gradient(90deg, #514c4e 0 1px, transparent 1px 1%) left center / 100% 48% no-repeat;
+  & i {
+    position: absolute;
+    top: -25%;
+    left: var(--dial);
+    height: 150%;
+    width: 3px;
+    background: var(--signal-orange);
+    box-shadow: 0 0 10px #fe561a99;
+    transition: left .24s;
+  }
+}
+.signal-serial {
+  text-align: right;
+  font-size: 1.12rem;
+  color: #bebab7;
+  letter-spacing: .18em;
+  &::before {
+    display: block;
+    content: '';
+    height: 1.5rem;
+    margin-bottom: .3rem;
+    background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 6px, transparent 6px 8px, currentColor 8px 10px, transparent 10px 14px);
+  }
+}
+
+@media (max-width: 820px) {
+  .signal-window {
+    background: none;
+    border: none;
+    &::before {
+      position: static;
+      content: '';
+      translate: none;
+      width: 100%;
+      height: clamp(10rem, 30svh, 52vw);
+      background: url('/themes/signalis/profile.png') 28% center / max(100%, 90svh) auto;
+      border-block: 1px solid #ff4326;
+    }
+    &::after { display: none; }
+  }
+  .signal-console {
+    margin-inline: auto;
+    width: min(85%, 22rem);
+    padding: 1.5rem 0 .25rem;
+    & h1 { font-size: 3.5rem; }
+    & p { margin: .35rem 0 1rem; }
+  }
+  .signal-receiver { gap: 4vw; margin-top: 1.75rem; }
+  .signal-serial { display: none; }
+  .signal-spectrum { width: 22vw; gap: 1px; }
+  .signal-frequency b::before { font-size: 1.45rem; }
+  html[data-accent="signalis"] {
+    & nav .vmq-button { font-size: 1rem; }
+    & .vmq-card { padding-inline: 1rem; }
+    & .vmq-button { white-space: normal; }
+    & .vmq-card h2 { font-size: 1.08rem; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-trail, .signal-crt::after { display: none; }
+  .signal-spectrum i { animation: none; }
+}
