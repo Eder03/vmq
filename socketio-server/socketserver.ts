@@ -1,3 +1,4 @@
+import { act, createLoot, pool, tick, validSettings, view, type LootSettings } from './loot.ts';
 import axios from 'axios';
 
 import Koa from 'koa';
@@ -25,6 +26,10 @@ type Room = {
   isStarted: boolean;
   playedGames: string[];
   musicData: Game[];
+  loot?: LootSettings;
+  hunt?: ReturnType<typeof createLoot>;
+  generation: number;
+  pause?: ReturnType<typeof setTimeout>;
   timer?: ReturnType<typeof setInterval>;
   currentRound?: number;
   round?: Round | null;
@@ -63,38 +68,18 @@ async function sendSelectedSong(roomName: string) {
     const room = rooms[roomName];
     if (!room) return;
 
-    // Wir nutzen die globalen musicData, aber die raumspezifischen playedGames
-    const data = musicData; 
-    
-    if (data.length === 0) {
-        console.log("Fehler: musicData ist leer. Lade Daten nach...");
-        const res = await axios.get<Game[]>(`${API_URL}/getAll`);
-        musicData = res.data;
-    }
-
-    if (room.playedGames.length === data.length) {
-      console.log(`Lobby ${roomName}: Alle Spiele wurden gespielt. Reset.`);
-      room.playedGames = [];
-    }
-
-    let selectedGame!: Game; // assigned by the loop below
-    let isUniqueGame = false;
-
-    // Suche ein Spiel, das in DIESER Lobby noch nicht dran war
-    while (!isUniqueGame) {
-      const randomGameIndex = Math.floor(Math.random() * data.length);
-      selectedGame = data[randomGameIndex];
-
-      if (!room.playedGames.includes(selectedGame.game)) {
-        room.playedGames.push(selectedGame.game); 
-        isUniqueGame = true;
-      }
-    }
+    const generation = room.generation;
+    const available = room.musicData.filter(g=>!room.playedGames.includes(g.game));
+    if (!available.length) room.playedGames = [];
+    const choices = available.length ? available : room.musicData;
+    const selectedGame = choices[Math.floor(Math.random()*choices.length)];
+    room.playedGames.push(selectedGame.game);
 
     const randomSongIndex = Math.floor(Math.random() * selectedGame.songs.length);
     const selectedSongData = selectedGame.songs[randomSongIndex];
 
     const videoDuration = await getVideoDuration(selectedSongData.link);
+    if (rooms[roomName] !== room || generation !== room.generation) return;
     const maxStartTime = videoDuration > 30 ? videoDuration - 30 : 0;
     const startTime = Math.floor(Math.random() * maxStartTime);
 
@@ -107,6 +92,7 @@ async function sendSelectedSong(roomName: string) {
 room.currentSongData = selectedSong; // Lösung bleibt auf dem Server (F08)
 room.round = newRound(selectedGame.game);
 io.to(roomName).emit('gameStarted', publicSong(selectedSong), room.maxRounds);
+startWhenReady(roomName);
    
   } catch (error) {
     console.log('Error in sendSelectedSong:', error);
@@ -179,15 +165,10 @@ function startTimer(roomName: string) {
             room.currentRound = (room.currentRound ?? 0) + 1; // Raumspezifische Runde erhöhen
 
             if (room.currentRound < room.maxRounds) {
-                setTimeout(() => {
-                    io.to(roomName).emit('nextSongLoading');
-                    setTimeout(async () => {
-                        await sendSelectedSong(roomName);
-                        startWhenReady(roomName);
-                    }, pauseDuration * 1000);
-                }, 0);
+                io.to(roomName).emit('nextSongLoading');
+                room.pause = setTimeout(() => void sendSelectedSong(roomName), pauseDuration * 1000);
             } else {
-                setTimeout(() => {
+                room.pause = setTimeout(() => {
                     announceWinner(roomName);
                 }, 500);
             }
@@ -204,6 +185,7 @@ function announceWinner(roomName: string) {
     io.to(roomName).emit('winnerAnnounced', winners(room.clients));
     
     room.isStarted = false;
+    broadcastLobbyList();
     room.currentRound = 0;
   } catch (error) {
     console.log('Error in announceWinner:', error);
@@ -222,7 +204,7 @@ function broadcastLobbyList() {
         name: r.roomName,
         playerCount: r.clients.length,
         hasPassword: !!r.password,
-        isStarted: r.isStarted
+        loot: r.loot, isStarted: r.isStarted
     }));
     io.emit('lobbyList', lobbyList);
 }
@@ -254,7 +236,7 @@ socket.on('getLobbies', () => {
       name: r.roomName,
       playerCount: r.clients.length,
       hasPassword: !!r.password,
-      isStarted: r.isStarted
+      loot: r.loot, isStarted: r.isStarted
     }));
     socket.emit('lobbyList', lobbyList);
   });
@@ -267,6 +249,7 @@ socket.on('createLobby', (data: unknown) => {
     if (!data || typeof data !== 'object') return socket.emit('error_message', 'Ungültiger Lobby-Name');
     const fields = data as Record<string, unknown>;
     const { password, rounds, username, skin } = fields;
+    if (fields.loot !== undefined && !validSettings(fields.loot)) return socket.emit('error_message','Invalid Looting settings');
     const roomName = validateName(fields.roomName);
     if (!roomName) return socket.emit('error_message', 'Ungültiger Lobby-Name');
     const name = validateName(username);
@@ -289,7 +272,7 @@ socket.on('createLobby', (data: unknown) => {
         isStarted: false,
         playedGames: [],
         currentRound: 0,
-        musicData: []
+        generation: 0, loot: fields.loot, musicData: []
     };
 
     // 3. Spieler-Objekt erstellen
@@ -332,6 +315,7 @@ socket.on('createLobby', (data: unknown) => {
     if (!name) return socket.emit('error_message', 'Ungültiger Benutzername');
     const room = Object.prototype.hasOwnProperty.call(rooms, roomName) ? rooms[roomName] : undefined;
     if (!room) return socket.emit('error_message', 'Lobby nicht gefunden');
+    if (room.loot && room.isStarted) return socket.emit('error_message', 'Lobby already playing');
     if (room.password && room.password !== password) return socket.emit('error_message', 'Falsches Passwort');
 
     socket.join(roomName);
@@ -387,11 +371,13 @@ socket.on('createLobby', (data: unknown) => {
         const room = rooms[roomName];
 
         // 2. Aus der Raum-Liste löschen
+        room.hunt?.players.delete(socket.id);
         room.clients = room.clients.filter(c => c.id !== socket.id);
 
         // 3. Falls der Raum nun leer ist -> Raum löschen
         if (room.clients.length === 0) {
             if (room.timer) clearInterval(room.timer); // Timer stoppen!
+            clearTimeout(room.pause); clearTimeout(room.readyTimeout);
             delete rooms[roomName];
             console.log(`Lobby ${roomName} gelöscht, da leer.`);
         } else {
@@ -413,27 +399,53 @@ socket.on('createLobby', (data: unknown) => {
     if (allReady(room.ready, room.clients)) beginRound(room.roomName);
   });
 
+  socket.on('lootAction', (payload: unknown) => {
+    const room = roomOf(socket);
+    if (room?.hunt) act(room.hunt, socket.id, payload);
+  });
+
   socket.on('startGame', async () => {
     const room = roomOf(socket);
-    if (!room || socket.id !== room.hostId) return;
-    
+    if (!room || socket.id !== room.hostId || room.isStarted) return;
+    const generation = ++room.generation;
     room.isStarted = true;
     room.currentRound = 0;
-    room.playedGames = []; // Reset für diesen Raum
-
+    room.playedGames = [];
+    room.currentSongData = undefined;
+    broadcastLobbyList();
     try {
-        // Global laden, falls noch nicht geschehen
-        if (musicData.length === 0) {
-            const res = await axios.get<Game[]>(`${API_URL}/getAll`);
-            musicData = res.data;
-        }
+      if (!musicData.length) {
+        const res = await axios.get<Game[]>(API_URL + '/getAll', {timeout: 30000});
+        musicData = res.data.filter(g => g.game && g.songs?.length);
+      }
+      if (rooms[room.roomName] !== room || room.generation !== generation) return;
+      if (!musicData.length) throw Error('Empty catalog');
+      room.musicData = musicData;
+      if (!room.loot) return void sendSelectedSong(room.roomName);
 
-        await sendSelectedSong(room.roomName);
-        startWhenReady(room.roomName);
+      const hunt = createLoot(room.clients.map(c=>c.id), musicData, room.loot);
+      room.hunt = hunt;
+      room.timer = setInterval(() => {
+        if (Date.now() >= hunt.ends || [...hunt.players.values()].every(p=>p.ready)) {
+          clearInterval(room.timer);
+          room.musicData = pool(hunt, musicData);
+          room.hunt = undefined;
+          io.to(room.roomName).emit('lootEnd');
+          void sendSelectedSong(room.roomName);
+          return;
+        }
+        tick(hunt);
+        for (const id of hunt.players.keys()) io.sockets.sockets.get(id)?.emit('lootState', view(hunt,id));
+      }, 100);
     } catch (error) {
-        console.error("Fehler beim Starten des Spiels:", error);
+      if (rooms[room.roomName] !== room || room.generation !== generation) return;
+      room.isStarted = false;
+      io.to(room.roomName).emit('resetGameState');
+      io.to(room.roomName).emit('catalogError');
+      broadcastLobbyList();
+      console.error('Error starting game:', error);
     }
-});
+  });
 
   // Nur der Server prüft und punktet. An den Raum geht bis zur Auflösung nur der Status (F08, F38).
   socket.on('userGuess', (payload: unknown) => {
@@ -454,6 +466,13 @@ socket.on('createLobby', (data: unknown) => {
     try {
       const room = roomOf(socket);
       if (!room || socket.id !== room.hostId) return;
+      room.generation++;
+      clearInterval(room.timer);
+      clearTimeout(room.pause);
+      room.hunt = undefined;
+      room.currentSongData = undefined;
+      room.isStarted = false;
+      broadcastLobbyList();
       room.clients.forEach(c => { c.points = 0; });
       room.round = null;
       clearTimeout(room.readyTimeout); // a pending round start must not fire after a reset

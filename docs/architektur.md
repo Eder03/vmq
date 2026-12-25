@@ -136,12 +136,23 @@ sequenceDiagram
   participant GS as Game-Server
   participant API as REST API
 
-  H->>GS: createLobby
+  H->>GS: createLobby (optional loot mit seconds und capacity)
+  GS-->>P: lobbyList mit loot und isStarted
   GS-->>H: lobbyCreated, updateClients
   P->>GS: joinLobby {roomName, password, username, skin}
   GS-->>P: updateClients (an den Raum)
   H->>GS: resetGameAndPoints, startGameAndHideButton, startGame (nur Host)
   GS->>API: GET /getAll (einmal, dann im Speicher)
+  opt Looting
+    GS->>GS: 16 Sektoren mit je 2–7 Noten und 0–3 Kisten erzeugen
+    loop bis zum Zeitlimit oder alle bereit
+      GS-->>P: lootState (Sektor, Positionen, eigenes Inventar, Restzeit)
+      P->>GS: lootAction (spawn, walk, stop, take, drop, ready)
+      GS->>GS: Bewegung, Distanz, Inventar und Zeit prüfen
+    end
+    GS->>GS: Spielauswahl auf Funde begrenzen, bei leeren Taschen Gesamtkatalog
+    GS-->>P: lootEnd
+  end
   loop pro Runde (maxRounds)
     GS-->>P: startTimer, updateTimer jede Sekunde
     GS-->>P: gameStarted({video}) nur die Video-URL

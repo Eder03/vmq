@@ -79,3 +79,31 @@ test('the standard room centers play in the viewport and keeps chat clear of the
   await expect(page.getByRole('dialog').getByRole('log')).toBeVisible();
   await page.close();
 });
+
+test('Looting hides labels until hover and uses the configured inventory', async ({ browser }) => {
+  const page = await enter(browser, 'Collector');
+  await page.route('**/embed/*', route => route.fulfill({ body: 'mock' }));
+  await page.getByLabel('Lobby name').fill('loot-test');
+  await page.getByLabel('Game mode').selectOption('loot');
+  await page.getByLabel('Loot time').fill('60');
+  await page.getByLabel('Inventory').fill('2');
+  await page.getByRole('button', { name: 'Create & join' }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.getByRole('button', { name: 'B2' }).click();
+  const note = page.locator('.loot-item[data-crate=false]').first();
+  await expect(note).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(note.locator('span')).toBeHidden();
+  await note.hover();
+  await expect(note.locator('span')).toBeVisible();
+  const title = await note.locator('span').innerText();
+  await note.click();
+  await page.mouse.move(0, 0);
+  await expect(note.locator('span')).toBeHidden();
+  await page.getByRole('button', { name: 'Collect', exact: true }).click();
+  await expect(page.locator('.loot-bag li')).toContainText(title);
+  await expect(page.locator('.loot-bag h2')).toContainText('1/2');
+  await page.getByRole('button', { name: 'Ready', exact: true }).click();
+  await expect(page.locator('iframe')).toHaveCount(1, { timeout: 15000 });
+  await page.close();
+});
