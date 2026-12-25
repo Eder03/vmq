@@ -187,7 +187,7 @@ Display text may use letter-spacing `-0.02em`; HUD labels uppercase with `0.08em
 ## Layout
 
 - **Spacing:** 4 px base grid. Card padding 20–24 px, screen gutter 16 px mobile / 32 px desktop.
-- Mobile-first; desktop equally polished. From 1024 px, the last song sits halfway down the left edge and the standard chat stays in the bottom-right corner. On smaller screens the result stays below the guess box. Equal margins on both sides keep the multiplayer HUD, timer, video, guess box and player list centered in the viewport. On smaller screens the button sits below the players on the right. SIGNALIS keeps its integrated chat layout.
+- Mobile-first; desktop equally polished. From 1024 px, the last song sits on the left, vertically centered against the timer or video and the standard chat stays in the bottom-right corner. On smaller screens the result stays below the guess box. Equal margins on both sides keep the multiplayer HUD, timer, video, guess box and player list centered in the viewport. On smaller screens the button sits below the players on the right. SIGNALIS keeps its integrated chat layout.
 - No absolutely pinned widgets; HUD elements live in the HUD bar.
 
 ## Elevation & Depth
