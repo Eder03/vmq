@@ -45,7 +45,7 @@ export default function PlayArea({ remaining, total, options, onGuess, locked, r
         <SongPlayer visible={inlineReveal && reveal} src={video} volume={volume} paused={watching && reveal} onPlaying={onPlaying} />
       </div>
       <GuessBox options={options} onSubmit={onGuess} locked={locked} focusOnRound />
-      <div className={video ? 'h-36 overflow-y-auto rounded-lg' : undefined}>
+      <div className={video ? 'round-result h-36 overflow-y-auto rounded-lg' : 'round-result'}>
         <RoundResult result={result} />
       </div>
     </div>

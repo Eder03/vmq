@@ -12,6 +12,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-25 – Codex – dev-eder
+- Im Multiplayer-Standardlayout steht die letzte Auflösung ab 1024 px links auf halber Fensterhöhe. Die Spielerliste rückt nach oben. Mobil, im Einzelspieler und bei SIGNALIS bleibt die bisherige Position erhalten.
+- 49 Unit-Tests, Layout-Browsertest, Typecheck, Lint und Build erfolgreich. Mit simulierten Runden auch den Wechsel zum nächsten Timer und lange Titel geprüft. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
 - Im Multiplayer-Standardlayout sind Statusleiste, Timer, Video, Tippfeld und Spielerliste horizontal zum Fenster zentriert. Die flexible Chatbreite hält rechts unten Platz frei. SIGNALIS bleibt unverändert.
 - Abstände in allen Standardlayouts mit simulierten Spielern geprüft. Erweiterter Browsertest, 49 Unit-Tests, Typecheck, Lint und Build erfolgreich. Keine offenen Punkte.
 
