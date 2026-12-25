@@ -1,0 +1,329 @@
+.loot {
+  --beam: var(--color-accent);
+  --crate: var(--color-gold);
+  --edge: color-mix(in srgb, var(--beam) 42%, var(--color-line));
+  --floor: var(--color-abyss);
+  --corner: var(--radius-lg);
+  --board: min(58svh, 42vw, 42rem);
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, var(--board)) minmax(0, 17rem);
+  gap: clamp(1.75rem, 3vw, 4rem);
+  align-items: start;
+  justify-content: center;
+  margin: 1rem auto;
+  & h2,
+  & .loot-caption,
+  & .loot-title {
+    font: 600 1.15rem var(--font-display);
+  }
+  & .loot-title,
+  & strong {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  & strong {
+    font: 600 2.2rem var(--font-hud);
+    font-variant-numeric: tabular-nums;
+  }
+  & .vmq-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.2rem;
+  }
+  & .loot-team,
+  & ol {
+    max-height: 34svh;
+    overflow: auto;
+  }
+  & .loot-team > div,
+  & li {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+  }
+  & li svg {
+    flex: none;
+    color: var(--beam);
+  }
+  & li button {
+    margin-left: auto;
+    flex: none;
+  }
+  & ol:empty {
+    display: none;
+  }
+  & .loot-bag i {
+    height: 0.45rem;
+    flex: 1;
+    background: var(--color-line);
+  }
+  & .loot-bag i[data-filled='true'] {
+    background: var(--beam);
+  }
+  & p {
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+  }
+}
+.loot-caption,
+.loot-help {
+  width: fit-content;
+  margin: 0 auto 1.65rem;
+  background: var(--color-surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  padding: 0.55rem 1rem;
+  text-align: center;
+}
+.loot-help {
+  margin: 1.65rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  font-size: 0.92rem;
+  max-width: 100%;
+  & button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    height: auto;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0.35rem 0.65rem;
+  }
+}
+.loot-map,
+.loot-zones,
+.loot-mini {
+  aspect-ratio: 1;
+  position: relative;
+  border: 1px solid var(--edge);
+  border-radius: var(--corner);
+  background: radial-gradient(color-mix(in srgb, var(--beam) 16%, var(--floor)), var(--floor));
+  box-shadow:
+    0 0 0 5px var(--floor),
+    0 0 0 6px var(--edge),
+    0 1rem 3rem #0005;
+  touch-action: manipulation;
+}
+.loot-zones,
+.loot-mini {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 3%;
+  gap: 2%;
+  & button,
+  & i {
+    display: grid;
+    place-items: center;
+    font: 600 1.25rem var(--font-hud);
+    border: 1px solid var(--edge);
+    border-radius: var(--corner);
+    background: var(--color-surface);
+  }
+  & i {
+    font-size: 0.8rem;
+  }
+  & button:hover,
+  & button:focus-visible,
+  & i[data-here='true'] {
+    background: var(--beam);
+    color: var(--floor);
+    box-shadow: 0 0 1rem var(--edge);
+  }
+}
+.loot-map {
+  cursor: crosshair;
+  container-type: inline-size;
+  & button,
+  .loot-avatar {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    translate: -50% -50%;
+    width: clamp(1.5rem, 4cqw, 1.9rem);
+    aspect-ratio: 1;
+    background: var(--color-surface);
+    border: 1px solid currentColor;
+    color: var(--beam);
+    border-radius: 50%;
+    box-shadow: 0 0 0.45rem var(--edge);
+  }
+  & button {
+    cursor: pointer;
+  }
+  & button svg {
+    width: 55%;
+    height: auto;
+  }
+  & .loot-exit {
+    border-radius: var(--corner);
+    width: 2.1rem;
+  }
+  & .loot-item[data-crate='true'] {
+    color: var(--crate);
+    width: clamp(1.85rem, 5.5cqw, 2.4rem);
+  }
+  & .loot-item:is(:hover, :focus-visible, [data-active='true'], [data-near='true']) {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+    z-index: 2;
+  }
+  & .loot-item span,
+  & small {
+    position: absolute;
+    top: 110%;
+    font: 600 0.75rem var(--font-sans);
+    white-space: nowrap;
+    max-width: min(8vw, 8rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.3rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+  & .loot-item span {
+    display: none;
+    pointer-events: none;
+    top: auto;
+    bottom: 125%;
+    max-width: min(54cqw, 16rem);
+    white-space: normal;
+    width: max-content;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--edge);
+  }
+  & .loot-item[data-side='left'] span {
+    left: 0;
+  }
+  & .loot-item[data-side='right'] span {
+    right: 0;
+  }
+  & .loot-item:is(:hover, :focus-visible) {
+    z-index: 6;
+  }
+  & .loot-item:is(:hover, :focus-visible) span {
+    display: block;
+  }
+  & .loot-avatar {
+    pointer-events: none;
+    z-index: 3;
+    width: clamp(1.65rem, 5cqw, 2rem);
+    color: var(--color-ink);
+    background: var(--color-surface-raised);
+  }
+  & .loot-avatar[data-self='true'] {
+    color: var(--color-hit);
+    z-index: 4;
+    box-shadow:
+      0 0 0 1px var(--floor),
+      0 0 0 2px currentColor;
+  }
+  & .loot-avatar img {
+    background: var(--color-surface-raised);
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+  }
+  & small {
+    top: auto;
+    bottom: 125%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loot-avatar {
+    transition:
+      left 0.105s linear,
+      top 0.105s linear;
+  }
+}
+html[data-accent='persona'] .loot {
+  --corner: 0;
+  --crate: white;
+  --beam: #ff3655;
+  & .loot-map,
+  & .loot-zones {
+    box-shadow:
+      0 0 0 4px white,
+      9px 10px var(--beam);
+  }
+}
+html[data-accent='genshin'] .loot {
+  --crate: #9de5ff;
+  --floor: #102341;
+}
+html[data-accent='kh2'] .loot {
+  --crate: #91caff;
+  --edge: #4258ce;
+  --floor: #07092a;
+  & .loot-map,
+  & .loot-zones {
+    box-shadow: var(--kh-rim);
+  }
+}
+html[data-accent='neon'] .loot {
+  --crate: #52edff;
+  --floor: #100729;
+  & .loot-map {
+    box-shadow:
+      0 0 22px #ef2fc977,
+      inset 0 0 28px #31dcff44;
+  }
+}
+html[data-accent='signalis'] .loot {
+  --crate: #53dcff;
+  --corner: 0;
+  & .loot-caption {
+    background: var(--beam);
+    color: #111;
+    text-transform: uppercase;
+  }
+}
+@media (max-width: 960px) {
+  .loot {
+    grid-template-columns: minmax(0, 36rem);
+    margin: 0 auto;
+    gap: 1rem;
+    padding-inline: 0.6rem;
+  }
+  .loot .loot-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+  }
+  .loot-team,
+  .loot-mini {
+    display: none;
+  }
+  .loot strong {
+    font-size: 1.5rem;
+  }
+  .loot-help {
+    margin-bottom: 0;
+  }
+  .loot-map small {
+    max-width: 21vw;
+    font-size: 0.67rem;
+  }
+}
+
+@media (hover: none) {
+  .loot-map .loot-item[data-active='true'] span {
+    display: block;
+  }
+  .loot-map .loot-item[data-active='true'] {
+    z-index: 6;
+  }
+}

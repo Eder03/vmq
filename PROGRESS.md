@@ -11,6 +11,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-26 – Codex – dev-eder
+- Looting (F23) als optionalen Multiplayer-Modus ergänzt. Hosts wählen Dauer und Inventargröße. Der Server verteilt pro Sektor 2–7 Noten und 0–3 Kisten frei, prüft Sammelaktionen und bildet den Quizpool.
+- Die Karte folgt dem Theme. Titel erscheinen bei Hover, Tastaturfokus oder Antippen. Die 4×4-Übersicht dient der Navigation.
+- Lokal mit Testkatalog und zwei Spielern geprüft, inklusive Theme-Wechsel. 49 Frontend- und 20 Game-Server-Tests sowie zwei Playwright-Tests bestanden. Für den Livebetrieb müssen Game-Server und Frontend aktualisiert werden.
+
 ## 2026-12-25 – Codex – dev-eder
 - „Letzter Song“ links an der Mitte von Timer und Video ausgerichtet, damit die Karte beim Scrollen auf derselben Höhe bleibt. Layouttest, simulierte Runden, 49 Unit-Tests und Build erfolgreich. Keine offenen Punkte.
 

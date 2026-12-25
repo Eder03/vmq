@@ -1,3 +1,5 @@
+import LootBoard from './multiplayer/LootBoard';
+import type { LootView } from '../../socketio-server/loot';
 import { useOutletContext } from 'react-router-dom';
 import type { Accent } from '../lib/accent';
 import { SignalRoster, SignalStatus, UnitBadge } from '../themes/signalis/SignalRoom';
@@ -16,7 +18,7 @@ import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Dialog, DialogContent, DialogTrigger } from '../components/ui/dialog';
 import Chat, { type ChatMessage } from './multiplayer/Chat';
-import LobbyStep, { type Lobby } from './multiplayer/LobbyStep';
+import LobbyStep, { type Lobby, type LobbyOptions } from './multiplayer/LobbyStep';
 import Podium from './multiplayer/Podium';
 import ProfileStep, { type Skin } from './multiplayer/ProfileStep';
 import { rankClients, type Client, type RankedClient } from './multiplayer/ranking';
@@ -43,6 +45,8 @@ export default function Multiplayer() {
   const [skin, setSkin] = useState('');
   const [skins, setSkins] = useState<Skin[]>([]);
   const [options, setOptions] = useState<string[]>([]);
+  const [loot,setLoot] = useState<LootView | null>(null);
+  const [catalogError,setCatalogError] = useState(false);
   const [lobbies, setLobbies] = useState<Lobby[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [gainIds, setGainIds] = useState<string[]>([]);
@@ -82,6 +86,9 @@ export default function Multiplayer() {
     const socket = io(SOCKET_URL);
     socketRef.current = socket;
     const resetRound = () => { setGuesses({}); };
+    socket.on('lootState', setLoot);
+    socket.on('lootEnd', () => setLoot(null));
+    socket.on('catalogError', () => setCatalogError(true));
     socket.on('connect', () => setMyId(socket.id));
     socket.on('updatePoints', applyClients);
     socket.on('updateClients', applyClients);
@@ -101,7 +108,7 @@ export default function Multiplayer() {
     // Only status during the round, no guess text (F38).
     socket.on('guessStatus', ({ username: name }: { username: string }) => setGuesses((g) => ({ ...g, [name]: { guess: null, isCorrect: null } })));
     socket.on('resetGameState', () => {
-      setPodium(null); setRound(0); setGuesses({}); setFinished(false); setShowStart(true); setRemaining(ROUND_S); setVideo(''); setResult(null);
+      setLoot(null); setCatalogError(false); setPodium(null); setRound(0); setGuesses({}); setFinished(false); setShowStart(true); setRemaining(ROUND_S); setVideo(''); setResult(null);
     });
     socket.on('hideStartButton', () => setShowStart(false));
     socket.on('receiveMessage', (m: ChatMessage) => setMessages((ms) => [...ms, m]));
@@ -119,7 +126,7 @@ export default function Multiplayer() {
 
   const confirmProfile = () => { usernameRef.current = username; setStep('lobby'); emit('getLobbies'); };
   const join = (roomName: string, password: string) => { setError(''); setRoom(roomName); setStep('game'); emit('joinLobby', { roomName, password, username, skin }); };
-  const create = (v: { roomName: string; password: string; rounds: string }) => { setError(''); setRoom(v.roomName); setStep('game'); emit('createLobby', { ...v, username, skin }); };
+  const create = (v: LobbyOptions) => { setError(''); setRoom(v.roomName); setStep('game'); emit('createLobby', { ...v, username, skin }); };
   const guess = (game: string) => { if (finished || !video) return; emit('userGuess', { guess: game }); };
   const start = () => { emit('resetGameAndPoints'); emit('startGameAndHideButton'); emit('startGame'); setShowStart(false); };
   const send = (message: string) => emit('sendMessage', { username, message });
@@ -133,6 +140,8 @@ export default function Multiplayer() {
   const errorLine = error && <p role="alert" className="mb-4 text-center text-miss">{error}</p>;
   if (step === 'profile') return <ProfileStep skins={skins} skin={skin} onSkin={setSkin} username={username} onUsername={setUsername} onConfirm={confirmProfile} />;
   if (step === 'lobby') return <>{errorLine}<LobbyStep lobbies={lobbies} onCreate={create} onJoin={join} /></>;
+
+  if (loot) return <LootBoard state={loot} clients={clients} myId={myId} send={action=>emit('lootAction',action)} />;
 
   const hud = <Hud round={round > 0 || signal ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />;
   const players = clients.map((c, i) => {
@@ -153,6 +162,7 @@ export default function Multiplayer() {
       {signal && <div className="signal-unit"><UnitBadge /><span title={room}>{room}</span></div>}
       {finished && fastestId !== null && fastestId === myId && <Celebration key={round} />}
       <div className={signal ? 'signal-grid' : 'mx-auto w-full min-w-0 max-w-4xl space-y-4'}>
+        {catalogError && <p role="alert">{t('loot.error')}</p>}
         {signal ? <SignalStatus>{hud}</SignalStatus> : hud}
         <PlayArea
           remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result}
