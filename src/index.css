@@ -180,9 +180,18 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) { clip-path: var
 
 /* Use the space opposite the chat without reserving a blank row beneath the guess box. */
 @media (min-width: 64rem) {
+  main:has(> .mp-standard) { container-type: inline-size; }
+  .mp-standard .play-area {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Anchor vertically to the timer/video row and horizontally to the page gutter. */
   .mp-standard .round-result {
-    position: fixed;
-    left: 2rem;
+    position: absolute;
+    grid-row: 1 / 2;
+    left: calc(50% - 50cqw);
     top: 50%;
     translate: 0 -50%;
     width: var(--panel-width);
@@ -190,7 +199,7 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) { clip-path: var
     overflow: visible;
 
     & .vmq-card {
-      max-height: 60dvh;
+      max-height: min(60dvh, 20rem);
       overflow-y: auto;
       padding: 1.25rem;
     }

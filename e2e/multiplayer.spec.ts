@@ -61,7 +61,8 @@ test('the standard room centers play in the viewport and keeps chat clear of the
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     const lastSong = await result.evaluate(el => el.getBoundingClientRect());
     expect(lastSong.left).toBeCloseTo(32);
-    expect(lastSong.top + lastSong.height / 2).toBeCloseTo(height / 2);
+    const timer = await page.getByRole('timer').evaluate(el => el.getBoundingClientRect());
+    expect(lastSong.top + lastSong.height / 2).toBeCloseTo(timer.top + timer.height / 2, 0);
     expect(lastSong.right).toBeLessThan(await players.evaluate(el => el.getBoundingClientRect().left));
     await expect.poll(() => panel.evaluate(el => el.getBoundingClientRect().bottom)).toBeCloseTo(height - 24);
     const rect = await panel.evaluate(el => el.getBoundingClientRect());

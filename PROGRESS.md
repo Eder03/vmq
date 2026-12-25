@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-25 – Codex – dev-eder
+- „Letzter Song“ links an der Mitte von Timer und Video ausgerichtet, damit die Karte beim Scrollen auf derselben Höhe bleibt. Layouttest, simulierte Runden, 49 Unit-Tests und Build erfolgreich. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
 - Im Multiplayer-Standardlayout steht die letzte Auflösung ab 1024 px links auf halber Fensterhöhe. Die Spielerliste rückt nach oben. Mobil, im Einzelspieler und bei SIGNALIS bleibt die bisherige Position erhalten.
 - 49 Unit-Tests, Layout-Browsertest, Typecheck, Lint und Build erfolgreich. Mit simulierten Runden auch den Wechsel zum nächsten Timer und lange Titel geprüft. Keine offenen Punkte.
 
