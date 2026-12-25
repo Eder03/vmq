@@ -187,7 +187,7 @@ Display text may use letter-spacing `-0.02em`; HUD labels uppercase with `0.08em
 ## Layout
 
 - **Spacing:** 4 px base grid. Card padding 20–24 px, screen gutter 16 px mobile / 32 px desktop.
-- Mobile-first; desktop equally polished. Chat becomes a side panel from 1024 px.
+- Mobile-first; desktop equally polished. From 1024 px, the last song sits halfway down the left edge and the standard chat stays in the bottom-right corner. On smaller screens the result stays below the guess box. Equal margins on both sides keep the multiplayer HUD, timer, video, guess box and player list centered in the viewport. On smaller screens the button sits below the players on the right. SIGNALIS keeps its integrated chat layout.
 - No absolutely pinned widgets; HUD elements live in the HUD bar.
 
 ## Elevation & Depth
@@ -423,3 +423,18 @@ Futaba und die UI-Vorlagen stammen aus `referenz.zip`. Die Hintergrundbilder sta
 | Podium | [All-Out Attack](https://images6.alphacoders.com/121/1210759.png) |
 
 Die Menütexte kombinieren die vorhandene Schrift Onest mit [Bangers](https://github.com/googlefonts/bangers). Bangers liegt lokal mit SIL Open Font License unter `public/themes/persona/OFL.txt`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.
+
+## SIGNALIS
+
+Das Farbschema `signalis` kombiniert schwarze Flächen, orange Auswahlrahmen und cyanfarbene Statusanzeigen. Die Menüführung orientiert sich an den Vorlagen in `reference.zip` und der [UI-Sprite-Übersicht](https://signalis.wiki.gg/wiki/Category:UI_Sprites). Das dreieckige Zeichen in der Kopfzeile stammt aus `referenceneu.zip` (`images.png`). CSS blendet den weißen Rand und die Mitte aus. Im Hauptmenü bleibt das reguläre VMQ-Logo erhalten.
+
+| Ansicht | Motiv aus `reference.zip` |
+| --- | --- |
+| Startseite | Rotes Seitenprofil, `sss.png` |
+| Einzelspieler, Skins und Lobby | Replika, `b6v9x9sdo0x91.png` |
+| Formulare und Podium | Tor, `e0uduqdiyk7c1.png` |
+| Kopfzeile und Einzelspielerkarte | `icon_oben rechts.webp` |
+
+Der Multiplayerraum orientiert sich am Inventar aus `referenceneu.zip` (`thumb-1920-1351229.png`). Oben stehen die Spieler mit Skins, Punkten und Tippstatus. Der weiße Rahmen kennzeichnet den eigenen Platz. Die Pfeile scrollen die Leiste bei größeren Gruppen. Links stehen Statusbild, Runde, Punkte und Lautstärke, in der Mitte Timer, Video und Tippfeld, rechts der Chat. Auf schmalen Geräten öffnet sich der Chat als Dialog.
+
+Im Hauptmenü ändern Maus und Tastaturfokus die angezeigte Frequenz bei beiden Spielmodi, den Einstellungen und den beiden Links zum Hinzufügen von Spielen und Songs. Die Anzeige ist rein visuell. Bei reduzierter Bewegung entfallen die laufende Bildzeile, die Animationen von Spektrum und Puls sowie die Pixelspur. Rajdhani und Share Tech Mono liegen mit ihren SIL-Open-Font-Lizenzen in `public/themes/signalis/`. Vor einer öffentlichen Veröffentlichung die Bildrechte klären.

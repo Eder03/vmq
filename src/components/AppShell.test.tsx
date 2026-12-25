@@ -71,3 +71,17 @@ it.each([
   expect(document.querySelector('.persona-scene')).toHaveClass(scene);
   expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/persona/futaba.webp');
 });
+
+it.each([
+  ['/', 'transmission'],
+  ['/singleplayer', 'unit'],
+  ['/multiplayer', 'unit'],
+  ['/addgame', 'gate'],
+  ['/addsong/', 'gate'],
+])('restores SIGNALIS artwork for %s', (path, scene) => {
+  localStorage.setItem('accent', 'signalis');
+  render(<MemoryRouter initialEntries={[path]}><AppShell /></MemoryRouter>);
+  expect(document.querySelector('.signal-scene')).toHaveClass(scene);
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/signalis/portrait.webp');
+  expect(document.querySelector('.persona-scene')).toBeNull();
+});

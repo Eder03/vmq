@@ -30,7 +30,7 @@ export default function PlayArea({ remaining, total, options, onGuess, locked, r
   const { t } = useT();
   const [watching, setWatching] = useState(false);
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+    <div className="play-area mx-auto flex w-full max-w-xl flex-col gap-3">
       <div className="mx-auto flex aspect-video w-full max-w-[clamp(21rem,48svh,28rem)] items-center justify-center">
         {reveal && video ? (
           !inlineReveal && (
@@ -45,7 +45,7 @@ export default function PlayArea({ remaining, total, options, onGuess, locked, r
         <SongPlayer visible={inlineReveal && reveal} src={video} volume={volume} paused={watching && reveal} onPlaying={onPlaying} />
       </div>
       <GuessBox options={options} onSubmit={onGuess} locked={locked} focusOnRound />
-      <div className={video ? 'h-36 overflow-y-auto rounded-lg' : undefined}>
+      <div className={video ? 'round-result h-36 overflow-y-auto rounded-lg' : 'round-result'}>
         <RoundResult result={result} />
       </div>
     </div>

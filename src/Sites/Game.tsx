@@ -1,3 +1,4 @@
+import { THEMES } from '../themes';
 import type { Accent } from '../lib/accent';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
@@ -74,6 +75,8 @@ export default function Game() {
 
   const onGuess = (game: string) => { guess.current = game; setLocked(true); };
 
+  const portrait = THEMES[accent]?.soloPortrait ?? skin;
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div aria-live="polite"><Hud points={points} volume={volume} onVolume={setVolume} /></div>
@@ -84,7 +87,7 @@ export default function Game() {
         onPlaying={() => { setRemaining(ROUND_S); setPlaying(true); }}
       />
       <div className="mx-auto w-full max-w-xl">
-        <PlayerCard skin={accent === 'genshin' ? '/themes/genshin/portrait.webp' : skin} name={t('solo.you')}>
+        <PlayerCard skin={portrait} name={t('solo.you')}>
           <p className="text-small text-ink-muted">{t('solo.played', { n: played })}</p>
           <p className="text-small text-ink-muted">{t('solo.rate', { rate: guessingRate(points, played) })}</p>
         </PlayerCard>

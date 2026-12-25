@@ -11,6 +11,31 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-25 – Codex – dev-eder
+- Im Multiplayer-Standardlayout steht die letzte Auflösung ab 1024 px links auf halber Fensterhöhe. Die Spielerliste rückt nach oben. Mobil, im Einzelspieler und bei SIGNALIS bleibt die bisherige Position erhalten.
+- 49 Unit-Tests, Layout-Browsertest, Typecheck, Lint und Build erfolgreich. Mit simulierten Runden auch den Wechsel zum nächsten Timer und lange Titel geprüft. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
+- Im Multiplayer-Standardlayout sind Statusleiste, Timer, Video, Tippfeld und Spielerliste horizontal zum Fenster zentriert. Die flexible Chatbreite hält rechts unten Platz frei. SIGNALIS bleibt unverändert.
+- Abstände in allen Standardlayouts mit simulierten Spielern geprüft. Erweiterter Browsertest, 49 Unit-Tests, Typecheck, Lint und Build erfolgreich. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
+- Den regulären Multiplayer-Chat unten rechts verankert. Auf dem Desktop bleibt Platz neben den Spielerkarten, mobil steht der Chat-Button rechts unter der Liste. SIGNALIS behält den integrierten Chat.
+- 49 Unit-Tests, neuer Browsertest zur Chatposition, Typecheck, Lint und Build erfolgreich. Alle Themes mit simulierten Spielern geprüft. Keine offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
+- SIGNALIS nach `referenceneu.zip` überarbeitet. Das Dreieck steht in der Kopfzeile, das Standardlogo im Hauptmenü. Auch Einstellungen, Spiel hinzufügen und Song hinzufügen stimmen den Empfänger per Maus oder Tastatur um.
+- Multiplayerraum im Inventarstil mit scrollbaren Spielerplätzen, Statusmonitor, Timer und Chat gestaltet. Auf kleinen Displays bleibt der Chat über einen Dialog erreichbar.
+- 49 Unit-Tests, fünf Browsertests zum Hauptmenü, Typecheck, Lint und Build erfolgreich. Mit simulierten Spielern bis zum Podium geprüft, einschließlich Theme-Wechsel und mobiler Ansicht. Keine neuen offenen Punkte.
+
+## 2026-12-25 – Codex – dev-eder
+- Die drei experimentellen Persona-Sticker auf Wunsch entfernt und SIGNALIS als eigenes Farbschema ergänzt. Die Motive aus `reference.zip`, die CRT-Anzeige, das Funkmenü und der Timer greifen die Gestaltung der Vorlagen auf.
+- 48 Unit-Tests, fünf Browsertests zum Hauptmenü, Typecheck, Lint und Build erfolgreich. Desktop, Mobilansicht und Multiplayer bis zum Podium mit simulierten Spielern geprüft. Vor öffentlicher Veröffentlichung die Bildrechte klären.
+
+## 2026-12-24 – Codex – dev-eder
+- Drei interaktive Sticker zum Ausprobieren im Persona-Hauptmenü ergänzt. Brief mit Mutproben, Schallplatte mit Farbwechsel und Espresso-Kombo sind nur auf der Startseite aktiv.
+- 46 Unit-Tests, drei Persona-Browsertests, Typecheck, Lint und Build erfolgreich. Desktop und Mobilansicht geprüft. Keine neuen offenen Punkte.
+
 ## 2026-12-24 – Codex – dev-eder
 - Früheres Persona-Rot im Hauptmenü wiederhergestellt und den Hintergrund der Multiplayer-Partie um 20 % abgedunkelt. Build, beide Persona-Browsertests und simulierter Szenenwechsel erfolgreich. Keine neuen offenen Punkte.
 

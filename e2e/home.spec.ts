@@ -96,3 +96,55 @@ test('Persona menu highlights only the cutout and keeps its hit area steady', as
     expect(await fills()).toEqual(idle);
   }
 });
+
+test('SIGNALIS keeps both modes accessible and removes its effects on theme change', async ({ page }) => {
+  await page.goto('/');
+  const settings = page.getByRole('button', { name: 'Settings' });
+  await settings.click();
+  await page.getByText('SIGNALIS', { exact: true }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.reload();
+  await expect(page.locator('.signal-receiver')).toBeVisible();
+  const play = page.getByRole('link', { name: 'Play', exact: true });
+  const multiplayer = page.getByRole('link', { name: 'Multiplayer', exact: true });
+  const frequency = () => page.locator('.signal-frequency b').evaluate(el => getComputedStyle(el, '::before').content);
+  await page.mouse.move(0, 0);
+  await expect(page.locator('header a img')).toHaveAttribute('src', '/themes/signalis/mark.png');
+  await expect(page.getByRole('img', { name: 'VMQ' })).toHaveAttribute('src', '/logo.webp');
+  const controls = [settings, page.getByRole('link', { name: 'Add game' }), page.getByRole('link', { name: 'Add song' })];
+  const stations = ['145.500', '121.000', '174.800'];
+  for (const [i, control] of controls.entries()) {
+    await control.hover();
+    await expect.poll(frequency).toContain(stations[i]);
+    await page.mouse.move(0, 0);
+    await expect.poll(frequency).toContain('163.000');
+  }
+  await play.focus();
+  for (let i = controls.length - 1; i >= 0; i--) {
+    await page.keyboard.press('Shift+Tab');
+    await expect(controls[i]).toBeFocused();
+    await expect.poll(frequency).toContain(stations[i]);
+  }
+  await multiplayer.hover();
+  await expect.poll(frequency).toContain('189.000');
+  await page.mouse.move(0, 0);
+  await multiplayer.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(play).toBeFocused();
+  await expect.poll(frequency).toContain('112.600');
+  await page.keyboard.press('Tab');
+  await expect(multiplayer).toBeFocused();
+  await expect.poll(frequency).toContain('189.000');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.signal-scene.unit')).toBeVisible();
+  await page.getByRole('link', { name: 'Add song' }).click();
+  await expect(page.locator('.signal-scene.gate')).toBeVisible();
+  await expect(page.locator('.song-art')).toHaveCount(0);
+  await settings.click();
+  await page.getByText('Persona 5 Royal').click();
+  await expect(page.locator('.signal-scene, .signal-crt, .signal-trail')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.locator('.persona-scene.crossing')).toBeVisible();
+  await expect(page.locator('.shibuya-extras')).toHaveCount(0);
+});

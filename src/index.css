@@ -177,3 +177,30 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) { clip-path: var
 @media (prefers-reduced-motion: reduce) {
   .record::before, .record svg { animation: none; }
 }
+
+/* Use the space opposite the chat without reserving a blank row beneath the guess box. */
+@media (min-width: 64rem) {
+  .mp-standard .round-result {
+    position: fixed;
+    left: 2rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: var(--panel-width);
+    height: auto;
+    overflow: visible;
+
+    & .vmq-card {
+      max-height: 60dvh;
+      overflow-y: auto;
+      padding: 1.25rem;
+    }
+    & .vmq-card > div { flex-wrap: wrap; gap: .5rem; }
+    & dl {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 1rem;
+      overflow-wrap: anywhere;
+    }
+    & dt { font-size: .875rem; }
+    & dt:not(:first-child) { margin-top: .65rem; }
+  }
+}

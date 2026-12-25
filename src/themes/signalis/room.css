@@ -1,0 +1,367 @@
+/* Inventory monitor. Leave the gate artwork on the results screen. */
+html[data-accent="signalis"]:has(.signal-room) .signal-scene {
+  background: #070709 radial-gradient(ellipse at center, #29282b, #060608 85%);
+}
+html[data-accent="signalis"] .signal-room {
+  --frame: #cf481c;
+  --strip: linear-gradient(#e54209, #ff591b 60%, #ed490f);
+  --glass: radial-gradient(ellipse at center, #222224, #101012);
+  --pad: clamp(.55rem, 1.15vw, 1.25rem);
+  display: grid;
+  grid-template-columns: minmax(12rem, 19fr) minmax(0, 46fr) minmax(17rem, 35fr);
+  grid-template-areas: "unit roster roster" "status play chat";
+  margin: 0 auto;
+  max-width: 90rem;
+  gap: .75rem;
+  padding: clamp(.8rem, 2svh, 2rem) clamp(.8rem, 1.65vw, 2rem);
+  border-radius: 2rem;
+  background: radial-gradient(ellipse at top, #363536 0, #19191b 65%, #232325);
+  box-shadow: inset 0 0 28px #000b, 0 0 0 5px #09090a, 0 0 0 7px #232326;
+  font-family: var(--font-hud);
+  & .signal-grid { display: contents; }
+  & :is(.signal-status, .play-area), & > .vmq-card {
+    position: relative;
+    min-width: 0;
+    padding: calc(var(--pad) + .95rem) var(--pad) var(--pad);
+    border: 1px solid var(--frame);
+    background: var(--strip) top / 100% .95rem no-repeat, var(--glass);
+    box-shadow: 0 0 6px #0009;
+  }
+  & .signal-unit {
+    grid-area: unit;
+    align-self: center;
+    min-width: 0;
+    text-align: center;
+    & > span {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-top: .5rem;
+    }
+  }
+  & .unit-badge {
+    width: fit-content;
+    margin: auto;
+    color: var(--signal-orange);
+    text-shadow: 0 0 7px #f5532355;
+    & svg { width: 4.5rem; margin: auto; }
+    & span { display: block; font: 600 2rem/1 var(--font-display); letter-spacing: .16em; transform: skew(-24deg) scaleX(1.3); }
+    & b { color: #28c6ef; }
+  }
+
+  /* Inventory slots: the light outline identifies your own player. */
+  & .signal-roster {
+    grid-area: roster;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    & button::before {
+      content: '';
+      width: 1.2rem;
+      height: 2.4rem;
+      background: var(--signal-orange);
+      clip-path: polygon(100% 0, 100% 100%, 0 50%);
+    }
+    & button { flex-shrink: 0; }
+    & button:last-child::before { transform: rotate(180deg); }
+    & button:disabled { opacity: .4; }
+    & ul {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 3rem) / 4);
+      flex: 1;
+      gap: 1rem;
+      padding: 5px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding: 5px;
+      scrollbar-width: none;
+    }
+    & li { min-width: 0; scroll-snap-align: start; }
+    & li[aria-current] { outline: 2px solid #fff; outline-offset: 3px; }
+    & .empty-slot {
+      background: linear-gradient(#4b4949, #4b4949) center / 1rem 2px no-repeat,
+        linear-gradient(#4b4949, #4b4949) center / 2px 1rem no-repeat, #171719;
+      border: 1px solid #555;
+    }
+    & .vmq-card {
+      display: block;
+      height: clamp(7rem, 15svh, 9.5rem);
+      padding: 0;
+      background: var(--glass);
+      border-color: var(--frame);
+      box-shadow: none;
+      & img {
+        position: absolute;
+        inset: 23% 0 auto;
+        width: 60%;
+        height: 53%;
+        margin: auto;
+        object-fit: contain;
+        background: none;
+        border: none;
+      }
+      & > div > div:first-child {
+        background: var(--strip);
+        color: #070709;
+        padding-inline: .5rem;
+        line-height: 1.45rem;
+        text-transform: uppercase;
+        & svg { color: inherit; }
+      }
+      & > .animate-bounce { top: 2rem; }
+      & .text-hud {
+        position: absolute;
+        right: .4rem;
+        bottom: .1rem;
+        font-size: 1.15rem;
+        color: white;
+        & span { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); }
+      }
+      @media (max-width: 1180px) {
+        & .truncate.text-ink-muted {
+          font-size: 0;
+          &::before { content: '✓'; font-size: 1rem; color: var(--color-hit); }
+        }
+      }
+      & .text-small.truncate {
+        position: absolute;
+        left: .4rem;
+        bottom: .25rem;
+        max-width: calc(100% - 2.5rem);
+      }
+    }
+  }
+
+  & .signal-status {
+    grid-area: status;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    & h2 { font: 1.05rem/1.35 var(--font-hud); color: #111; background: white; text-align: center; }
+    & .signal-monitor > div {
+      position: relative;
+      margin-top: .3rem;
+      aspect-ratio: 1.5;
+      border: 1px solid #beeaff;
+      background: repeating-linear-gradient(#04345233 0 1px, transparent 1px 5px), linear-gradient(110deg, #036596, #42d4ff);
+      & img {
+        width: 69%;
+        height: 100%;
+        position: absolute;
+        right: 0;
+        object-fit: cover;
+        object-position: center 33%;
+        image-rendering: pixelated;
+        mask-image: linear-gradient(90deg, transparent, black 38%);
+      }
+      & svg { position: absolute; width: 53%; bottom: 12%; filter: drop-shadow(0 0 3px #abffff); }
+    }
+    & .border.bg-surface {
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: grid;
+      flex: 1;
+      gap: .75rem;
+      grid-template-rows: 1fr 1fr auto;
+      grid-template-columns: minmax(0, 1fr);
+      & > div {
+        border: 1px solid var(--frame);
+        background: #101013;
+        align-self: stretch;
+        justify-content: space-between;
+        gap: 0;
+      }
+      & .uppercase {
+        background: var(--strip);
+        color: #090909;
+        padding: 0 .45rem;
+        width: 100%;
+        font: 1rem/1.35 var(--font-hud);
+      }
+      & .text-hud {
+        margin: auto;
+        font-size: clamp(1.5rem, 4svh, 2.4rem);
+        line-height: 1.35;
+        text-shadow: 0 0 9px #26deff66;
+      }
+      & > div:last-child { padding: .6rem .45rem; gap: .45rem; border-left: .6rem solid var(--signal-orange); }
+      & input { min-width: 0; flex: 1; }
+      & svg, & .text-small { flex-shrink: 0; }
+    }
+  }
+
+  & .play-area {
+    grid-area: play;
+    max-width: none;
+    justify-content: center;
+    align-items: center;
+    & > div:first-child {
+      position: relative;
+      min-height: 0;
+      contain: size;
+      &::before, &::after {
+        content: '';
+        position: absolute;
+        inset: 12% 0 auto;
+        height: 14px;
+        background:
+          linear-gradient(#fff9, #fff9) left 6px center / 2px 100% no-repeat,
+          linear-gradient(#fff9, #fff9) left center / 14px 2px no-repeat,
+          linear-gradient(#fff9, #fff9) right 6px center / 2px 100% no-repeat,
+          linear-gradient(#fff9, #fff9) right center / 14px 2px no-repeat;
+        pointer-events: none;
+      }
+      &::after { top: auto; bottom: 12%; }
+      & iframe:not(.opacity-0) { position: relative; z-index: 1; }
+    }
+    & > div:last-child { width: 100%; }
+    & [aria-live]:empty {
+      height: 100%;
+      background: repeating-linear-gradient(90deg, #7776 0 1px, transparent 1px 5%) center / 100% 1.5rem no-repeat,
+        repeating-linear-gradient(90deg, #7775 0 1px, transparent 1px 1%) center / 100% .65rem no-repeat;
+    }
+    & .vmq-card { padding: .5rem .75rem; box-shadow: none; border-color: #74412d; }
+    & h2 { font-size: 1rem; }
+    & [cmdk-root] { min-height: 5rem; }
+    & [cmdk-input] { min-width: 0; }
+  }
+  & :is(.mp-start, .signal-wait) {
+    position: relative;
+    grid-area: play;
+    align-self: end;
+    justify-self: center;
+    margin-bottom: 2rem;
+  }
+  & .mp-start button { min-width: 12rem; }
+  & .signal-grid:has(.mp-start, .signal-wait) .play-area {
+    padding-bottom: 6rem;
+    & [cmdk-root], & > div:last-child { display: none; }
+  }
+  & > .vmq-card {
+    grid-area: chat;
+    align-self: stretch;
+    height: auto;
+    top: auto;
+    & > h2 {
+      color: var(--color-accent);
+      font: 1.5rem/1.2 var(--font-hud);
+      background: none;
+      text-align: left;
+      padding: 0;
+    }
+    & > .unit-badge {
+      position: absolute;
+      bottom: 5.2rem;
+      right: 2.4rem;
+      opacity: .55;
+      pointer-events: none;
+    }
+    & > div:last-child { position: absolute; height: auto; inset: 4.5rem var(--pad) var(--pad); }
+    & [role=log] {
+      padding: 0;
+      font-size: 1.08rem;
+      background: transparent;
+      & strong { color: var(--color-hit); font-weight: normal; }
+      & p { background: #171719eb; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .signal-roster ul { scroll-behavior: smooth; }
+  .signal-monitor path {
+    stroke-dasharray: 92 8;
+    animation: signal-ecg 2.4s linear infinite;
+  }
+}
+@keyframes signal-ecg { to { stroke-dashoffset: -100; } }
+@media (max-width: 1023px) {
+  html[data-accent="signalis"] .signal-room {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-areas: "unit roster" "status play" "action play";
+    & .signal-grid > button { grid-area: action; }
+    & .signal-roster ul { grid-auto-columns: calc((100% - 1rem) / 2); }
+    & .empty-slot:nth-child(n+3) { display: none; }
+  }
+}
+@media (max-width: 700px) {
+  html[data-accent="signalis"] .signal-room {
+    padding: .5rem;
+    gap: .45rem;
+    border-radius: .75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "unit action" "roster roster" "status status" "play play";
+    & .signal-unit {
+      display: flex;
+      gap: .55rem;
+      align-items: center;
+      & > span { margin-top: 0; }
+      & .unit-badge { margin: 0 .45rem; }
+      & .unit-badge svg { width: 2rem; }
+      & .unit-badge span { font-size: 1rem; }
+    }
+    & .signal-roster {
+      margin: 0 -.5rem;
+      & .vmq-card { height: 6rem; }
+      & ul { grid-auto-columns: calc((100% - .75rem) / 2); gap: .75rem; }
+      & .vmq-card img { height: 44%; top: 28%; }
+      & .vmq-card > div > div:first-child { font-size: .86rem; padding-inline: .2rem; }
+      & button::before { width: .75rem; height: 1.5rem; }
+    }
+    & .signal-status {
+      padding: .35rem;
+      background: var(--glass);
+      flex-direction: row;
+      gap: .4rem;
+      & .signal-monitor { width: 27%; align-self: center; }
+      & .signal-monitor > div { aspect-ratio: 1.25; }
+      & h2 { font-size: .8rem; }
+      & .border.bg-surface {
+        grid-template-rows: 1fr auto;
+        grid-template-columns: 1fr 1fr;
+        gap: .3rem;
+        & .uppercase { font-size: .82rem; padding: 0; text-align: center; }
+        & .text-hud { font-size: 1.35rem; }
+        & > div:last-child { padding: .3rem; grid-column: span 2; }
+      }
+    }
+    & .play-area {
+      padding-top: 1.3rem;
+      gap: .5rem;
+      & [role=timer] .font-hud { font-size: 2.5rem; }
+      & [cmdk-root] > div { height: 2.75rem; }
+      & [cmdk-root] { min-height: 4.25rem; }
+    }
+    & .signal-grid:has(.mp-start, .signal-wait) .play-area { padding-bottom: 5rem; }
+    & :is(.mp-start, .signal-wait) { margin-bottom: 1rem; }
+  }
+}
+
+/* Budget the same space for the result on both sides of the reveal. */
+@media (max-height: 870px), (max-width: 700px) {
+  html[data-accent="signalis"] main:has(.signal-room) { padding-bottom: .65rem; }
+  html[data-accent="signalis"] .signal-room {
+    padding-block: .55rem;
+    & .play-area {
+      gap: .45rem;
+      & > div:last-child { height: 7rem; }
+      & .vmq-card { padding: .25rem .5rem; font-size: .9rem; line-height: 1.2; }
+      & dl { gap: .15rem .5rem; }
+    }
+  }
+}
+@media (min-width: 701px) and (max-height: 800px) {
+  html[data-accent="signalis"] .signal-room {
+    --pad: .6rem;
+    gap: .5rem;
+    & .signal-roster .vmq-card { height: 6.25rem; }
+    & .signal-roster .vmq-card img { height: 48%; top: 26%; }
+    & .play-area [cmdk-root] { min-height: 4.25rem; }
+    & .play-area [cmdk-root] > div { height: 2.75rem; }
+  }
+}
