@@ -25,7 +25,7 @@ type Room = {
   clients: Client[];
   isStarted: boolean;
   playedGames: string[];
-  musicData: Game[];
+  lootRounds?: ReturnType<typeof pool>;
   loot?: LootSettings;
   hunt?: ReturnType<typeof createLoot>;
   generation: number;
@@ -63,37 +63,35 @@ httpServer.listen(port, () => {
   console.log('listening on ' + port);
 });
 
+function classicSong(room: Room) {
+  const available = musicData.filter(g => !room.playedGames.includes(g.game));
+  if (!available.length) room.playedGames = [];
+  const choices = available.length ? available : musicData;
+  const currentGame = choices[Math.floor(Math.random() * choices.length)];
+  room.playedGames.push(currentGame.game);
+  const currentSong = currentGame.songs[Math.floor(Math.random() * currentGame.songs.length)];
+  return { currentGame, currentSong };
+}
+
 async function sendSelectedSong(roomName: string) {
   try {
     const room = rooms[roomName];
     if (!room) return;
 
     const generation = room.generation;
-    const available = room.musicData.filter(g=>!room.playedGames.includes(g.game));
-    if (!available.length) room.playedGames = [];
-    const choices = available.length ? available : room.musicData;
-    const selectedGame = choices[Math.floor(Math.random()*choices.length)];
-    room.playedGames.push(selectedGame.game);
-
-    const randomSongIndex = Math.floor(Math.random() * selectedGame.songs.length);
-    const selectedSongData = selectedGame.songs[randomSongIndex];
-
-    const videoDuration = await getVideoDuration(selectedSongData.link);
+    const selection = room.loot ? room.lootRounds?.[room.currentRound ?? 0] : classicSong(room);
+    if (!selection) return;
+    const videoDuration = await getVideoDuration(selection.currentSong.link);
     if (rooms[roomName] !== room || generation !== room.generation) return;
     const maxStartTime = videoDuration > 30 ? videoDuration - 30 : 0;
     const startTime = Math.floor(Math.random() * maxStartTime);
-
-    const selectedSong = {
-    video: `https://www.youtube.com/embed/${selectedSongData.link}?start=${startTime}&autoplay=1&enablejsapi=1`,
-    currentGame: selectedGame,
-    currentSong: selectedSongData
-};
-
-room.currentSongData = selectedSong; // Lösung bleibt auf dem Server (F08)
-room.round = newRound(selectedGame.game);
-io.to(roomName).emit('gameStarted', publicSong(selectedSong), room.maxRounds);
-startWhenReady(roomName);
-   
+    room.currentSongData = {
+      ...selection,
+      video: `https://www.youtube.com/embed/${selection.currentSong.link}?start=${startTime}&autoplay=1&enablejsapi=1`,
+    };
+    room.round = newRound(selection.currentGame.game);
+    io.to(roomName).emit('gameStarted', publicSong(room.currentSongData), room.maxRounds);
+    startWhenReady(roomName);
   } catch (error) {
     console.log('Error in sendSelectedSong:', error);
   }
@@ -170,7 +168,7 @@ function startTimer(roomName: string) {
             } else {
                 room.pause = setTimeout(() => {
                     announceWinner(roomName);
-                }, 500);
+                }, room.loot ? pauseDuration * 1000 : 500);
             }
         }
     }, 1000);
@@ -272,7 +270,7 @@ socket.on('createLobby', (data: unknown) => {
         isStarted: false,
         playedGames: [],
         currentRound: 0,
-        generation: 0, loot: fields.loot, musicData: []
+        generation: 0, loot: fields.loot
     };
 
     // 3. Spieler-Objekt erstellen
@@ -420,7 +418,7 @@ socket.on('createLobby', (data: unknown) => {
       }
       if (rooms[room.roomName] !== room || room.generation !== generation) return;
       if (!musicData.length) throw Error('Empty catalog');
-      room.musicData = musicData;
+      room.lootRounds = undefined;
       if (!room.loot) return void sendSelectedSong(room.roomName);
 
       const hunt = createLoot(room.clients.map(c=>c.id), musicData, room.loot);
@@ -428,8 +426,15 @@ socket.on('createLobby', (data: unknown) => {
       room.timer = setInterval(() => {
         if (Date.now() >= hunt.ends || [...hunt.players.values()].every(p=>p.ready)) {
           clearInterval(room.timer);
-          room.musicData = pool(hunt, musicData);
+          room.lootRounds = pool(hunt, musicData, room.clients);
+          room.maxRounds = room.lootRounds.length;
           room.hunt = undefined;
+          if (!room.maxRounds) {
+            room.isStarted = false;
+            io.to(room.roomName).emit('resetGameState', 'emptyLoot');
+            broadcastLobbyList();
+            return;
+          }
           io.to(room.roomName).emit('lootEnd');
           void sendSelectedSong(room.roomName);
           return;

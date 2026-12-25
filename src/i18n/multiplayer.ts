@@ -2,7 +2,8 @@ export default {
   en: {
     'loot.mode': 'Game mode',
     'loot.classic': 'Classic',
-    'loot.about': 'Collect games on the map. Only your group’s finds enter the quiz. If all bags are empty, the full catalog is used.',
+    'loot.about': 'Each pickup adds one round, up to the number of different songs available for that game.',
+    'loot.noPicks': 'No games collected. Start a new hunt to try again.',
     'loot.duration': 'Loot time (15–300 s)',
     'loot.size': 'Inventory (1–20)',
     'loot.slots': '{n} slots',
@@ -59,7 +60,8 @@ export default {
   de: {
     'loot.mode': 'Spielmodus',
     'loot.classic': 'Klassisch',
-    'loot.about': 'Sammelt Spiele auf der Karte. Nur eure Funde kommen ins Quiz. Bleiben alle Taschen leer, gilt der gesamte Katalog.',
+    'loot.about': 'Jeder Fund zählt als eine Runde, solange für das Spiel noch ein anderer Song verfügbar ist.',
+    'loot.noPicks': 'Niemand hat ein Spiel gesammelt. Ihr könnt eine neue Suche starten.',
     'loot.duration': 'Loot-Zeit (15–300 s)',
     'loot.size': 'Inventar (1–20)',
     'loot.slots': '{n} Plätze',

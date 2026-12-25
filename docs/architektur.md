@@ -150,16 +150,21 @@ sequenceDiagram
       P->>GS: lootAction (spawn, walk, stop, take, drop, ready)
       GS->>GS: Bewegung, Distanz, Inventar und Zeit prüfen
     end
-    GS->>GS: Spielauswahl auf Funde begrenzen, bei leeren Taschen Gesamtkatalog
-    GS-->>P: lootEnd
+    GS->>GS: Pro Spiel je Fund ein anderes Video ziehen und alle Sammler speichern
+    alt Mindestens ein spielbarer Fund
+      GS->>GS: Runden mischen und maxRounds auf deren Anzahl setzen
+      GS-->>P: lootEnd
+    else Keine Runden
+      GS-->>P: resetGameState(emptyLoot) zurück in den Raum
+    end
   end
   loop pro Runde (maxRounds)
+    GS-->>P: gameStarted({video}, maxRounds) Video-URL und Rundenzahl
     GS-->>P: startTimer, updateTimer jede Sekunde
-    GS-->>P: gameStarted({video}) nur die Video-URL
     P->>GS: userGuess {guess} (bis Timer-Ende änderbar)
     GS->>GS: applyGuess: letzten Tipp speichern, bei Timer-Ende werten
     GS-->>P: guessStatus {username} (kein Tipp-Text)
-    GS-->>P: timerFinished(roundResult) Lösung, alle Tipps, richtig/falsch
+    GS-->>P: timerFinished(roundResult) Lösung, alle Tipps, richtig/falsch, bei Looting auch collectors
     GS-->>P: updatePoints(room.clients)
     GS-->>P: nach 7 s nextSongLoading
   end

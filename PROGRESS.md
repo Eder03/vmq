@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-26 – Codex – dev-eder
+- Looting bewegt Spieler 25 % langsamer. Jeder Fund ergibt eine Runde mit einem zufällig gezogenen, bisher ungespielten Video des Spiels. Überzählige Funde entfallen. Leere Inventare führen zurück in den Raum.
+- „Letzter Song“ zeigt alle Sammler nach Ablauf der Ratezeit. Die letzte Auflösung bleibt sieben Sekunden sichtbar. Die feste Rundenzahl gilt nur für den klassischen Modus.
+- Geprüft mit Testkatalog, 49 Frontend- und 23 Server-Tests, zwei Playwright-Tests, Build, Lint und Typprüfungen. Für den Livebetrieb Frontend und Game-Server gemeinsam aktualisieren.
+
+## 2026-12-26 – Codex – dev-eder
 - Looting (F23) als optionalen Multiplayer-Modus ergänzt. Hosts wählen Dauer und Inventargröße. Der Server verteilt pro Sektor 2–7 Noten und 0–3 Kisten frei, prüft Sammelaktionen und bildet den Quizpool.
 - Die Karte folgt dem Theme. Titel erscheinen bei Hover, Tastaturfokus oder Antippen. Die 4×4-Übersicht dient der Navigation.
 - Lokal mit Testkatalog und zwei Spielern geprüft, inklusive Theme-Wechsel. 49 Frontend- und 20 Game-Server-Tests sowie zwei Playwright-Tests bestanden. Für den Livebetrieb müssen Game-Server und Frontend aktualisiert werden.

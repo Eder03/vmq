@@ -1,4 +1,4 @@
-import type { Game } from './game.ts';
+import type { Game, Player, SelectedSong } from './game.ts';
 
 type Point = { x: number; y: number };
 type Runner = Point & { zone: number; bag: string[]; ready: boolean; target?: Point };
@@ -92,15 +92,16 @@ export function act(s: Hunt, id: string, input: unknown) {
 
 // Only server ticks move runners. Repeated commands cannot increase speed.
 export function tick(s: Hunt) {
+  const step = 3;
   for (const p of s.players.values()) {
     if (p.ready || !p.target) continue;
     const dx = p.target.x - p.x,
       dy = p.target.y - p.y;
     const distance = Math.hypot(dx, dy);
-    const factor = 4 / Math.max(4, distance);
+    const factor = step / Math.max(step, distance);
     p.x += dx * factor;
     p.y += dy * factor;
-    if (distance <= 4) p.target = undefined;
+    if (distance <= step) p.target = undefined;
     const col = p.zone % 4;
     if (Math.abs(p.y - 50) <= 10 && p.x >= 99 && col < 3) {
       p.zone++;
@@ -143,7 +144,32 @@ export function view(s: Hunt, id: string) {
   };
 }
 
-export function pool(s: Hunt, games: Game[]) {
-  const titles = new Set(Array.from(s.players.values()).flatMap((p) => p.bag));
-  return titles.size ? games.filter((g) => titles.has(g.game)) : games;
+function shuffle<T>(values: T[]) {
+  for (let i = values.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [values[i], values[j]] = [values[j], values[i]];
+  }
+  return values;
+}
+
+// Freeze the final bags and names before the quiz, including players who later disconnect.
+export function pool(s: Hunt, games: Game[], clients: Pick<Player, 'id' | 'username'>[]) {
+  const byTitle = new Map<string, string[]>();
+  for (const { id, username } of clients) {
+    for (const title of s.players.get(id)?.bag ?? []) {
+      const names = byTitle.get(title) ?? [];
+      names.push(username);
+      byTitle.set(title, names);
+    }
+  }
+
+  const rounds: Omit<SelectedSong, 'video'>[] = [];
+  for (const [title, collectors] of byTitle) {
+    const matches = games.filter(g => g.game === title);
+    const videos = new Map(matches.flatMap(g => g.songs).filter(song => song.link).map(song => [song.link, song]));
+    for (const currentSong of shuffle([...videos.values()]).slice(0, collectors.length)) {
+      rounds.push({ currentGame: matches[0], currentSong, collectors });
+    }
+  }
+  return shuffle(rounds);
 }

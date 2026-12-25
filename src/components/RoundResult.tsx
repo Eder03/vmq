@@ -6,6 +6,7 @@ export interface Result {
   game: string;
   series?: string;
   song?: string;
+  collectors?: string[];
   /** Whether the player guessed right; leave out when unknown. */
   correct?: boolean;
 }
@@ -30,6 +31,12 @@ export default function RoundResult({ result }: { result: Result | null }) {
             <dt className="text-ink-muted">{t('result.game')}</dt><dd className="font-semibold">{result.game}</dd>
             {result.series && <><dt className="text-ink-muted">{t('result.series')}</dt><dd>{result.series}</dd></>}
             {result.song && <><dt className="text-ink-muted">{t('result.song')}</dt><dd>{result.song}</dd></>}
+            {result.collectors?.length ? (
+              <>
+                <dt className="text-ink-muted">{t('result.collectors')}</dt>
+                <dd className="min-w-0 wrap-anywhere">{result.collectors.join(', ')}</dd>
+              </>
+            ) : null}
           </dl>
         </Card>
       )}

@@ -46,10 +46,10 @@ export default function LobbyStep({ lobbies, onCreate, onJoin }: Props) {
             <Label htmlFor={`${id}p`}>{t('mp.lobby.password')}</Label>
             <Input id={`${id}p`} type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <div className="space-y-1">
+          {!looting && <div className="space-y-1">
             <Label htmlFor={`${id}r`}>{t('mp.lobby.rounds')}</Label>
             <Input id={`${id}r`} type="number" min={1} value={rounds} onChange={(e) => setRounds(e.target.value)} />
-          </div>
+          </div>}
           <div className="space-y-1">
             <Label htmlFor={id+'mode'}>{t('loot.mode')}</Label>
             <select id={id+'mode'} className="h-11 w-full rounded-md border border-line bg-surface-raised px-3" value={looting?'loot':'classic'} onChange={e=>setLooting(e.target.value==='loot')}>
