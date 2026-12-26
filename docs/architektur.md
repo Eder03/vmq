@@ -55,7 +55,7 @@ erDiagram
     string link "YouTube-ID"
     array composers "string[] oder string"
     array artists
-    string songType "Anime: opening, ending, ost oder insert"
+    string songType "Anime: opening, ending, ost oder insert. Film und Serie: song oder ost"
     int season
     int number
     boolean songapproved
@@ -138,7 +138,9 @@ erDiagram
 
 ## Multiplayer-Ablauf (Ist, seit F08)
 
-`mix.types` enthält die Medientypen (Standard nur game). `mix.anime` enthält die Songgruppen opening, ending und ost einschließlich insert. Ohne `counts` hat jeder passende Titel mit verbleibenden Songs die gleiche Chance. Bei fester Verteilung ergeben die positiven Ganzzahlen in `counts` die Rundenzahl und optional die in `animeCounts` die Anime-Runden. Looting nutzt nur Filter und speichert Titel-IDs im Inventar.
+Beim Anlegen und Bearbeiten von Titeln schützt ein eindeutiger Sparse-Index auf `titleKey` vor parallelen Doppeleinträgen. Der Schlüssel kombiniert Medientyp, normalisierten Namen und Erscheinungsjahr. Die API prüft auch Altbestände ohne Schlüssel.
+
+`mix.types` enthält die Medientypen (Standard nur game). `mix.anime` enthält die Songgruppen opening, ending und ost einschließlich insert. `mix.movie` und `mix.series` filtern unabhängig nach song und ost. Nur bei beiden aktiven Optionen zählen auch ältere Tracks ohne Typ. Ohne `counts` hat jeder passende Titel mit verbleibenden Songs die gleiche Chance. Bei fester Verteilung ergeben die positiven Ganzzahlen in `counts` die Rundenzahl und optional die in `animeCounts` die Anime-Runden. Looting nutzt nur Filter und speichert Titel-IDs im Inventar.
 
 Server-Konstanten in `socketserver.ts`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Die Spielregeln (Tipp prüfen, Punkte, Auflösung, Sieger) liegen als reine Funktionen in `socketio-server/game.ts` und sind mit `npm test` (`node --test`) abgedeckt. Der Server ist die einzige Wahrheit (Leitplanken a und b).
 
@@ -150,7 +152,7 @@ sequenceDiagram
   participant API as REST API
 
   H->>GS: createLobby (mix, rounds, optional loot mit seconds und capacity)
-  GS->>API: GET /getAll (einmal je Prozess, dann im Speicher)
+  GS->>API: GET /getAll (bei jedem Erstellungsversuch, danach stabil je Lobby)
   GS->>GS: Medientypen und Anime-Songtypen filtern, Mengen prüfen
   GS-->>H: mixError bei fehlender Kapazität oder titleOptions bei Erfolg
   GS-->>P: lobbyList mit mix, loot und isStarted

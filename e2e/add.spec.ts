@@ -85,6 +85,7 @@ test('KH2 keeps platform and genre toggles silent while other buttons play', asy
 test('anime creation and alias search preserve opening metadata', async ({ page, request }) => {
   await page.goto('/addgame');
   await page.getByRole('button', { name: 'Anime', exact: true }).click();
+  await expect(page.getByLabel('Manga author')).toBeVisible();
   await page.getByLabel('Title', { exact: true }).fill('Test Anime');
   await page.getByLabel('Alternative titles').fill('Hidden Alias');
   await expect(page.getByText('Platforms', { exact: true })).toHaveCount(0);
@@ -102,4 +103,28 @@ test('anime creation and alias search preserve opening metadata', async ({ page,
   expect(title).not.toHaveProperty('songs');
   const detail = await (await request.get(API + '/titles/' + title._id)).json();
   expect(detail).toMatchObject({ mediaType: 'anime', songs: [{ songType: 'opening', season: 2 }] });
+});
+
+test('movie credits and duplicate protection across simultaneous submissions', async ({ page, request }) => {
+  const game = 'Parallel ' + Date.now();
+  const data = { game, mediaType: 'movie', songs: [{ name: 'One', link: 'mockMovie02', songType: 'ost' }] };
+  const responses = await Promise.all([
+    request.post(API + '/addMusic', { data }),
+    request.post(API + '/addMusic', { data }),
+  ]);
+  expect(responses.map((r) => r.status()).sort()).toEqual([200, 409]);
+  await page.goto('/addgame');
+  await page.getByRole('button', { name: 'Movie', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill(game.toUpperCase());
+  await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+  await page.getByRole('button', { name: game + ' Add song' }).click();
+  const kind = page.getByLabel('Song type');
+  await expect(kind).toHaveValue('');
+  await kind.selectOption('song');
+  await expect(page.getByLabel('Artists')).toBeVisible();
+  await expect(page.getByLabel('Composers')).toHaveCount(0);
+  await kind.selectOption('ost');
+  await expect(page.getByLabel('Artists')).toHaveCount(0);
+  await expect(page.getByLabel('Composers')).toBeVisible();
+  await expect(page.getByLabel('Director')).toHaveCount(0);
 });

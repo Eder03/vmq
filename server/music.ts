@@ -49,6 +49,8 @@ export function songFields(song: Record<string, unknown>, mediaType: string) {
     (!Array.isArray(song.artists) || song.artists.some((v) => typeof v !== 'string'))
   )
     throw Error('Invalid artists');
+  const screen = mediaType === 'movie' || mediaType === 'series';
+  if (screen && song.songType !== 'ost' && song.songType !== 'song') throw Error('Choose song or OST');
   const optional = (key: string) => {
     const n = song[key];
     if (n == null || n === '') return null;
@@ -58,9 +60,14 @@ export function songFields(song: Record<string, unknown>, mediaType: string) {
   return {
     name: song.name,
     link: song.link,
-    composers: song.composers,
+    composers: mediaType === 'game' || song.songType === 'ost' ? song.composers : [],
+    ...(screen && { songType: song.songType }),
     songapproved: song.songapproved === true,
-    ...(song.artists !== undefined && { artists: song.artists }),
+    ...(mediaType !== 'game' && song.songType === 'ost'
+      ? { artists: [] }
+      : song.artists !== undefined
+        ? { artists: song.artists }
+        : {}),
     ...(mediaType === 'anime' && {
       songType: song.songType,
       season: optional('season'),

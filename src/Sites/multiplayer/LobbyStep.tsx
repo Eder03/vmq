@@ -34,7 +34,9 @@ export default function LobbyStep({ lobbies, onCreate, onJoin }: Props) {
   const [rounds, setRounds] = useState('20');
   const [looting, setLooting] = useState(false);
   const [settings, setSettings] = useState<Mix>(defaults);
-  const mix = looting ? { types: settings.types, anime: settings.anime } : settings;
+  const mix = looting
+    ? { types: settings.types, anime: settings.anime, movie: settings.movie, series: settings.series }
+    : settings;
   const valid = validMix(mix, looting ? 1 : Number(rounds), looting);
   const [seconds, setSeconds] = useState('90');
   const [capacity, setCapacity] = useState('3');

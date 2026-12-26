@@ -1,5 +1,14 @@
 export default {
   en: {
+    'media.author': 'Manga author',
+    'media.song': 'Song',
+    'media.chooseKind': 'Choose a type',
+    'media.unassigned': 'Unclassified',
+    'media.movieTracks': 'Movie tracks',
+    'media.seriesTracks': 'Series tracks',
+    'media.existing': 'Existing titles ({n})',
+    'media.exists': 'This title already exists. Select it below to add a song.',
+
     'media.game': 'Game',
     'media.movie': 'Movie',
     'media.series': 'Series',
@@ -27,6 +36,15 @@ export default {
     'media.duplicate': 'This video is already listed or the entry has changed.',
   },
   de: {
+    'media.author': 'Manga-Autor',
+    'media.song': 'Song',
+    'media.chooseKind': 'Typ wählen',
+    'media.unassigned': 'Nicht zugeordnet',
+    'media.movieTracks': 'Filmmusik',
+    'media.seriesTracks': 'Serienmusik',
+    'media.existing': 'Vorhandene Titel ({n})',
+    'media.exists': 'Dieser Titel ist bereits vorhanden. Wähle ihn unten aus, um einen Song hinzuzufügen.',
+
     'media.game': 'Spiel',
     'media.movie': 'Film',
     'media.series': 'Serie',

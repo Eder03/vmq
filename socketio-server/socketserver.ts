@@ -51,15 +51,17 @@ const io = new Server(httpServer, {
 });
 
 const rooms: Record<string, Room> = {};
-let cached: Promise<Game[]> | undefined;
-function loadCatalog(){
-  cached ??= axios.get<Game[]>(API_URL+'/getAll',{timeout:30000}).then(({data})=>{
-    const games=data.filter(g=>g._id && g.game && g.songs?.length);
-    if(!games.length)throw Error('Empty catalog');
-    return games;
-  }).catch(error=>{cached=undefined;throw error;});
-  return cached;
+// Each lobby owns its snapshot. Later additions must be visible to the next lobby.
+async function loadCatalog() {
+  const { data } = await axios.get<Game[]>(API_URL + '/getAll', {
+    timeout: 30000,
+    headers: { 'Cache-Control': 'no-cache' },
+  });
+  const games = data.filter(g => g._id && g.game && g.songs?.length);
+  if (!games.length) throw Error('Empty catalog');
+  return games;
 }
+
 function options(room:Room){
   return room.catalog.map(({_id,game,mediaType,aliases,releaseYear})=>({_id,game,mediaType,aliases,releaseYear}));
 }

@@ -1,4 +1,4 @@
-import { types, kinds, type Mix } from '../../../socketio-server/media';
+import { types, kinds, screenKinds, type Mix } from '../../../socketio-server/media';
 import { useT } from '../../i18n';
 import { Input } from '../../components/ui/input';
 
@@ -26,6 +26,8 @@ export default function MediaMix({
           ? { ...value, anime: keys, animeCounts: numbers }
           : {
               ...value,
+              movie: keys.includes('movie') ? value.movie : undefined,
+              series: keys.includes('series') ? value.series : undefined,
               types: keys,
               counts: numbers,
               animeCounts: keys.includes('anime') && numbers ? value.animeCounts : undefined,
@@ -111,6 +113,47 @@ export default function MediaMix({
   return (
     <div className="space-y-4">
       {group(false)}
+      {(['movie', 'series'] as const).map((type) => {
+        if (!value.types.includes(type)) return null;
+        const selected = value[type] ?? screenKinds;
+        return (
+          <fieldset key={type}>
+            <legend className="mb-2 font-semibold">{t('media.' + type + 'Tracks')}</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {screenKinds.map((k) => {
+                const checked = selected.includes(k);
+                return (
+                  <label
+                    key={k}
+                    className={
+                      'flex min-h-11 items-center gap-2 rounded-md border px-3 text-small ' +
+                      (checked ? 'border-accent bg-accent/10' : 'border-line')
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-accent"
+                      checked={checked}
+                      onChange={() =>
+                        onChange({
+                          ...value,
+                          [type]: checked ? selected.filter((v) => v !== k) : [...selected, k],
+                        })
+                      }
+                    />
+                    {k === 'ost' ? 'OST' : 'Song'}
+                  </label>
+                );
+              })}
+            </div>
+            {!selected.length && (
+              <p role="alert" className="text-small text-miss">
+                {t('media.required')}
+              </p>
+            )}
+          </fieldset>
+        );
+      })}
       {value.types.includes('anime') && group(true)}
     </div>
   );

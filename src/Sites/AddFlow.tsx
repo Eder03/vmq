@@ -23,6 +23,7 @@ import { extractYoutubeId, splitList } from './add/youtube';
 
 type Message = { kind: 'success' | 'error'; text: string } | null;
 
+const titleKey = (v: string) => v.trim().toLowerCase().replace(/\s+/g, ' ');
 // One flow for /addgame and /addsong: 1) pick or create the game, 2) add a song.
 export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
   const accent = useOutletContext<Accent>();
@@ -38,7 +39,7 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
   const [songs, setSongs] = useState<SongRow[]>([]);
   const [songname, setSongname] = useState('');
   const [url, setUrl] = useState('');
-  const [composers, setComposers] = useState('');
+
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -53,12 +54,19 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
     () => choices(games, t).filter((_, i) => (games[i].mediaType ?? 'game') === gameType),
     [games, t, gameType],
   );
+  const query = titleKey(game.game);
+  const existing = games.filter((g) => (g.mediaType ?? 'game') === gameType);
+  const duplicate = existing.find(
+    (g) => titleKey(g.game) === query && (g.releaseYear ?? null) === (Number(game.releaseYear) || null),
+  );
+  const matches = existing.filter((g) => [g.game, ...(g.aliases ?? [])].some((n) => titleKey(n).includes(query)));
   const youtubeId = extractYoutubeId(url);
 
   const pick = async (id: string) => {
     setBusy(true);
     try {
       const { data } = await axios.get<MusicGame>(API_URL + '/titles/' + id);
+      setMessage(null);
       setSelected(id);
       setGame(toGameInfo(data));
       setSongs(data.songs.map(toSongRow));
@@ -78,8 +86,8 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
   const resetSong = () => {
     setSongname('');
     setUrl('');
-    setComposers('');
-    setDetails(initialDetails);
+
+    setDetails({ ...initialDetails, songType: anime ? 'opening' : '' });
     setPlaying(null);
   };
 
@@ -87,15 +95,19 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
     e.preventDefault();
     if (!songname.trim() || !youtubeId) return setMessage({ kind: 'error', text: t('add.required') });
     const song = {
-      ...songInfo(details, anime),
+      ...songInfo(details, gameType),
       name: songname,
       link: youtubeId,
-      composers: splitList(composers),
+
       songapproved: false,
     };
     setBusy(true);
     const request = isNew
-      ? axios.post(`${API_URL}/addMusic`, { ...titleInfo(game), songs: [song] })
+      ? axios.post(`${API_URL}/addMusic`, {
+          ...titleInfo(game),
+          director: !anime && details.songType === 'ost' ? '' : game.director,
+          songs: [song],
+        })
       : axios.post(`${API_URL}/update`, { id: selected, songs: song });
     request
       .then(({ data }) => {
@@ -120,6 +132,15 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
         }
       })
       .catch((error) => {
+        if (isNew && error.response?.status === 409) {
+          setStep(1);
+          axios
+            .get<Title[]>(API_URL + '/getGames')
+            .then((r) => setGames(r.data))
+            .catch(console.error);
+          setMessage({ kind: 'error', text: t('media.exists') });
+          return;
+        }
         console.log(error);
         setMessage({ kind: 'error', text: t(error.response?.status === 409 ? 'media.duplicate' : 'add.error') });
       })
@@ -157,14 +178,25 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
         id: selected,
         oldLink: old.link,
         songs: {
-          ...songInfo(next, anime),
+          ...songInfo(next, gameType),
           name: next.name,
           link: next.link,
-          composers: splitList(next.composers),
+
           songapproved: next.approved,
         },
       });
-      setSongs((s) => s.map((x) => (x === old ? next : x)));
+      setSongs((s) =>
+        s.map((x) =>
+          x === old
+            ? toSongRow({
+                name: next.name,
+                link: next.link,
+                ...songInfo(next, gameType),
+                songapproved: next.approved,
+              })
+            : x,
+        ),
+      );
       setMessage({ kind: 'success', text: t('add.songSaved') });
       return true;
     } catch (error) {
@@ -214,6 +246,7 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
                       setGame({ ...emptyGame, mediaType: kind });
                       setMessage(null);
                       resetSong();
+                      setDetails({ ...initialDetails, songType: kind === 'anime' ? 'opening' : '' });
                       setSongs([]);
                       setIsNew(mode === 'game');
                     }}
@@ -240,15 +273,47 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
                   className="flex flex-col gap-4"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    setStep(2);
+                    if (!duplicate) setStep(2);
                   }}
                 >
-                  <GameFields value={game} onChange={setGame} />
+                  <GameFields value={game} onChange={setGame}>
+                    {duplicate && (
+                      <p role="alert" className="text-miss">
+                        {t('media.exists')}
+                      </p>
+                    )}
+                    <details
+                      key={query ? 'search' : 'all'}
+                      open={!!query}
+                      className="rounded-md border border-line bg-surface-raised p-3"
+                    >
+                      <summary className="cursor-pointer text-small">
+                        {t('media.existing', { n: matches.length })}
+                      </summary>
+                      <div className="mt-1 max-h-40 overflow-auto">
+                        {matches.map((g) => (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            key={g._id}
+                            onClick={() => pick(g._id)}
+                            className="flex w-full items-center justify-between gap-2 rounded-md p-2 text-left text-small hover:bg-accent/10"
+                          >
+                            <span>
+                              {g.game}
+                              {g.releaseYear ? ' (' + g.releaseYear + ')' : ''}
+                            </span>
+                            <span className="shrink-0 text-accent">{t('nav.addSong')}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </details>
+                  </GameFields>
                   <div className="flex gap-3">
                     <Button type="button" variant="ghost" onClick={() => setIsNew(false)}>
                       {t('add.back')}
                     </Button>
-                    <Button type="submit" disabled={!game.game.trim()}>
+                    <Button type="submit" disabled={busy || !!duplicate || !query}>
                       {t('add.next')}
                     </Button>
                   </div>
@@ -272,7 +337,11 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
               onChange={(e) => setSongname(e.target.value)}
               required
             />
-            <SongDetails anime={anime} value={details} change={(patch) => setDetails({ ...details, ...patch })} />
+            <SongDetails
+              mediaType={gameType}
+              value={details}
+              change={(patch) => setDetails({ ...details, ...patch })}
+            />
             <Field
               label={t('add.url')}
               placeholder={t('add.urlPh')}
@@ -280,12 +349,13 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
               onChange={(e) => setUrl(e.target.value)}
             />
             <Field label={t('add.id')} value={youtubeId} readOnly required />
-            <Field
-              label={t('add.composers')}
-              placeholder={t('add.composersPh')}
-              value={composers}
-              onChange={(e) => setComposers(e.target.value)}
-            />
+            {isNew && details.songType === 'song' && (
+              <Field
+                label={t('media.director')}
+                value={game.director}
+                onChange={(e) => setGame({ ...game, director: e.target.value })}
+              />
+            )}
             <div className="flex gap-3">
               <Button
                 type="button"
@@ -321,7 +391,7 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
               >
                 <span className="min-w-0 truncate">
                   {s.name}{' '}
-                  {anime && (
+                  {gameType !== 'game' && (
                     <span className="text-small text-accent">
                       {' '}
                       ·{' '}
@@ -329,7 +399,9 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
                         ? 'OST'
                         : s.songType === 'insert'
                           ? 'Insert'
-                          : t('media.' + s.songType)}
+                          : s.songType
+                            ? t('media.' + s.songType)
+                            : t('media.unassigned')}
                       {s.season ? ' · ' + t('media.season') + ' ' + s.season : ''}
                       {s.number ? ' #' + s.number : ''}
                     </span>
@@ -340,7 +412,7 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
                   <Button variant="ghost" size="sm" onClick={() => setPlaying(playing === s.link ? null : s.link)}>
                     {playing === s.link ? t('add.stop') : t('add.play')}
                   </Button>
-                  <EditSongDialog anime={anime} song={s} onSave={saveSong(s)} />
+                  <EditSongDialog mediaType={gameType} song={s} onSave={saveSong(s)} />
                 </span>
               </li>
             ))}

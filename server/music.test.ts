@@ -40,3 +40,16 @@ test('anime preserves aliases and opening metadata and validates the category', 
   assert.throws(() => toMusicDoc({ ...body, mediaType: 'bad' }));
   assert.throws(() => toMusicDoc({ ...body, songs: [{ name: 'One', link: 'a' }] }));
 });
+
+test('movie and series require a kind and store only matching credits', () => {
+  for (const mediaType of ['movie', 'series']) {
+    const song = { name: 'Track', link: 'abc', artists: ['A'], composers: ['C'] };
+    const make = (songType?: string) =>
+      toMusicDoc({ game: 'Title', mediaType, songs: [{ ...song, songType }] }).songs[0];
+    assert.throws(() => make());
+    assert.throws(() => make('opening'));
+    assert.deepEqual(make('ost').artists, []);
+    assert.deepEqual(make('song').composers, []);
+    assert.equal(make('song').songType, 'song');
+  }
+});
