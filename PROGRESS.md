@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-26 – Codex – dev-eder
+- Add Media zeigt vorhandene Titel an. Die API verhindert doppelte Einträge bei identischem Typ, Titel und Jahr. Anime zeigt Manga-Autor. Credits richten sich nach dem Songtyp.
+- Film und Serie haben getrennte Song- und OST-Filter für Classic und Looting. Bestehende Tracks ohne Typ bleiben bei Gesamtauswahl verfügbar.
+- Build, Lint, Typprüfung, 83 Tests und sechs Browser-Tests erfolgreich. Frontend, API und Socket-Server ausrollen. 42 ältere Tracks können nachträglich zugeordnet werden.
+
+## 2026-12-26 – Codex – dev-eder
 - Der Socket-Server lädt den Katalog bei jeder Lobby-Erstellung neu. Bestehende Räume behalten ihren Stand. Geprüft mit 27 Server-Tests, Typprüfung, Socket-Test von einem auf zehn Songs und Browser-Test mit neuem Film ohne Neustart. Socket-Server neu ausrollen.
 
 ## 2026-12-26 – Codex – dev-eder

@@ -2,7 +2,10 @@ import type { Game, SelectedSong } from './game.ts';
 
 export const types = ['game', 'anime', 'movie', 'series'];
 export const kinds = ['opening', 'ending', 'ost'];
+export const screenKinds = ['song', 'ost'];
 export type Mix = {
+  movie?: string[];
+  series?: string[];
   types: string[];
   anime: string[];
   counts?: Record<string, number>;
@@ -31,6 +34,9 @@ export function validMix(input: unknown, total: number, loot = false): input is 
   if (!input || typeof input !== 'object' || !Number.isSafeInteger(total) || total < 1) return false;
   const m = input as Mix;
   if (!subset(m.types, types) || (m.types.includes('anime') && !subset(m.anime, kinds))) return false;
+  for (const key of ['movie', 'series'] as const) {
+    if (m[key] !== undefined && !subset(m[key], screenKinds)) return false;
+  }
   if (m.counts === undefined) return m.animeCounts === undefined;
   return (
     !loot &&
@@ -43,9 +49,16 @@ export function eligible(data: Game[], m: Mix) {
   return data
     .filter((g) => m.types.includes(g.mediaType ?? 'game'))
     .map((g) => {
-      const songs = g.songs.filter(
-        (s) => s.link && (g.mediaType !== 'anime' || m.anime.includes(kind(s.songType))),
-      );
+      const songs = g.songs.filter((s) => {
+        if (!s.link) return false;
+        if (g.mediaType === 'anime') return m.anime.includes(kind(s.songType));
+        if (g.mediaType === 'movie' || g.mediaType === 'series') {
+          const selected = m[g.mediaType] ?? screenKinds;
+          // Unclassified legacy songs are only eligible without a restrictive filter.
+          return selected.length === screenKinds.length || selected.includes(s.songType ?? '');
+        }
+        return true;
+      });
       return { ...g, songs: [...new Map(songs.map((s) => [s.link, s])).values()] };
     })
     .filter((g) => g.songs.length);

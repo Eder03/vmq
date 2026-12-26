@@ -56,3 +56,19 @@ test('fixed anime counts include inserts in OST and never mutate the cached cata
   assert.equal(catalog[1].songs.length, 4);
   assert.equal(games[1].songs.length, 3);
 });
+
+test('movie and series filters work independently, including loot and legacy tracks', () => {
+  const data = ['movie', 'series'].map((mediaType) => ({
+    mediaType,
+    game: mediaType,
+    songs: ['song', 'ost', undefined].map((songType, i) => ({ name: 'Track', link: String(i), songType })),
+  }));
+  const settings = { ...defaults, types: ['movie', 'series'], movie: ['song'], series: ['ost'] };
+  assert.ok(validMix(settings, 1, true));
+  assert.ok(!validMix({ ...settings, movie: [] }, 1));
+  assert.deepEqual(
+    eligible(data, settings).map((g) => g.songs.map((s) => s.link)),
+    [['0'], ['1']],
+  );
+  assert.equal(eligible(data, { ...defaults, types: ['movie'] })[0].songs.length, 3);
+});

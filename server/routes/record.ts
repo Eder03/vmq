@@ -2,7 +2,7 @@ import express from 'express';
 // DB Connection
 import * as dbo from '../db/conn.ts';
 import type { AnyError, UpdateResult, Document } from 'mongodb';
-import { ObjectId } from 'mongodb';
+import { MongoServerError, ObjectId } from 'mongodb';
 import { toMusicDoc, metadata, songFields } from '../music.ts';
 import { sendDbError } from './dbError.ts';
 
@@ -53,6 +53,29 @@ recordRoutes.get('/titles/:id', async (req, res) => {
   }
 });
 
+// A sparse key protects concurrent submissions without rewriting legacy documents.
+async function identifyTitle(doc: ReturnType<typeof metadata>, exclude?: ObjectId) {
+  const music = dbo.getDb().collection('Music');
+  const title = doc.game.trim().replace(/\s+/g, ' ').toLowerCase();
+  const titleKey = JSON.stringify([doc.mediaType, title, doc.releaseYear ?? null]);
+  const sameType =
+    doc.mediaType === 'game'
+      ? { $or: [{ mediaType: 'game' }, { mediaType: { $exists: false } }] }
+      : { mediaType: doc.mediaType };
+  const existing = await music.findOne(
+    {
+      ...sameType,
+      ...(exclude && { _id: { $ne: exclude } }),
+      releaseYear: doc.releaseYear ?? null,
+      $and: [{ $or: [{ titleKey }, { game: doc.game }] }],
+    },
+    { projection: { _id: 1 }, collation: { locale: 'en', strength: 2 } },
+  );
+  if (existing) return null;
+  await music.createIndex({ titleKey: 1 }, { unique: true, sparse: true });
+  return titleKey;
+}
+
 recordRoutes.post('/addMusic', async (req, res) => {
   let doc;
   try {
@@ -61,8 +84,16 @@ recordRoutes.post('/addMusic', async (req, res) => {
     return res.sendStatus(400);
   }
   try {
-    res.json(await dbo.getDb().collection('Music').insertOne(doc));
+    const titleKey = await identifyTitle(doc);
+    if (!titleKey) return res.sendStatus(409);
+    res.json(
+      await dbo
+        .getDb()
+        .collection('Music')
+        .insertOne({ ...doc, titleKey }),
+    );
   } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) return res.sendStatus(409);
     sendDbError(res, error as AnyError);
   }
 });
@@ -85,7 +116,9 @@ recordRoutes.post(['/update', '/editSong', '/editGameInfo'], async (req, res) =>
       } catch {
         return res.sendStatus(400);
       }
-      result = await music.updateOne({ _id }, { $set: fields });
+      const titleKey = await identifyTitle(fields, _id);
+      if (!titleKey) return res.sendStatus(409);
+      result = await music.updateOne({ _id }, { $set: { ...fields, titleKey } });
     } else {
       let song;
       try {
@@ -109,6 +142,7 @@ recordRoutes.post(['/update', '/editSong', '/editGameInfo'], async (req, res) =>
     if (!result.matchedCount) return res.sendStatus(409);
     res.json(result);
   } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) return res.sendStatus(409);
     sendDbError(res, error as AnyError);
   }
 });

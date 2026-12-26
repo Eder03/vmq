@@ -148,10 +148,25 @@ test('retrying lobby creation sees a newly added movie without a restart', async
   await create.click();
   await expect(page.getByRole('alert')).toContainText('Total · ' + available);
   const added = await request.post(api + '/addMusic', {
-    data: { game: 'New movie ' + Date.now(), mediaType: 'movie', songs: [{ name: 'Theme', link: 'mockMovie01' }] },
+    data: { game: 'New movie ' + Date.now(), mediaType: 'movie', songs: [{ name: 'Theme', songType: 'song', link: 'mockMovie01' }] },
   });
   expect(added.ok()).toBe(true);
   await create.click();
   await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
   await page.close();
+});
+
+test('movie and series filters stay independent in looting',async({browser})=>{
+ const page=await enter(browser,'Filters');
+ for (const type of ['Movie','Series'])await page.getByLabel(type,{exact:true}).check();
+ const movie=page.getByRole('group',{name:'Movie tracks'});
+ const series=page.getByRole('group',{name:'Series tracks'});
+ await movie.getByLabel('Song').uncheck();
+ await series.getByLabel('OST').uncheck();
+ await page.getByLabel('Game mode').selectOption('loot');
+ await expect(movie.getByLabel('OST')).toBeChecked();
+ await expect(series.getByLabel('Song')).toBeChecked();
+ await movie.getByLabel('OST').uncheck();
+ await expect(page.getByRole('button',{name:'Create & join'})).toBeDisabled();
+ await page.close();
 });

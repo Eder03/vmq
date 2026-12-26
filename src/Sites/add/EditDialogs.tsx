@@ -22,7 +22,13 @@ function EditDialog<T>({ title, trigger, initial, onSave, children }: Props<T>) 
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(initial);
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) setValue(initial); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) setValue(initial);
+      }}
+    >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent title={title} side="bottom">
         <form
@@ -34,8 +40,16 @@ function EditDialog<T>({ title, trigger, initial, onSave, children }: Props<T>) 
         >
           {children(value, setValue)}
           <div className="flex flex-wrap justify-end gap-3">
-            <DialogClose asChild><Button type="button" variant="cancel"><X aria-hidden />{t('add.cancel')}</Button></DialogClose>
-            <Button type="submit" variant="confirm"><Check aria-hidden />{t('add.save')}</Button>
+            <DialogClose asChild>
+              <Button type="button" variant="cancel">
+                <X aria-hidden />
+                {t('add.cancel')}
+              </Button>
+            </DialogClose>
+            <Button type="submit" variant="confirm">
+              <Check aria-hidden />
+              {t('add.save')}
+            </Button>
           </div>
         </form>
       </DialogContent>
@@ -46,24 +60,54 @@ function EditDialog<T>({ title, trigger, initial, onSave, children }: Props<T>) 
 export function EditGameDialog({ game, onSave }: { game: GameInfo; onSave: (g: GameInfo) => Promise<boolean> }) {
   const { t } = useT();
   return (
-    <EditDialog title={t('add.editGame')} trigger={<Button variant="secondary" size="sm">{t('add.editGame')}</Button>} initial={game} onSave={onSave}>
-      {(v, set) => <GameFields value={v} onChange={set} />}
+    <EditDialog
+      title={t('add.editGame')}
+      trigger={
+        <Button variant="secondary" size="sm">
+          {t('add.editGame')}
+        </Button>
+      }
+      initial={game}
+      onSave={onSave}
+    >
+      {(v, set) => <GameFields editing value={v} onChange={set} />}
     </EditDialog>
   );
 }
 
-export function EditSongDialog({ anime,song, onSave }: { anime:boolean;song: SongRow; onSave: (s: SongRow) => Promise<boolean> }) {
+export function EditSongDialog({
+  mediaType,
+  song,
+  onSave,
+}: {
+  mediaType: string;
+  song: SongRow;
+  onSave: (s: SongRow) => Promise<boolean>;
+}) {
   const { t } = useT();
   return (
-    <EditDialog title={t('add.editSong')} trigger={<Button variant="ghost" size="sm">{t('add.edit')}</Button>} initial={song} onSave={onSave}>
+    <EditDialog
+      title={t('add.editSong')}
+      trigger={
+        <Button variant="ghost" size="sm">
+          {t('add.edit')}
+        </Button>
+      }
+      initial={song}
+      onSave={onSave}
+    >
       {(v, set) => (
         <>
           <Field label={t('add.songname')} value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} />
           <Field label={t('add.id')} value={v.link} onChange={(e) => set({ ...v, link: e.target.value })} />
-          <Field label={t('add.composers')} value={v.composers} onChange={(e) => set({ ...v, composers: e.target.value })} />
-          <SongDetails anime={anime} value={v} change={patch=>set({...v,...patch})}/>
+          <SongDetails mediaType={mediaType} value={v} change={(patch) => set({ ...v, ...patch })} />
           <label className="flex items-center gap-3 text-ink">
-            <input type="checkbox" className="size-5 accent-accent" checked={v.approved} onChange={(e) => set({ ...v, approved: e.target.checked })} />
+            <input
+              type="checkbox"
+              className="size-5 accent-accent"
+              checked={v.approved}
+              onChange={(e) => set({ ...v, approved: e.target.checked })}
+            />
             {t('add.approved')}
           </label>
         </>

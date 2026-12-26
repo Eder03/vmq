@@ -69,7 +69,7 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F03 | Spielen | Runde einstellen: Anzahl Songs, Zeit/Song, Filter Plattform/Genre/Serie | Should | teilweise | Rundenzahl, Medientypen, Anime-Songfilter und feste oder zufällige Verteilung im Multiplayer |
+| F03 | Spielen | Runde einstellen: Anzahl Songs, Zeit/Song, Filter Plattform/Genre/Serie | Should | teilweise | Rundenzahl, Medientypen, Songfilter für Anime, Film und Serie und feste oder zufällige Verteilung im Multiplayer |
 | F06 | Spielen | Schnellere Antwort = mehr Punkte, Bonus für Songnamen | Could | offen | +1 pro Treffer |
 | F16 | Moderation | Spieler melden tote/falsche Videos, nächtlicher Link-Check | Should | offen | – |
 | F17 | Content | Admin importiert Songs per CSV/JSON | Could | offen | – |

@@ -6,12 +6,14 @@ import { genres, platforms } from './options';
 import type { GameInfo } from './types';
 
 interface Props {
+  editing?: boolean;
+  children?: React.ReactNode;
   value: GameInfo;
   onChange: (value: GameInfo) => void;
 }
 
 // All game fields; used for "new game" and for editing an existing one.
-export default function GameFields({ value, onChange }: Props) {
+export default function GameFields({ value, onChange, editing, children }: Props) {
   const { t } = useT();
   const game = value.mediaType === 'game';
   const text = (
@@ -23,6 +25,7 @@ export default function GameFields({ value, onChange }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <Field label={t('add.game')} placeholder={game ? t('add.gamePh') : undefined} required {...text('game')} />
+      {children}
       <Field label={t('add.series')} placeholder={game ? t('add.seriesPh') : undefined} {...text('series')} />
       <Field label={t('media.aliases')} {...text('aliases')} />
       <Field type="number" min={1} max={9999} label={t('media.year')} {...text('releaseYear')} />
@@ -43,7 +46,12 @@ export default function GameFields({ value, onChange }: Props) {
       ) : (
         <>
           <Field label={t('media.studio')} {...text('studio')} />
-          <Field label={t('media.director')} {...text('director')} />
+          {(editing || value.mediaType === 'anime') && (
+            <Field
+              label={t(value.mediaType === 'anime' ? 'media.author' : 'media.director')}
+              {...text('director')}
+            />
+          )}
         </>
       )}
       <div className="flex flex-col gap-2">

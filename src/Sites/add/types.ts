@@ -1,11 +1,13 @@
 import type { Title } from '../../lib/titles';
 import { splitList } from './youtube';
-export type Details = { artists: string; songType: string; season: string; number: string };
-export const initialDetails: Details = { artists: '', songType: 'opening', season: '', number: '' };
-export function songInfo(v: Details, anime: boolean) {
+export type Details = { composers: string; artists: string; songType: string; season: string; number: string };
+export const initialDetails: Details = { composers: '', artists: '', songType: '', season: '', number: '' };
+export function songInfo(v: Details, mediaType: string) {
   return {
-    artists: splitList(v.artists),
-    ...(anime && { songType: v.songType, season: Number(v.season) || null, number: Number(v.number) || null }),
+    artists: mediaType !== 'game' && v.songType === 'ost' ? [] : splitList(v.artists),
+    composers: mediaType === 'game' || v.songType === 'ost' ? splitList(v.composers) : [],
+    ...(mediaType !== 'game' && { songType: v.songType }),
+    ...(mediaType === 'anime' && { season: Number(v.season) || null, number: Number(v.number) || null }),
   };
 }
 export function titleInfo(v: GameInfo) {
@@ -86,7 +88,7 @@ export const toGameInfo = (g: MusicGame): GameInfo => ({
 
 export const toSongRow = (s: ApiSong): SongRow => ({
   artists: s.artists?.join(', ') ?? '',
-  songType: s.songType ?? 'opening',
+  songType: s.songType ?? '',
   season: String(s.season ?? ''),
   number: String(s.number ?? ''),
   name: s.name ?? '',
