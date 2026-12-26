@@ -105,7 +105,6 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
     const request = isNew
       ? axios.post(`${API_URL}/addMusic`, {
           ...titleInfo(game),
-          director: !anime && details.songType === 'ost' ? '' : game.director,
           songs: [song],
         })
       : axios.post(`${API_URL}/update`, { id: selected, songs: song });
@@ -349,13 +348,6 @@ export default function AddFlow({ mode }: { mode: 'game' | 'song' }) {
               onChange={(e) => setUrl(e.target.value)}
             />
             <Field label={t('add.id')} value={youtubeId} readOnly required />
-            {isNew && details.songType === 'song' && (
-              <Field
-                label={t('media.director')}
-                value={game.director}
-                onChange={(e) => setGame({ ...game, director: e.target.value })}
-              />
-            )}
             <div className="flex gap-3">
               <Button
                 type="button"
