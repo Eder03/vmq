@@ -128,3 +128,27 @@ test('movie credits and duplicate protection across simultaneous submissions', a
   await expect(page.getByLabel('Composers')).toBeVisible();
   await expect(page.getByLabel('Director')).toHaveCount(0);
 });
+
+for (const medium of ['Movie', 'Series']) {
+  test(`${medium} keeps its director when the first track is an OST`, async ({ page, request }) => {
+    const title = medium + Date.now();
+    await page.goto('/addgame');
+    await page.getByRole('button', { name: medium, exact: true }).click();
+    await page.getByLabel('Title', { exact: true }).fill(title);
+    await page.getByLabel('Director').fill('Test Director');
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByLabel('Song type').selectOption('song');
+    await expect(page.getByLabel('Director')).toHaveCount(0);
+    await page.getByLabel('Song type').selectOption('ost');
+    await expect(page.getByLabel('Director')).toHaveCount(0);
+    await page.getByLabel('Songname').fill('Theme');
+    await page.getByLabel('YouTube URL').fill('https://youtu.be/fakeMovie01');
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(page.getByText('Song successfully added!')).toBeVisible();
+    const titles = await (await request.get(API + '/getGames')).json();
+    const entry = titles.find((g: { game: string }) => g.game === title);
+    expect(await (await request.get(API + '/titles/' + entry._id)).json()).toMatchObject({
+      director: 'Test Director',
+    });
+  });
+}

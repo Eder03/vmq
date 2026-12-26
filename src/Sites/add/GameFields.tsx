@@ -6,14 +6,13 @@ import { genres, platforms } from './options';
 import type { GameInfo } from './types';
 
 interface Props {
-  editing?: boolean;
   children?: React.ReactNode;
   value: GameInfo;
   onChange: (value: GameInfo) => void;
 }
 
 // All game fields; used for "new game" and for editing an existing one.
-export default function GameFields({ value, onChange, editing, children }: Props) {
+export default function GameFields({ value, onChange, children }: Props) {
   const { t } = useT();
   const game = value.mediaType === 'game';
   const text = (
@@ -46,12 +45,10 @@ export default function GameFields({ value, onChange, editing, children }: Props
       ) : (
         <>
           <Field label={t('media.studio')} {...text('studio')} />
-          {(editing || value.mediaType === 'anime') && (
-            <Field
-              label={t(value.mediaType === 'anime' ? 'media.author' : 'media.director')}
-              {...text('director')}
-            />
-          )}
+          <Field
+            label={t(value.mediaType === 'anime' ? 'media.author' : 'media.director')}
+            {...text('director')}
+          />
         </>
       )}
       <div className="flex flex-col gap-2">

@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-26 – Codex – dev-eder
+- Director steht bei Film und Serie im Medienformular und bleibt auch beim ersten OST gespeichert. Typprüfung und drei Browser-Tests erfolgreich.
+
+## 2026-12-26 – Codex – dev-eder
 - Add Media zeigt vorhandene Titel an. Die API verhindert doppelte Einträge bei identischem Typ, Titel und Jahr. Anime zeigt Manga-Autor. Credits richten sich nach dem Songtyp.
 - Film und Serie haben getrennte Song- und OST-Filter für Classic und Looting. Bestehende Tracks ohne Typ bleiben bei Gesamtauswahl verfügbar.
 - Build, Lint, Typprüfung, 83 Tests und sechs Browser-Tests erfolgreich. Frontend, API und Socket-Server ausrollen. 42 ältere Tracks können nachträglich zugeordnet werden.

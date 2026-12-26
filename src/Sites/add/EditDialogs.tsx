@@ -70,7 +70,7 @@ export function EditGameDialog({ game, onSave }: { game: GameInfo; onSave: (g: G
       initial={game}
       onSave={onSave}
     >
-      {(v, set) => <GameFields editing value={v} onChange={set} />}
+      {(v, set) => <GameFields value={v} onChange={set} />}
     </EditDialog>
   );
 }
