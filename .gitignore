@@ -139,3 +139,4 @@ config.env
 e2e/.cache/
 /build
 /dist
+VMQ-Music-*.bson

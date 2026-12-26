@@ -1,3 +1,4 @@
+import SongDetails from './SongDetails';
 import { useState, type ReactNode } from 'react';
 import Field from '../../components/Field';
 import { Button } from '../../components/ui/button';
@@ -51,7 +52,7 @@ export function EditGameDialog({ game, onSave }: { game: GameInfo; onSave: (g: G
   );
 }
 
-export function EditSongDialog({ song, onSave }: { song: SongRow; onSave: (s: SongRow) => Promise<boolean> }) {
+export function EditSongDialog({ anime,song, onSave }: { anime:boolean;song: SongRow; onSave: (s: SongRow) => Promise<boolean> }) {
   const { t } = useT();
   return (
     <EditDialog title={t('add.editSong')} trigger={<Button variant="ghost" size="sm">{t('add.edit')}</Button>} initial={song} onSave={onSave}>
@@ -60,6 +61,7 @@ export function EditSongDialog({ song, onSave }: { song: SongRow; onSave: (s: So
           <Field label={t('add.songname')} value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} />
           <Field label={t('add.id')} value={v.link} onChange={(e) => set({ ...v, link: e.target.value })} />
           <Field label={t('add.composers')} value={v.composers} onChange={(e) => set({ ...v, composers: e.target.value })} />
+          <SongDetails anime={anime} value={v} change={patch=>set({...v,...patch})}/>
           <label className="flex items-center gap-3 text-ink">
             <input type="checkbox" className="size-5 accent-accent" checked={v.approved} onChange={(e) => set({ ...v, approved: e.target.checked })} />
             {t('add.approved')}

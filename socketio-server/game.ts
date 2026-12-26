@@ -1,7 +1,7 @@
 // Pure game rules for the multiplayer server. The server is the only source of truth (F08, F38).
 
-export type Song = { name: string; link: string; composers?: string[] | string };
-export type Game = { game: string; series?: string; songs: Song[] };
+export type Song = { songType?:string; name: string; link: string; composers?: string[] | string };
+export type Game = { _id?:string; mediaType?:string; aliases?:string[]; releaseYear?:number; game: string; series?: string; songs: Song[] };
 export type SelectedSong = { video: string; currentGame: Game; currentSong: Song; collectors?: string[] };
 export type Player = { id: string; username: string; points: number };
 export type Round = {
@@ -55,6 +55,7 @@ export function settleRound(round: Round, players: Player[]): void {
 export function roundResult(selected: SelectedSong, round: Round, players: Player[]) {
   return {
     game: selected.currentGame.game,
+    ...(selected.currentGame._id && {titleId:selected.currentGame._id}),
     series: selected.currentGame.series,
     song: selected.currentSong.name,
     composers: selected.currentSong.composers,

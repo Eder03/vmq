@@ -1,13 +1,14 @@
+import {choices,type Title} from '../lib/titles';
 import LootBoard from './multiplayer/LootBoard';
 import type { LootView } from '../../socketio-server/loot';
 import { useOutletContext } from 'react-router-dom';
 import type { Accent } from '../lib/accent';
 import { SignalRoster, SignalStatus, UnitBadge } from '../themes/signalis/SignalRoom';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMemo, useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { io, type Socket } from 'socket.io-client';
 import { MessageSquare } from 'lucide-react';
-import { API_URL, SOCKET_URL } from '../config';
+import { SOCKET_URL } from '../config';
 import { useT } from '../i18n';
 import Celebration from '../components/Celebration';
 import Hud from '../components/Hud';
@@ -24,7 +25,7 @@ import ProfileStep, { type Skin } from './multiplayer/ProfileStep';
 import { rankClients, type Client, type RankedClient } from './multiplayer/ranking';
 
 type Guess = { guess: string | null; isCorrect: boolean | null };
-type RoundResultPayload = Result & { guesses: { username: string; guess: string; correct: boolean }[]; fastestId?: string | null };
+type RoundResultPayload = Result & { titleId?:string; guesses: { username: string; guess: string; correct: boolean }[]; fastestId?: string | null };
 
 const ROUND_S = 20;
 const SKINS_URL = 'https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins.json';
@@ -44,7 +45,10 @@ export default function Multiplayer() {
   const [username, setUsername] = useState('');
   const [skin, setSkin] = useState('');
   const [skins, setSkins] = useState<Skin[]>([]);
-  const [options, setOptions] = useState<string[]>([]);
+  const [catalog,setCatalog]=useState<Title[]>([]);
+  const options=useMemo(()=>choices(catalog,t),[catalog,t]);
+  const labels=useMemo(()=>new Map(options.map(o=>[o.id,o.label])),[options]);
+  const [mixError,setMixError]=useState<{key:string;available:number}|null>(null);
   const [loot,setLoot] = useState<LootView | null>(null);
   const [lootNotice, setLootNotice] = useState<'loot.error' | 'loot.noPicks'>();
   const [lobbies, setLobbies] = useState<Lobby[]>([]);
@@ -80,12 +84,13 @@ export default function Multiplayer() {
 
   useEffect(() => {
     let alive = true;
-    axios.get<{ game: string }[]>(`${API_URL}/getGames`).then((res) => alive && setOptions(res.data.map((g) => g.game))).catch(() => undefined);
     axios.get<Skin[]>(SKINS_URL).then((res) => alive && setSkins(res.data)).catch(() => undefined);
 
     const socket = io(SOCKET_URL);
     socketRef.current = socket;
     const resetRound = () => { setGuesses({}); };
+    socket.on('titleOptions',setCatalog);
+    socket.on('mixError', info=>{setMixError(info??{key:'',available:0});setStep('lobby')});
     socket.on('lootState', setLoot);
     socket.on('lootEnd', () => setLoot(null));
     socket.on('catalogError', () => setLootNotice('loot.error'));
@@ -103,7 +108,7 @@ export default function Multiplayer() {
       setRemaining(0); setFinished(true); setFastestId(res?.fastestId ?? null);
       if (!res) return;
       setGuesses(Object.fromEntries(res.guesses.map((g) => [g.username, { guess: g.guess, isCorrect: g.correct }])));
-      setResult({ game: res.game, series: res.series, song: res.song, collectors: res.collectors, correct: res.guesses.find((g) => g.username === usernameRef.current)?.correct });
+      setResult({ game: res.titleId??res.game, series: res.series, song: res.song, collectors: res.collectors, correct: res.guesses.find((g) => g.username === usernameRef.current)?.correct });
     });
     // Only status during the round, no guess text (F38).
     socket.on('guessStatus', ({ username: name }: { username: string }) => setGuesses((g) => ({ ...g, [name]: { guess: null, isCorrect: null } })));
@@ -128,7 +133,7 @@ export default function Multiplayer() {
 
   const confirmProfile = () => { usernameRef.current = username; setStep('lobby'); emit('getLobbies'); };
   const join = (roomName: string, password: string) => { setError(''); setRoom(roomName); setStep('game'); emit('joinLobby', { roomName, password, username, skin }); };
-  const create = (v: LobbyOptions) => { setError(''); setRoom(v.roomName); setStep('game'); emit('createLobby', { ...v, username, skin }); };
+  const create = (v: LobbyOptions) => { setMixError(null);setError(''); setRoom(v.roomName); emit('createLobby', { ...v, username, skin }); };
   const guess = (game: string) => { if (finished || !video) return; emit('userGuess', { guess: game }); };
   const start = () => { emit('resetGameAndPoints'); emit('startGameAndHideButton'); emit('startGame'); setShowStart(false); };
   const send = (message: string) => emit('sendMessage', { username, message });
@@ -139,11 +144,11 @@ export default function Multiplayer() {
       <Podium players={podium} isHost={isHost} onBack={() => emit('resetGameAndPoints')} />
     </>
   );
-  const errorLine = error && <p role="alert" className="mb-4 text-center text-miss">{error}</p>;
+  const errorLine = mixError ? <p role="alert" className="text-center text-miss">{mixError.key?t("media.short",{type:t("media."+mixError.key),n:mixError.available}):t("loot.error")}</p> : error && <p role="alert" className="mb-4 text-center text-miss">{error}</p>;
   if (step === 'profile') return <ProfileStep skins={skins} skin={skin} onSkin={setSkin} username={username} onUsername={setUsername} onConfirm={confirmProfile} />;
   if (step === 'lobby') return <>{errorLine}<LobbyStep lobbies={lobbies} onCreate={create} onJoin={join} /></>;
 
-  if (loot) return <LootBoard state={loot} clients={clients} myId={myId} send={action=>emit('lootAction',action)} />;
+  if (loot) return <LootBoard labels={labels} state={loot} clients={clients} myId={myId} send={action=>emit('lootAction',action)} />;
 
   const hud = <Hud round={round > 0 || signal ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />;
   const players = clients.map((c, i) => {
@@ -152,7 +157,7 @@ export default function Multiplayer() {
       <li key={c.id} aria-current={signal && c.id === myId ? true : undefined}>
         <PlayerCard
           skin={signal && !c.skin ? '/themes/signalis/portrait.webp' : c.skin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
-          badge={g && { text: g.guess ?? t('mp.guessed'), tone: g.isCorrect === null ? 'neutral' : g.isCorrect ? 'hit' : 'miss' }}
+          badge={g && { text: g.guess ? labels.get(g.guess)??g.guess : t('mp.guessed'), tone: g.isCorrect === null ? 'neutral' : g.isCorrect ? 'hit' : 'miss' }}
         />
       </li>
     );
@@ -167,7 +172,7 @@ export default function Multiplayer() {
         {lootNotice && <p role="status">{t(lootNotice)}</p>}
         {signal ? <SignalStatus>{hud}</SignalStatus> : hud}
         <PlayArea
-          remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result}
+          remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result && {...result,game:labels.get(result.game)??result.game}}
           inlineReveal video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
         />
         {showStart && isHost && <div className="mp-start flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}

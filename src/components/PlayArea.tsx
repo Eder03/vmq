@@ -1,3 +1,4 @@
+import type { Choice } from '../lib/titles';
 import { useState } from 'react';
 import { useT } from '../i18n';
 import CountdownRing from './CountdownRing';
@@ -9,7 +10,7 @@ import SongPlayer from './SongPlayer';
 interface Props {
   remaining: number;
   total: number;
-  options: string[];
+  options: string[] | Choice[];
   onGuess: (game: string) => void;
   locked: boolean;
   result: Result | null;

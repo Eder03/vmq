@@ -65,8 +65,10 @@ export default function CrystalBall() {
 
     let raf = 0;
     const frame = (ms: number) => {
+      if (!el.isConnected) return;
       // Accent is a CSS var that changes with the settings, so read it every frame (same as MusicBackdrop).
-      program.uniforms.uColor.value = getComputedStyle(el).color.match(/\d+/g)!.slice(0, 3).map((c) => Number(c) / 255);
+      const channels = getComputedStyle(el).color.match(/\d+/g);
+      if (channels) program.uniforms.uColor.value = channels.slice(0, 3).map((c) => Number(c) / 255);
       program.uniforms.uTime.value = still ? 2 : ms / 1000;
       renderer.render({ scene: mesh });
       if (!still) raf = requestAnimationFrame(frame);
