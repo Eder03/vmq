@@ -132,3 +132,26 @@ test('media distribution validates both totals and hides quotas for looting',asy
  await expect(page.getByLabel('Opening',{exact:true})).toBeChecked();
  await page.close();
 });
+
+test('retrying lobby creation sees a newly added movie without a restart', async ({ browser, request }) => {
+  const api = 'http://localhost:5055';
+  const catalog = await (await request.get(api + '/getAll')).json();
+  const movies = catalog.filter((entry: { mediaType: string }) => entry.mediaType === 'movie');
+  const available = movies.reduce((sum: number, entry: { songs: { link: string }[] }) =>
+    sum + new Set(entry.songs.map(song => song.link).filter(Boolean)).size, 0);
+  const page = await enter(browser, 'Host');
+  await page.getByLabel('Lobby name').fill('catalog-refresh');
+  await page.getByLabel('Game', { exact: true }).uncheck();
+  await page.getByLabel('Movie', { exact: true }).check();
+  await page.getByLabel('Rounds', { exact: true }).fill(String(available + 1));
+  const create = page.getByRole('button', { name: 'Create & join' });
+  await create.click();
+  await expect(page.getByRole('alert')).toContainText('Total · ' + available);
+  const added = await request.post(api + '/addMusic', {
+    data: { game: 'New movie ' + Date.now(), mediaType: 'movie', songs: [{ name: 'Theme', link: 'mockMovie01' }] },
+  });
+  expect(added.ok()).toBe(true);
+  await create.click();
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeVisible();
+  await page.close();
+});

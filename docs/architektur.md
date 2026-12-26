@@ -150,7 +150,7 @@ sequenceDiagram
   participant API as REST API
 
   H->>GS: createLobby (mix, rounds, optional loot mit seconds und capacity)
-  GS->>API: GET /getAll (einmal je Prozess, dann im Speicher)
+  GS->>API: GET /getAll (bei jedem Erstellungsversuch, danach stabil je Lobby)
   GS->>GS: Medientypen und Anime-Songtypen filtern, Mengen prüfen
   GS-->>H: mixError bei fehlender Kapazität oder titleOptions bei Erfolg
   GS-->>P: lobbyList mit mix, loot und isStarted
