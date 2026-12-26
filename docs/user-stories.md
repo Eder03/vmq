@@ -34,7 +34,7 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
 | F01 | Spielen | Gast startet ohne Account sofort eine Singleplayer-Runde | Must | teilweise | Geht, es gibt gar keinen Login |
-| F02 | Spielen | Spiel per Suchfeld mit Autocomplete raten, tolerant bei Tippfehlern/Aliasnamen | Must | erledigt | Guess Box (cmdk + fuse.js), Aliasnamen offen |
+| F02 | Spielen | Spiel per Suchfeld mit Autocomplete raten, tolerant bei Tippfehlern/Aliasnamen | Must | erledigt | Guess Box (cmdk + fuse.js), Suche über Alternativtitel und Titel-IDs |
 | F04 | Spielen | Ausschnitt startet an zufälliger Stelle (nur Singleplayer) | Should | offen | Singleplayer immer ab Sekunde 10 (Multiplayer hat Zufall) |
 | F05 | Spielen | Nach jedem Song Auflösung: Spiel, Song, Komponist, Videolink | Must | teilweise | Multiplayer zeigt das vorige Spiel und den Song |
 | F32 | Qualität | Fehler abfangen: Retry bei Timeout/Kaltstart, tote Videos überspringen und als `broken` markieren, definierte Leerzustände | Must | offen | Fehler werden verschluckt oder roh angezeigt |
@@ -69,7 +69,7 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F03 | Spielen | Runde einstellen: Anzahl Songs, Zeit/Song, Filter Plattform/Genre/Serie | Should | teilweise | Nur Rundenzahl im Multiplayer |
+| F03 | Spielen | Runde einstellen: Anzahl Songs, Zeit/Song, Filter Plattform/Genre/Serie | Should | teilweise | Rundenzahl, Medientypen, Anime-Songfilter und feste oder zufällige Verteilung im Multiplayer |
 | F06 | Spielen | Schnellere Antwort = mehr Punkte, Bonus für Songnamen | Could | offen | +1 pro Treffer |
 | F16 | Moderation | Spieler melden tote/falsche Videos, nächtlicher Link-Check | Should | offen | – |
 | F17 | Content | Admin importiert Songs per CSV/JSON | Could | offen | – |
@@ -85,5 +85,5 @@ Sortiert nach **Phasen** (Reihenfolge der Umsetzung, entschieden am 20.12.2026).
 
 | ID | Bereich | Story | Prio | Status | Ist |
 | --- | --- | --- | --- | --- | --- |
-| F23 | Multiplayer | Battle Royale: 2D-Karte, Songs einsammeln, daraus Quiz, Bestenliste, kein Ausscheiden (PO-Roadmap Phase 3) | Could | erledigt | Looting mit 16 Sektoren, 15–300 Sekunden und 1–20 Inventarplätzen. Pro Fund eine Runde, begrenzt auf unterschiedliche Videos je Spiel. Die Auflösung nennt alle Sammler. |
+| F23 | Multiplayer | Battle Royale: 2D-Karte, Songs einsammeln, daraus Quiz, Bestenliste, kein Ausscheiden (PO-Roadmap Phase 3) | Could | erledigt | Looting mit Medien- und Anime-Songfiltern, 16 Sektoren, 15–300 Sekunden und 1–20 Inventarplätzen. Pro Fund eine Runde, begrenzt auf unterschiedliche Videos je Spiel. Die Auflösung nennt alle Sammler. |
 | F24 | Multiplayer | Items (Power-ups, Sabotage, Karten-, Meme-Items) wirken nur auf Match-Punkte. Item-Karten als Holo-Card darstellen ([React Bits Holo Card](https://reactbits.dev/components/holo-card)) | Could | offen | – |

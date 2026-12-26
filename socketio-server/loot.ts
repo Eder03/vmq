@@ -26,7 +26,7 @@ export function createLoot(
   settings: LootSettings = { seconds: 90, capacity: 3 },
 ): Hunt {
   if (!validSettings(settings)) throw Error('Invalid settings');
-  const titles = [...new Set(games.map((g) => g.game))];
+  const titles = [...new Set(games.map((g) => g._id ?? g.game))];
   if (!titles.length) throw Error('Empty loot catalog');
   let nextId = 0;
   const zones = Array.from({ length: 16 }, () => {
@@ -165,7 +165,7 @@ export function pool(s: Hunt, games: Game[], clients: Pick<Player, 'id' | 'usern
 
   const rounds: Omit<SelectedSong, 'video'>[] = [];
   for (const [title, collectors] of byTitle) {
-    const matches = games.filter(g => g.game === title);
+    const matches = games.filter(g => (g._id ?? g.game) === title);
     const videos = new Map(matches.flatMap(g => g.songs).filter(song => song.link).map(song => [song.link, song]));
     for (const currentSong of shuffle([...videos.values()]).slice(0, collectors.length)) {
       rounds.push({ currentGame: matches[0], currentSong, collectors });

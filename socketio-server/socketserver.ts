@@ -1,3 +1,4 @@
+import {defaults,validMix,eligible,plan,shortage,type Mix} from './media.ts';
 import { act, createLoot, pool, tick, validSettings, view, type LootSettings } from './loot.ts';
 import axios from 'axios';
 
@@ -24,8 +25,9 @@ type Room = {
   maxRounds: number;
   clients: Client[];
   isStarted: boolean;
-  playedGames: string[];
-  lootRounds?: ReturnType<typeof pool>;
+  mix: Mix;
+  catalog: Game[];
+  playlist?: ReturnType<typeof pool>;
   loot?: LootSettings;
   hunt?: ReturnType<typeof createLoot>;
   generation: number;
@@ -49,7 +51,18 @@ const io = new Server(httpServer, {
 });
 
 const rooms: Record<string, Room> = {};
-let musicData: Game[] = [];
+let cached: Promise<Game[]> | undefined;
+function loadCatalog(){
+  cached ??= axios.get<Game[]>(API_URL+'/getAll',{timeout:30000}).then(({data})=>{
+    const games=data.filter(g=>g._id && g.game && g.songs?.length);
+    if(!games.length)throw Error('Empty catalog');
+    return games;
+  }).catch(error=>{cached=undefined;throw error;});
+  return cached;
+}
+function options(room:Room){
+  return room.catalog.map(({_id,game,mediaType,aliases,releaseYear})=>({_id,game,mediaType,aliases,releaseYear}));
+}
 let clients: Client[] = [];
 const countdownDuration = 20;
 const pauseDuration = 7;
@@ -63,23 +76,13 @@ httpServer.listen(port, () => {
   console.log('listening on ' + port);
 });
 
-function classicSong(room: Room) {
-  const available = musicData.filter(g => !room.playedGames.includes(g.game));
-  if (!available.length) room.playedGames = [];
-  const choices = available.length ? available : musicData;
-  const currentGame = choices[Math.floor(Math.random() * choices.length)];
-  room.playedGames.push(currentGame.game);
-  const currentSong = currentGame.songs[Math.floor(Math.random() * currentGame.songs.length)];
-  return { currentGame, currentSong };
-}
-
 async function sendSelectedSong(roomName: string) {
   try {
     const room = rooms[roomName];
     if (!room) return;
 
     const generation = room.generation;
-    const selection = room.loot ? room.lootRounds?.[room.currentRound ?? 0] : classicSong(room);
+    const selection = room.playlist?.[room.currentRound ?? 0];
     if (!selection) return;
     const videoDuration = await getVideoDuration(selection.currentSong.link);
     if (rooms[roomName] !== room || generation !== room.generation) return;
@@ -89,7 +92,7 @@ async function sendSelectedSong(roomName: string) {
       ...selection,
       video: `https://www.youtube.com/embed/${selection.currentSong.link}?start=${startTime}&autoplay=1&enablejsapi=1`,
     };
-    room.round = newRound(selection.currentGame.game);
+    room.round = newRound(selection.currentGame._id!);
     io.to(roomName).emit('gameStarted', publicSong(room.currentSongData), room.maxRounds);
     startWhenReady(roomName);
   } catch (error) {
@@ -202,7 +205,7 @@ function broadcastLobbyList() {
         name: r.roomName,
         playerCount: r.clients.length,
         hasPassword: !!r.password,
-        loot: r.loot, isStarted: r.isStarted
+        mix: r.mix, loot: r.loot, isStarted: r.isStarted
     }));
     io.emit('lobbyList', lobbyList);
 }
@@ -234,7 +237,7 @@ socket.on('getLobbies', () => {
       name: r.roomName,
       playerCount: r.clients.length,
       hasPassword: !!r.password,
-      loot: r.loot, isStarted: r.isStarted
+      mix: r.mix, loot: r.loot, isStarted: r.isStarted
     }));
     socket.emit('lobbyList', lobbyList);
   });
@@ -242,7 +245,7 @@ socket.on('getLobbies', () => {
   // 2. Lobby erstellen
   // 2. Lobby erstellen
 // Im Server: socket.on('createLobby', ...)
-socket.on('createLobby', (data: unknown) => {
+socket.on('createLobby', async (data: unknown) => {
     // Ungültige Payload darf den Server nicht abstürzen lassen
     if (!data || typeof data !== 'object') return socket.emit('error_message', 'Ungültiger Lobby-Name');
     const fields = data as Record<string, unknown>;
@@ -253,6 +256,16 @@ socket.on('createLobby', (data: unknown) => {
     const name = validateName(username);
     if (!name) return socket.emit('error_message', 'Ungültiger Benutzername');
     
+    const mix=fields.mix===undefined?defaults:fields.mix;
+    const total=fields.loot?1:Number(rounds??20);
+    if(!validMix(mix,total,!!fields.loot))return socket.emit('mixError');
+    let catalog: Game[];
+    try {
+      catalog=eligible(await loadCatalog(),mix);
+    } catch {return socket.emit('mixError');}
+    if(!socket.connected || socket.roomName)return;
+    const missing=shortage(catalog,mix,total,!!fields.loot);
+    if(missing)return socket.emit('mixError',missing);
     // 1. Check ob Name existiert (Case-Insensitive)
     const roomExists = Object.keys(rooms).some(name => name.toLowerCase() === roomName.toLowerCase());
     
@@ -265,10 +278,10 @@ socket.on('createLobby', (data: unknown) => {
         roomName: roomName,
         hostId: socket.id,
         password: password || null,
-        maxRounds: parseInt(rounds as string) || 20, // parseInt coerces non-strings
+        maxRounds: total, mix, catalog,
         clients: [], 
         isStarted: false,
-        playedGames: [],
+
         currentRound: 0,
         generation: 0, loot: fields.loot
     };
@@ -297,6 +310,7 @@ socket.on('createLobby', (data: unknown) => {
     io.to(roomName).emit('updateClients', rooms[roomName].clients);
     
     // 7. Bestätigung an den Client zum Umschalten
+    socket.emit('titleOptions',options(rooms[roomName]));
     socket.emit('lobbyCreated', { roomName });
     
     // 8. Globale Liste für alle anderen aktualisieren
@@ -326,6 +340,7 @@ socket.on('createLobby', (data: unknown) => {
         skin: skin || "https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins/1.gif" 
     };
 
+    socket.emit('titleOptions',options(room));
     room.clients.push(newPlayer);
     if (!clients.find(c => c.id === socket.id)) clients.push(newPlayer);
 
@@ -408,26 +423,22 @@ socket.on('createLobby', (data: unknown) => {
     const generation = ++room.generation;
     room.isStarted = true;
     room.currentRound = 0;
-    room.playedGames = [];
+
     room.currentSongData = undefined;
     broadcastLobbyList();
     try {
-      if (!musicData.length) {
-        const res = await axios.get<Game[]>(API_URL + '/getAll', {timeout: 30000});
-        musicData = res.data.filter(g => g.game && g.songs?.length);
+      if (!room.loot) {
+        room.playlist=plan(room.catalog,room.mix,room.maxRounds);
+        return void sendSelectedSong(room.roomName);
       }
-      if (rooms[room.roomName] !== room || room.generation !== generation) return;
-      if (!musicData.length) throw Error('Empty catalog');
-      room.lootRounds = undefined;
-      if (!room.loot) return void sendSelectedSong(room.roomName);
 
-      const hunt = createLoot(room.clients.map(c=>c.id), musicData, room.loot);
+      const hunt = createLoot(room.clients.map(c=>c.id), room.catalog, room.loot);
       room.hunt = hunt;
       room.timer = setInterval(() => {
         if (Date.now() >= hunt.ends || [...hunt.players.values()].every(p=>p.ready)) {
           clearInterval(room.timer);
-          room.lootRounds = pool(hunt, musicData, room.clients);
-          room.maxRounds = room.lootRounds.length;
+          room.playlist = pool(hunt, room.catalog, room.clients);
+          room.maxRounds = room.playlist.length;
           room.hunt = undefined;
           if (!room.maxRounds) {
             room.isStarted = false;
@@ -458,7 +469,7 @@ socket.on('createLobby', (data: unknown) => {
       const guess = payload && typeof payload === 'object' && 'guess' in payload ? payload.guess : undefined;
       const room = roomOf(socket);
       const client = room && room.clients.find(c => c.id === socket.id);
-      if (!client || !room.round) return;
+      if (!client || !room.round || !room.catalog.some(g=>g._id===guess)) return;
       // Punkte bucht erst settleRound bei Timer-Ende
       if (!applyGuess(room.round, socket.id, guess as string).accepted) return; // applyGuess coerces with String()
       io.to(room.roomName).emit('guessStatus', { username: client.username });

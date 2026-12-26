@@ -6,24 +6,37 @@ import Multiplayer from './Multiplayer';
 
 vi.mock('axios', () => ({ default: { get: async () => ({ data: [] }) } }));
 vi.mock('socket.io-client', () => ({
-  io: () => ({
-    id: 'one',
-    on(event: string, handler: (data?: unknown) => void) {
-      if (event === 'connect') handler();
-      if (event === 'updateClients') handler([{ id: 'one', username: 'Jules', skin: '/skins/1.png', points: 2 }]);
-    },
-    emit: vi.fn(),
-    disconnect: vi.fn(),
-  }),
+  io: () => {
+    let created: (() => void) | undefined;
+    return {
+      id: 'one',
+      on(event: string, handler: (data?: unknown) => void) {
+        if (event === 'lobbyCreated') created = handler;
+        if (event === 'connect') handler();
+        if (event === 'updateClients')
+          handler([{ id: 'one', username: 'Jules', skin: '/skins/1.png', points: 2 }]);
+      },
+      emit(event: string) {
+        if (event === 'createLobby') created?.();
+      },
+      disconnect: vi.fn(),
+    };
+  },
 }));
 
 Element.prototype.scrollTo ??= vi.fn();
 
 it('shows the SIGNALIS inventory only inside the room and keeps the match controls', async () => {
   const user = userEvent.setup();
-  render(<MemoryRouter><Routes><Route element={<Outlet context="signalis" />}>
-    <Route index element={<Multiplayer />} />
-  </Route></Routes></MemoryRouter>);
+  render(
+    <MemoryRouter>
+      <Routes>
+        <Route element={<Outlet context="signalis" />}>
+          <Route index element={<Multiplayer />} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
   await user.type(screen.getByLabelText('Username'), 'Jules');
   await user.click(screen.getByRole('button', { name: 'Confirm' }));
   expect(screen.queryByText('Status')).not.toBeInTheDocument();

@@ -6,7 +6,7 @@ vi.mock('axios', () => ({ default: { get: () => Promise.resolve({ data: [] }) } 
 
 it('keeps the decorative records exclusive to the song page', async () => {
   const view = render(<AddFlow mode="song" />);
-  expect(await screen.findByRole('heading', { name: 'Add a song to a game' })).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Add a song' })).toBeVisible();
   expect(view.container.querySelectorAll('[aria-hidden="true"] img')).toHaveLength(2);
   view.rerender(<AddFlow mode="game" />);
   expect(view.container.querySelectorAll('[aria-hidden="true"] img')).toHaveLength(0);

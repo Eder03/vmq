@@ -12,6 +12,11 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-26 – Codex – dev-eder
+- Atlas-Migration abgeschlossen und 473 Spiele geprüft. Die Erweiterung wurde anschließend ausschließlich mit lokalen Testdaten entwickelt.
+- Titel, Songs und Aliase für Spiele, Anime, Filme und Serien. Bearbeiten, Raten und Looting verwenden Titel-IDs. Klassische Lobbys unterstützen feste Mengen oder Zufall je Titel sowie optionale Anime-Untergruppen. Looting filtert vor dem Verteilen, Einzelspieler bleibt bei Spielen.
+- 81 Unit-Tests, Build, Lint und Typprüfungen bestanden. Lokale Browser- und Socket-Tests mit Testvideos für gleichnamige Werke, Filter, Quoten und Formulare. Frontend, REST-API und Game-Server gemeinsam ausrollen und offene Tabs neu laden. Keine Änderung der Freigabelogik.
+
+## 2026-12-26 – Codex – dev-eder
 - Migration für `VMQ.Music.mediaType` und Standardwert `game` für neue Spiele vorbereitet. Lokaler MongoDB-Test mit BSON-Sicherung und Wiederholung erfolgreich. Live-Migration wegen fehlender ATLAS_URI offen.
 - Vorgaben für die spätere Erweiterung. Zufall gleichverteilt über passende Titel, Medienzusatz nur bei exakt gleichen Namen, intern IDs und Aliase. Anime-Filme zählen als Anime, Staffeln bleiben zusammen. Katalog beim Serverstart wie bisher zwischenspeichern, Freigaben unverändert lassen.
 

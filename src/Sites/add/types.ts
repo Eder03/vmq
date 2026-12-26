@@ -1,12 +1,31 @@
+import type { Title } from '../../lib/titles';
+import { splitList } from './youtube';
+export type Details = { artists: string; songType: string; season: string; number: string };
+export const initialDetails: Details = { artists: '', songType: 'opening', season: '', number: '' };
+export function songInfo(v: Details, anime: boolean) {
+  return {
+    artists: splitList(v.artists),
+    ...(anime && { songType: v.songType, season: Number(v.season) || null, number: Number(v.number) || null }),
+  };
+}
+export function titleInfo(v: GameInfo) {
+  return { ...v, aliases: splitList(v.aliases), releaseYear: Number(v.releaseYear) || null };
+}
 // Shapes returned by GET /getAll.
 export interface ApiSong {
+  artists?: string[];
+  songType?: string;
+  season?: number | null;
+  number?: number | null;
   name?: string;
   link?: string;
   composers?: string | string[];
   songapproved?: boolean;
 }
 
-export interface MusicGame {
+export interface MusicGame extends Title {
+  studio?: string;
+  director?: string;
   game: string;
   series?: string;
   publisher?: string;
@@ -17,6 +36,11 @@ export interface MusicGame {
 }
 
 export interface GameInfo {
+  mediaType: string;
+  aliases: string;
+  releaseYear: string;
+  studio: string;
+  director: string;
   game: string;
   series: string;
   publisher: string;
@@ -25,16 +49,33 @@ export interface GameInfo {
   genres: string[];
 }
 
-export interface SongRow {
+export interface SongRow extends Details {
   name: string;
   link: string;
   composers: string;
   approved: boolean;
 }
 
-export const emptyGame: GameInfo = { game: '', series: '', publisher: '', developer: '', platforms: [], genres: [] };
+export const emptyGame: GameInfo = {
+  mediaType: 'game',
+  aliases: '',
+  releaseYear: '',
+  studio: '',
+  director: '',
+  game: '',
+  series: '',
+  publisher: '',
+  developer: '',
+  platforms: [],
+  genres: [],
+};
 
 export const toGameInfo = (g: MusicGame): GameInfo => ({
+  mediaType: g.mediaType ?? 'game',
+  aliases: g.aliases?.join(', ') ?? '',
+  releaseYear: String(g.releaseYear ?? ''),
+  studio: g.studio ?? '',
+  director: g.director ?? '',
   game: g.game,
   series: g.series ?? '',
   publisher: g.publisher ?? '',
@@ -44,6 +85,10 @@ export const toGameInfo = (g: MusicGame): GameInfo => ({
 });
 
 export const toSongRow = (s: ApiSong): SongRow => ({
+  artists: s.artists?.join(', ') ?? '',
+  songType: s.songType ?? 'opening',
+  season: String(s.season ?? ''),
+  number: String(s.number ?? ''),
   name: s.name ?? '',
   link: s.link ?? '',
   composers: Array.isArray(s.composers) ? s.composers.join(', ') : (s.composers ?? ''),

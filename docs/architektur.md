@@ -28,17 +28,21 @@ Die URLs von API und Game-Server sind im Frontend hardcodiert.
 
 ## Datenmodell (Ist)
 
-Migration für den reinen Spielebestand vor Einführung weiterer Medientypen in `server/` mit `node migrateGames.ts` prüfen. Nach dem Backend-Update mit `node migrateGames.ts --apply` ausführen. Die BSON-Sicherung der betroffenen Dokumente im Arbeitsverzeichnis geschützt aufbewahren. Anschließend den Prüflauf wiederholen.
+In `VMQ.Music` steht ein Dokument pro Titel. Alle 473 ursprünglichen Spiele wurden mit `mediaType: game` markiert. Fehlende Typen gelten beim Lesen weiterhin als Spiele. Das frühere Migrationsskript ist nur für reine Spielebestände gedacht.
 
-Eine Collection `Music`, ein Dokument pro Spiel. Die Songs stecken als Array im Spiel-Dokument. Freigegeben wird pro Spiel (`approved`) und pro Song (`songapproved`).
+`GET /getGames` liefert die Titelsuche mit IDs, Namen, Alternativtiteln, Jahren und Medientypen. `GET /titles/:id` lädt erst nach der Auswahl das vollständige Dokument. Der Einzelspieler nutzt `GET /getAll?mediaType=game`. Beim Schreiben erwarten `/update`, `/editGameInfo` und `/editSong` die Titel-ID als `id`. Songänderungen verwenden zusätzlich `oldLink`. Frontend, REST-API und Socket-Server gemeinsam aktualisieren.
 
 ```mermaid
 erDiagram
   MUSIC ||--o{ SONG : "songs[] (eingebettet)"
   MUSIC {
     ObjectId _id PK
-    string mediaType "game für bestehende und neu angelegte Spiele"
-    string game "Spielname, dient als Schlüssel in /update und /editSong"
+    string mediaType "game, anime, movie oder series"
+    string game "Anzeigename"
+    array aliases
+    int releaseYear
+    string studio
+    string director
     string series
     array platforms "string[]"
     array genres "string[]"
@@ -50,13 +54,17 @@ erDiagram
     string name
     string link "YouTube-ID"
     array composers "string[] oder string"
+    array artists
+    string songType "Anime: opening, ending, ost oder insert"
+    int season
+    int number
     boolean songapproved
   }
 ```
 
 Stolpersteine:
-- Die Routen identifizieren ein Spiel über `game` (den Namen), nicht über `_id`. Eine Umbenennung über `/editGameInfo` ändert also den Schlüssel.
-- `composers` ist mal ein Array, mal ein String. `AddSong_updated.tsx` fängt beides ab.
+- Gleichnamige Titel werden anhand ihrer ID unterschieden. Aliase helfen bei der Suche.
+- `composers` ist mal ein Array, mal ein String. `src/Sites/add/types.ts` fängt beides ab.
 - `/approveGame` gibt **alle** ungeprüften Spiele frei, `/del` löscht **alle** ungeprüften. Keine dieser Routen braucht einen Login (Leitplanke d).
 
 ## Datenmodell (Ziel 2.0)
@@ -130,6 +138,8 @@ erDiagram
 
 ## Multiplayer-Ablauf (Ist, seit F08)
 
+`mix.types` enthält die Medientypen (Standard nur game). `mix.anime` enthält die Songgruppen opening, ending und ost einschließlich insert. Ohne `counts` hat jeder passende Titel mit verbleibenden Songs die gleiche Chance. Bei fester Verteilung ergeben die positiven Ganzzahlen in `counts` die Rundenzahl und optional die in `animeCounts` die Anime-Runden. Looting nutzt nur Filter und speichert Titel-IDs im Inventar.
+
 Server-Konstanten in `socketserver.ts`: 20 s pro Runde, 7 s Pause, Standard 20 Runden. Die Spielregeln (Tipp prüfen, Punkte, Auflösung, Sieger) liegen als reine Funktionen in `socketio-server/game.ts` und sind mit `npm test` (`node --test`) abgedeckt. Der Server ist die einzige Wahrheit (Leitplanken a und b).
 
 ```mermaid
@@ -139,13 +149,16 @@ sequenceDiagram
   participant GS as Game-Server
   participant API as REST API
 
-  H->>GS: createLobby (optional loot mit seconds und capacity)
-  GS-->>P: lobbyList mit loot und isStarted
+  H->>GS: createLobby (mix, rounds, optional loot mit seconds und capacity)
+  GS->>API: GET /getAll (einmal je Prozess, dann im Speicher)
+  GS->>GS: Medientypen und Anime-Songtypen filtern, Mengen prüfen
+  GS-->>H: mixError bei fehlender Kapazität oder titleOptions bei Erfolg
+  GS-->>P: lobbyList mit mix, loot und isStarted
   GS-->>H: lobbyCreated, updateClients
   P->>GS: joinLobby {roomName, password, username, skin}
+  GS-->>P: titleOptions mit IDs, Titeln, Typen und Aliasen
   GS-->>P: updateClients (an den Raum)
   H->>GS: resetGameAndPoints, startGameAndHideButton, startGame (nur Host)
-  GS->>API: GET /getAll (einmal, dann im Speicher)
   opt Looting
     GS->>GS: 16 Sektoren mit je 2–7 Noten und 0–3 Kisten erzeugen
     loop bis zum Zeitlimit oder alle bereit
@@ -164,10 +177,10 @@ sequenceDiagram
   loop pro Runde (maxRounds)
     GS-->>P: gameStarted({video}, maxRounds) Video-URL und Rundenzahl
     GS-->>P: startTimer, updateTimer jede Sekunde
-    P->>GS: userGuess {guess} (bis Timer-Ende änderbar)
+    P->>GS: userGuess {guess als Titel-ID} (bis Timer-Ende änderbar)
     GS->>GS: applyGuess: letzten Tipp speichern, bei Timer-Ende werten
     GS-->>P: guessStatus {username} (kein Tipp-Text)
-    GS-->>P: timerFinished(roundResult) Lösung, alle Tipps, richtig/falsch, bei Looting auch collectors
+    GS-->>P: timerFinished(roundResult) Titel-ID, Lösung, alle Tipps, richtig/falsch, bei Looting auch collectors
     GS-->>P: updatePoints(room.clients)
     GS-->>P: nach 7 s nextSongLoading
   end

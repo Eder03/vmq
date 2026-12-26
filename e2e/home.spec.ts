@@ -111,7 +111,7 @@ test('SIGNALIS keeps both modes accessible and removes its effects on theme chan
   await page.mouse.move(0, 0);
   await expect(page.locator('header a img')).toHaveAttribute('src', '/themes/signalis/mark.png');
   await expect(page.getByRole('img', { name: 'VMQ' })).toHaveAttribute('src', '/logo.webp');
-  const controls = [settings, page.getByRole('link', { name: 'Add game' }), page.getByRole('link', { name: 'Add song' })];
+  const controls = [settings, page.getByRole('link', { name: 'Add title' }), page.getByRole('link', { name: 'Add song' })];
   const stations = ['145.500', '121.000', '174.800'];
   for (const [i, control] of controls.entries()) {
     await control.hover();

@@ -18,7 +18,7 @@ import { Card } from '../../components/ui/card';
 import type { Client } from './ranking';
 import './loot.css';
 
-type Props = { state: LootView; clients: Client[]; myId?: string; send: (action: unknown) => void };
+type Props = { labels:Map<string,string>; state: LootView; clients: Client[]; myId?: string; send: (action: unknown) => void };
 const label = (i: number) => 'ABCD'[Math.floor(i / 4)] + ((i % 4) + 1);
 const position = ({ x, y }: { x: number; y: number }) => ({ left: x + '%', top: y + '%' });
 const exits = [
@@ -28,7 +28,7 @@ const exits = [
   { x: 100, y: 50, offset: 1, Icon: ArrowRight },
 ];
 
-export default function LootBoard({ state, clients, myId, send }: Props) {
+export default function LootBoard({ labels,state, clients, myId, send }: Props) {
   const { t } = useT();
   const { zone, seconds, players, bag, items, ready, capacity } = state;
   const [selected, select] = useState<number>();
@@ -161,7 +161,7 @@ export default function LootBoard({ state, clients, myId, send }: Props) {
                 key={i.id}
                 style={position(i)}
                 disabled={ready}
-                aria-label={i.crate ? t('loot.crate') : i.titles[0]}
+                aria-label={i.crate ? t('loot.crate') : labels.get(i.titles[0])}
                 data-side={i.x < 30 ? 'left' : i.x > 70 ? 'right' : 'center'}
                 className="loot-item"
                 data-crate={i.crate}
@@ -174,7 +174,7 @@ export default function LootBoard({ state, clients, myId, send }: Props) {
                 }}
               >
                 {i.crate ? <Database /> : <Music2 />}
-                {!i.crate && <span>{i.titles[0]}</span>}
+                {!i.crate && <span>{labels.get(i.titles[0])}</span>}
               </button>
             ))}
             {players
@@ -207,7 +207,7 @@ export default function LootBoard({ state, clients, myId, send }: Props) {
                       onClick={() => send({ type: 'take', id: current.id, title })}
                     >
                       <Music2 />
-                      {current.crate ? title : t('loot.take')}
+                      {current.crate ? labels.get(title) : t('loot.take')}
                     </Button>
                   ))
                 : t('loot.move')}
@@ -226,12 +226,12 @@ export default function LootBoard({ state, clients, myId, send }: Props) {
           {bag.map((title) => (
             <li key={title}>
               <Disc3 size={18} />
-              <span>{title}</span>
+              <span>{labels.get(title)}</span>
               <Button
                 size="icon"
                 variant="ghost"
                 disabled={ready}
-                aria-label={t('loot.drop') + ' ' + title}
+                aria-label={t('loot.drop') + ' ' + labels.get(title)}
                 onClick={() => send({ type: 'drop', title })}
               >
                 <X />

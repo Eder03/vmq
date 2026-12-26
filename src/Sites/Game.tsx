@@ -1,6 +1,7 @@
+import {choices,type Title} from '../lib/titles';
 import { THEMES } from '../themes';
 import type { Accent } from '../lib/accent';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMemo, useCallback, useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import axios from 'axios';
 import { API_URL } from '../config';
@@ -11,7 +12,7 @@ import PlayArea from '../components/PlayArea';
 import PlayerCard from '../components/PlayerCard';
 import type { Result } from '../components/RoundResult';
 
-interface MusicEntry { game: string; series: string; songs: { name: string; link: string }[] }
+interface MusicEntry extends Title { game: string; series: string; songs: { name: string; link: string }[] }
 interface Round { entry: MusicEntry; song: string; video: string }
 
 const ROUND_S = 20;
@@ -27,7 +28,7 @@ export default function Game() {
   const { t } = useT();
   const accent = useOutletContext<Accent>();
   const [data, setData] = useState<MusicEntry[]>([]);
-  const [options, setOptions] = useState<string[]>([]);
+  const options=useMemo(()=>choices(data,t),[data,t]);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
   const [remaining, setRemaining] = useState(0);
@@ -50,8 +51,7 @@ export default function Game() {
 
   useEffect(() => {
     let alive = true;
-    axios.get<MusicEntry[]>(`${API_URL}/getAll`).then((res) => { if (alive && res.data.length) { setData(res.data); start(res.data); } else if (alive) setFailed(true); }).catch(() => alive && setFailed(true));
-    axios.get<{ game: string }[]>(`${API_URL}/getGames`).then((res) => alive && setOptions(res.data.map((g) => g.game))).catch(() => alive && setFailed(true));
+    axios.get<MusicEntry[]>(`${API_URL}/getAll?mediaType=game`).then((res) => { if (alive && res.data.length) { setData(res.data); start(res.data); } else if (alive) setFailed(true); }).catch(() => alive && setFailed(true));
     return () => { alive = false; };
   }, [start]);
 
@@ -62,7 +62,7 @@ export default function Game() {
     let pause: ReturnType<typeof setTimeout>;
     const end = setTimeout(() => {
       clearInterval(tick);
-      const correct = guess.current === round.entry.game;
+      const correct = guess.current === round.entry._id;
       setRemaining(0);
       setLocked(true);
       setPoints((p) => p + (correct ? 1 : 0));

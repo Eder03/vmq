@@ -112,3 +112,23 @@ test('Looting hides labels until hover and uses the configured inventory', async
   await expect(page.getByText('Final result')).toBeVisible({ timeout: 12000 });
   await page.close();
 });
+
+test('media distribution validates both totals and hides quotas for looting',async({browser})=>{
+ const page=await enter(browser,'Planner');
+ const create=page.getByRole('button',{name:'Create & join'});
+ await expect(page.getByLabel('Game',{exact:true})).toBeChecked();
+ await page.getByLabel('Anime',{exact:true}).check();
+ await page.getByLabel('Distribution').first().selectOption('fixed');
+ await page.getByLabel('Anime rounds').fill('5');
+ await expect(create).toBeDisabled();
+ await page.getByLabel('Game rounds').fill('15');
+ await page.getByLabel('Distribution').last().selectOption('fixed');
+ await page.getByLabel('Opening rounds').fill('4');
+ await expect(create).toBeDisabled();
+ await page.getByLabel('Opening rounds').fill('3');
+ await expect(create).toBeEnabled();
+ await page.getByLabel('Game mode').selectOption('loot');
+ await expect(page.getByLabel('Distribution')).toHaveCount(0);
+ await expect(page.getByLabel('Opening',{exact:true})).toBeChecked();
+ await page.close();
+});

@@ -5,26 +5,36 @@ const API = 'http://localhost:5055';
 
 test('add game writes an unapproved game to the test DB', async ({ page, request }) => {
   await page.goto('/addgame');
+  await page.getByRole('button', { name: 'Game', exact: true }).click();
   await page.getByPlaceholder('Game e.g. Mario Kart 8').fill('E2E Test Game');
   await page.getByPlaceholder('Gameseries e.g. Mario Kart').fill('E2E Series');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByPlaceholder('Songname e.g. Main Theme').fill('E2E Theme');
-  await page.getByPlaceholder('YouTube URL e.g. https://youtu.be/UC_U0l2E-Rs').fill('https://youtu.be/dQw4w9WgXcQ');
+  await page
+    .getByPlaceholder('YouTube URL e.g. https://youtu.be/UC_U0l2E-Rs')
+    .fill('https://youtu.be/dQw4w9WgXcQ');
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page.getByText('Song successfully added!')).toBeVisible();
 
   const games = await (await request.get(`${API}/getAll`)).json();
   const added = games.find((g: { game: string }) => g.game === 'E2E Test Game');
-  expect(added).toMatchObject({ series: 'E2E Series', approved: false, songs: [{ name: 'E2E Theme', link: 'dQw4w9WgXcQ' }] });
+  expect(added).toMatchObject({
+    series: 'E2E Series',
+    approved: false,
+    songs: [{ name: 'E2E Theme', link: 'dQw4w9WgXcQ' }],
+  });
 });
 
 test('add song appends a song to an existing game', async ({ page, request }) => {
   const game = readCache()[0].game;
   await page.goto('/addsong');
+  await page.getByRole('button', { name: 'Game', exact: true }).click();
   await page.getByRole('combobox').fill(game);
   await page.getByRole('option', { name: game, exact: true }).first().click();
   await page.getByPlaceholder('Songname e.g. Main Theme').fill('E2E Added Song');
-  await page.getByPlaceholder('YouTube URL e.g. https://youtu.be/UC_U0l2E-Rs').fill('https://youtu.be/dQw4w9WgXcQ');
+  await page
+    .getByPlaceholder('YouTube URL e.g. https://youtu.be/UC_U0l2E-Rs')
+    .fill('https://youtu.be/dQw4w9WgXcQ');
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect(page.getByText('Song successfully added!')).toBeVisible();
 
@@ -36,9 +46,10 @@ test('add song appends a song to an existing game', async ({ page, request }) =>
 test('KH2 keeps selected platforms and genres highlighted after the pointer leaves', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('accent', 'kh2'));
   await page.goto('/addgame');
+  await page.getByRole('button', { name: 'Game', exact: true }).click();
   for (const name of ['Platforms', 'Genres']) {
     const chip = page.getByRole('group', { name }).getByRole('button').first();
-    const background = () => chip.evaluate(el => getComputedStyle(el).backgroundImage);
+    const background = () => chip.evaluate((el) => getComputedStyle(el).backgroundImage);
     const initial = await background();
     await chip.click();
     await page.mouse.move(0, 0);
@@ -54,9 +65,12 @@ test('KH2 keeps selected platforms and genres highlighted after the pointer leav
 test('KH2 keeps platform and genre toggles silent while other buttons play', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('accent', 'kh2'));
   await page.goto('/addgame');
+  await page.getByRole('button', { name: 'Game', exact: true }).click();
   const audio = page.locator('audio[src="/themes/kh2/kh_select_cut.mp3"]');
-  await audio.evaluate(el => {
-    (el as HTMLAudioElement).play = async () => { el.setAttribute('data-played', 'yes'); };
+  await audio.evaluate((el) => {
+    (el as HTMLAudioElement).play = async () => {
+      el.setAttribute('data-played', 'yes');
+    };
   });
   for (const name of ['Platforms', 'Genres']) {
     const chip = page.getByRole('group', { name }).getByRole('button').first();
@@ -66,4 +80,26 @@ test('KH2 keeps platform and genre toggles silent while other buttons play', asy
   expect(await audio.getAttribute('data-played')).toBeNull();
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(audio).toHaveAttribute('data-played', 'yes');
+});
+
+test('anime creation and alias search preserve opening metadata', async ({ page, request }) => {
+  await page.goto('/addgame');
+  await page.getByRole('button', { name: 'Anime', exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).fill('Test Anime');
+  await page.getByLabel('Alternative titles').fill('Hidden Alias');
+  await expect(page.getByText('Platforms', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Season').fill('2');
+  await page.getByLabel('Songname').fill('Theme');
+  await page.getByLabel('YouTube URL').fill('https://youtu.be/fakeAnime01');
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText('Song successfully added!')).toBeVisible();
+  await page.getByRole('combobox').fill('Hidden Alias');
+  await page.getByRole('option', { name: 'Test Anime', exact: true }).click();
+  await expect(page.getByText('Theme', { exact: false }).first()).toBeVisible();
+  const titles = await (await request.get(API + '/getGames')).json();
+  const title = titles.find((g: { game: string }) => g.game === 'Test Anime');
+  expect(title).not.toHaveProperty('songs');
+  const detail = await (await request.get(API + '/titles/' + title._id)).json();
+  expect(detail).toMatchObject({ mediaType: 'anime', songs: [{ songType: 'opening', season: 2 }] });
 });

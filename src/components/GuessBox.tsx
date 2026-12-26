@@ -1,3 +1,4 @@
+import type { Choice } from '../lib/titles';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Command } from 'cmdk';
 import Fuse from 'fuse.js';
@@ -6,7 +7,7 @@ import { useT } from '../i18n';
 import { cn } from '../lib/utils';
 
 interface Props {
-  options: string[];
+  options: string[] | Choice[];
   onSubmit: (value: string) => void;
   /** Set by the parent after a submit; reset it for the next round. */
   locked?: boolean;
@@ -29,13 +30,13 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
     setWasLocked(locked);
     if (!locked) { setQuery(''); setPicked(''); }
   }
-  const fuse = useMemo(() => new Fuse(options, { threshold: 0.4, ignoreLocation: true }), [options]);
+  const fuse = useMemo(() => new Fuse(options.map(o=>typeof o==='string'?{id:o,label:o}:o), { keys:['label','aliases'], threshold: 0.4, ignoreLocation: true }), [options]);
   const matches = query.trim() ? fuse.search(query, { limit: 8 }).map((r) => r.item) : [];
 
-  const submit = (value: string) => {
+  const submit = ({label:value,id}: Choice) => {
     setPicked(value);
     setQuery(value);
-    onSubmit(value);
+    onSubmit(id);
   };
 
   return (
@@ -66,12 +67,12 @@ export default function GuessBox({ options, onSubmit, locked = false, label, foc
           <Command.Empty className="px-4 py-3 text-ink-muted">{t('guess.empty')}</Command.Empty>
           {matches.map((game) => (
             <Command.Item
-              key={game}
-              value={game}
+              key={game.id}
+              value={game.id}
               onSelect={() => submit(game)}
               className="cursor-pointer rounded-sm px-4 py-3 data-[selected=true]:bg-accent/15 data-[selected=true]:text-ink"
             >
-              {game}
+              {game.label}
             </Command.Item>
           ))}
         </Command.List>
