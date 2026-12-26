@@ -28,6 +28,8 @@ Die URLs von API und Game-Server sind im Frontend hardcodiert.
 
 ## Datenmodell (Ist)
 
+Migration für den reinen Spielebestand vor Einführung weiterer Medientypen in `server/` mit `node migrateGames.ts` prüfen. Nach dem Backend-Update mit `node migrateGames.ts --apply` ausführen. Die BSON-Sicherung der betroffenen Dokumente im Arbeitsverzeichnis geschützt aufbewahren. Anschließend den Prüflauf wiederholen.
+
 Eine Collection `Music`, ein Dokument pro Spiel. Die Songs stecken als Array im Spiel-Dokument. Freigegeben wird pro Spiel (`approved`) und pro Song (`songapproved`).
 
 ```mermaid
@@ -35,6 +37,7 @@ erDiagram
   MUSIC ||--o{ SONG : "songs[] (eingebettet)"
   MUSIC {
     ObjectId _id PK
+    string mediaType "game für bestehende und neu angelegte Spiele"
     string game "Spielname, dient als Schlüssel in /update und /editSong"
     string series
     array platforms "string[]"

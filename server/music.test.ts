@@ -15,6 +15,7 @@ test('toMusicDoc copies the fields and always sets approved to false', () => {
     extra: 'dropped',
   };
   assert.deepEqual(toMusicDoc(body), {
+    mediaType: 'game',
     game: 'Chrono Trigger',
     series: 'Chrono',
     songs: [{ name: 'Corridors of Time', link: 'abc' }],
