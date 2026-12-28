@@ -107,9 +107,9 @@ function save(file, data) {
   fs.writeFileSync(file + '.tmp', JSON.stringify(data, null, 2) + '\n', { mode: 0o600 });
   fs.renameSync(file + '.tmp', file);
 }
-async function scan(music) {
+async function scan(documents) {
   const rows = [];
-  for await (const doc of music.find({}, { projection: { game: 1, mediaType: 1, songs: 1 } })) {
+  for await (const doc of documents) {
     if (!Array.isArray(doc.songs)) continue;
     doc.songs.forEach((s, index) => {
       if (!s || typeof s !== 'object') return;
@@ -171,7 +171,11 @@ async function check(music) {
     throw Error('Bericht existiert. Mit --resume fortsetzen oder für einen neuen Scan umbenennen.');
   const limit = Number(process.env.SEARCH_LIMIT || 50);
   if (!Number.isSafeInteger(limit) || limit < 0) throw Error('SEARCH_LIMIT muss eine ganze Zahl ab 0 sein');
-  const data = resume ? read() : await scan(music);
+  const data = resume
+    ? read()
+    : await scan(
+        music ? music.find({}, { projection: { game: 1, mediaType: 1, songs: 1 } }) : await apiCatalog(),
+      );
   if (!resume) {
     save(report, data);
     fs.writeFileSync(
@@ -197,21 +201,75 @@ async function check(music) {
   }
   console.log('Gespeichert in ' + report + '. Offene Suchen mit npm run check -- --resume fortsetzen.');
 }
+// Atlas standard seed list for this cluster only. Never redirect a different Atlas project.
+function standardUri(uri) {
+  if (!uri.startsWith('mongodb+srv://')) return null;
+  const url = new URL(uri);
+  if (url.host !== 'vmq.hjmbm.mongodb.net') return null;
+  const hosts = ['00', '01', '02'].map((n) => 'vmq-shard-00-' + n + '.hjmbm.mongodb.net:27017').join(',');
+  const options = url.searchParams;
+  for (const key of [...options.keys()]) {
+    if (['ssl', 'tls', 'srvmaxhosts', 'srvservicename'].includes(key.toLowerCase())) options.delete(key);
+  }
+  options.set('tls', 'true');
+  if (![...options.keys()].some((k) => k.toLowerCase() === 'authsource')) options.set('authSource', 'admin');
+  if (![...options.keys()].some((k) => k.toLowerCase() === 'replicaset'))
+    options.set('replicaSet', 'atlas-kc3hsf-shard-0');
+  const credentials = url.username ? url.username + ':' + url.password + '@' : '';
+  return 'mongodb://' + credentials + hosts + (url.pathname || '/') + '?' + options;
+}
+async function connect(uri, Client = MongoClient) {
+  async function open(address) {
+    const client = new Client(address, { serverSelectionTimeoutMS: 15000 });
+    try {
+      await client.connect();
+      return client;
+    } catch (error) {
+      await client.close();
+      throw error;
+    }
+  }
+  try {
+    return await open(uri);
+  } catch (error) {
+    if (!/^query(Srv|Txt)$/i.test(error.syscall || '') && !/^query(Srv|Txt) /i.test(error.message))
+      throw error;
+    const fallback = standardUri(uri);
+    if (!fallback) throw error;
+    console.warn('SRV/TXT-Abfrage fehlgeschlagen. Verbinde über die VMQ-Serverliste mit TLS …');
+    return open(fallback);
+  }
+}
+async function apiCatalog() {
+  if (database !== 'VMQ') throw Error('Der API-Scan ist auf VMQ beschränkt.');
+  console.log('Lese VMQ-Katalog über HTTPS …');
+  const response = await fetch('https://vmq.onrender.com/getAll', { signal: AbortSignal.timeout(120000) });
+  if (!response.ok) throw Error('VMQ-API HTTP ' + response.status);
+  const docs = await response.json();
+  if (!Array.isArray(docs) || !docs.length || docs.some((d) => !d?._id || !d.game))
+    throw Error('Ungültiger VMQ-Katalog');
+  return docs;
+}
 async function main(fn) {
   let client;
   try {
     const uri = process.env.ATLAS_URI || process.env.MONGODB_URI;
-    if (!uri || !(process.env.YOUTUBE_API_KEY || process.env.ytapi))
+    const withoutMongo =
+      fn === check && (process.argv.includes('--api') || process.argv.includes('--resume'));
+    if ((!withoutMongo && !uri) || !(process.env.YOUTUBE_API_KEY || process.env.ytapi))
       throw Error('ATLAS_URI und YOUTUBE_API_KEY in .env setzen.');
     if (!/^[A-Z]{2}$/.test(region)) throw Error('REGION muss ein zweistelliger Ländercode sein');
-    client = new MongoClient(uri, { serverSelectionTimeoutMS: 15000 });
+    if (withoutMongo) return await fn(null);
+    client = await connect(uri);
     await fn(client.db(database).collection('Music'));
   } catch (e) {
+    if (fn === check && !process.argv.includes('--api') && !fs.existsSync(report) && !client)
+      console.warn('Alternativer Scan ohne MongoDB-Verbindung: npm run check -- --api');
     console.error(String(e.message).replace(/mongodb(?:\+srv)?:\/\/\S+/gi, '[MongoDB]'));
     process.exitCode = 1;
   } finally {
     await client?.close();
   }
 }
-module.exports = { id, reason, inspect, suggest, scan, read, save, main };
+module.exports = { connect, standardUri, id, reason, inspect, suggest, scan, read, save, main };
 if (require.main === module) void main(check);

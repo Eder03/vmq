@@ -48,3 +48,43 @@ test('suggestions exclude the source and blocked videos', async () => {
     ['ccccccccccc'],
   );
 });
+const { connect, standardUri } = require('./Check_links.js');
+const srv = 'mongodb+srv://example:p%40ss@vmq.hjmbm.mongodb.net/VMQ?retryWrites=true&w=majority';
+test('VMQ standard URI preserves credentials and options, with TLS', () => {
+  const { MongoClient } = require('mongodb');
+  const client = new MongoClient(standardUri(srv));
+  assert.equal(client.options.hosts.length, 3);
+  assert.equal(client.options.tls, true);
+  assert.equal(client.options.credentials.source, 'admin');
+  assert.equal(client.options.credentials.password, 'p@ss');
+  assert.equal(client.options.dbName, 'VMQ');
+  assert.equal(client.options.writeConcern.w, 'majority');
+  assert.equal(standardUri(srv.replace('vmq.', 'other.')), null);
+});
+test('SRV refusal falls back before any database operation', async () => {
+  const tried = [];
+  class Fake {
+    constructor(uri) {
+      tried.push(uri);
+    }
+    async connect() {
+      if (tried.length === 1)
+        throw Object.assign(Error('querySrv ECONNREFUSED'), { syscall: 'querySrv', code: 'ECONNREFUSED' });
+    }
+    async close() {}
+  }
+  await connect(srv, Fake);
+  assert.deepEqual(tried, [srv, standardUri(srv)]);
+});
+test('authentication errors are not retried', async () => {
+  let count = 0;
+  class Fake {
+    async connect() {
+      count++;
+      throw Error('Authentication failed');
+    }
+    async close() {}
+  }
+  await assert.rejects(connect(srv, Fake), /Authentication/);
+  assert.equal(count, 1);
+});

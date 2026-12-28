@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-29 – Codex – dev-eder
+- VMQ-Linkprüfung und Update verwenden bei SRV-DNS-Fehlern die Atlas-Serverliste mit TLS. Ein reiner HTTPS-Katalogscan ist mit --api möglich. Sieben Tests und simulierter CLI-Scan erfolgreich.
+
+## 2026-12-29 – Codex – dev-eder
 - tools/youtube-links prüft YouTube-Metadaten und erzeugt Ersatzvorschläge. Freigegebene IDs lassen sich nach Vorschau aktualisieren. Lokal mit MongoDB und simulierten API-Antworten getestet. Keine Live-Änderungen.
 
 ## 2026-12-28 – Codex – dev-eder

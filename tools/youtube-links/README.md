@@ -45,3 +45,11 @@ npm run apply
 Dies entspricht `node Apply_replacements.js --apply`. Ohne --apply schreibt das Skript nichts. Es prüft die Video-Metadaten erneut und ändert ausschließlich songs[index].link. Doppelte Videos im selben Titel, wieder verfügbare Originale und zwischenzeitlich geänderte Einträge werden übersprungen. Andere Songs, Freigaben, laufende Lobbys und gespeicherte Tagesaufgaben bleiben unverändert.
 
 backup-*.json protokolliert alte und neue IDs vor jedem Schreibversuch. Bei pending nach einem Abbruch zuerst den Datenbankstand prüfen. Es gibt keine gemeinsame Transaktion über alle Dokumente. Bereits gespeicherte Änderungen bleiben erhalten. Exitcode 2 bedeutet übersprungene Konflikte, 1 einen Fehler. Ein erneuter Lauf erkennt bereits gesetzte IDs.
+
+## Bei querySrv ECONNREFUSED
+
+Bei einer verweigerten SRV- oder TXT-Abfrage für vmq.hjmbm.mongodb.net versuchen beide Skripte die von Atlas gemeldete Serverliste direkt mit TLS. Die .env bleibt unverändert. Bei einem Clusterwechsel muss die Serverliste in standardUri geprüft werden.
+
+Falls auch die direkte Verbindung blockiert wird, funktioniert der reine Scan mit `npm run check -- --api`. Dabei wird der VMQ-Katalog über HTTPS von https://vmq.onrender.com/getAll geladen. Die API erhält weder MongoDB-Zugangsdaten noch den YouTube-Key. Der YouTube-Key bleibt für die Metadatenprüfung erforderlich. Mit `npm run check -- --resume` kann die Suche ohne MongoDB fortgesetzt werden.
+
+Vorschau und Update benötigen weiterhin Atlas-Zugriff. Prüfe bei einem Verbindungs-Timeout die Atlas-IP-Freigabe für deine aktuelle öffentliche IP und ausgehende TCP-Verbindungen auf Port 27017.
