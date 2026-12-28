@@ -214,3 +214,5 @@ Das UML-Klassendiagramm aus dem ursprünglichen Schulprojekt (POS). **Nicht mehr
 ### VMQdle
 
 POST /daily bestimmt den Kalendertag in Europe/Vienna. Beim ersten Start speichert DailyChallenges drei zufällige unterschiedliche Titel mit je einem zufälligen Song. DailyRuns speichert pro Tag und Browserkennung einen Spielstand. Die Revision verhindert doppelte Antworten aus parallelen Tabs. Erst nach Abschluss werden die Ergebnisse aller abgeschlossenen Partien des Tages ohne Browserkennungen ausgeliefert. Cookies ersetzen keine Anmeldung. Die angezeigte Zeit ist die Hörstufe, keine Stoppuhr.
+
+DailyRuns.history hält pro Versuch Runde, Hörstufe, gewählte Titel-ID und Ergebnis fest. Ein identisches nichtleeres series-Feld bei abweichender ID ergibt einen gelben Hinweis ohne Punkte. Abgeschlossene Runden liefern den Videolink für die Auflösung. Der Aufruf mit statusOnly liefert Abschluss und nächsten Tageswechsel für das Hauptmenü.

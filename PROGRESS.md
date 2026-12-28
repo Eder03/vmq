@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-28 – Codex – dev-eder
+- VMQdle zeigt den Verlauf, Franchise-Hinweise und vollständige Videos bei der Auflösung. Das Hauptmenü zeigt nach Abschluss die Zeit bis zur nächsten Wiener Mitternacht. Frontend und REST-API gemeinsam ausrollen.
+
+## 2026-12-28 – Codex – dev-eder
 - VMQdle unter /vmqdle mit Profil, fünf Hörstufen, drei gemeinsamen Runden und Tagesrangliste. Reset um Mitternacht in Wien. Frontend und REST-API ausrollen.
 - Lokale MongoDB, Browser mit simuliertem Player, Build, Lint, Typprüfungen und Unit-Tests geprüft. Echtes YouTube-Timing bleibt zu prüfen.
 
