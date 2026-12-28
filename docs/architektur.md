@@ -210,3 +210,7 @@ Entfernt mit F08/F38: `sendPoints`, `sendWinner`, `loadNextSong`, `updateGuesses
 Das UML-Klassendiagramm aus dem ursprünglichen Schulprojekt (POS). **Nicht mehr aktuell:** Die Socket-Seite (`gameService`, `socketService`, `gameController`, `RoomController`, `MainController`) gibt es so nicht. Heute liegt die Spiellogik in `socketio-server/socketserver.ts` und `game.ts`. Die Frontend-Seiten passen grob, `addGame` heißt heute `ApiForm`.
 
 ![Altes UML-Klassendiagramm](img/uml-klassendiagramm-alt.png)
+
+### VMQdle
+
+POST /daily bestimmt den Kalendertag in Europe/Vienna. Beim ersten Start speichert DailyChallenges drei zufällige unterschiedliche Titel mit je einem zufälligen Song. DailyRuns speichert pro Tag und Browserkennung einen Spielstand. Die Revision verhindert doppelte Antworten aus parallelen Tabs. Erst nach Abschluss werden die Ergebnisse aller abgeschlossenen Partien des Tages ohne Browserkennungen ausgeliefert. Cookies ersetzen keine Anmeldung. Die angezeigte Zeit ist die Hörstufe, keine Stoppuhr.

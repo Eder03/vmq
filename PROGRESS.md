@@ -11,6 +11,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-28 – Codex – dev-eder
+- VMQdle unter /vmqdle mit Profil, fünf Hörstufen, drei gemeinsamen Runden und Tagesrangliste. Reset um Mitternacht in Wien. Frontend und REST-API ausrollen.
+- Lokale MongoDB, Browser mit simuliertem Player, Build, Lint, Typprüfungen und Unit-Tests geprüft. Echtes YouTube-Timing bleibt zu prüfen.
+
 ## 2026-12-26 – Codex – dev-eder
 - Director steht bei Film und Serie im Medienformular und bleibt auch beim ersten OST gespeichert. Typprüfung und drei Browser-Tests erfolgreich.
 

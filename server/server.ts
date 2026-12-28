@@ -1,4 +1,5 @@
 import "./env.ts";
+import {daily} from "./daily.ts";
 import express from "express";
 import cors from "cors";
 import recordRoutes from "./routes/record.ts";
@@ -9,6 +10,7 @@ const app = express();
 const port = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
+app.use(daily);
 app.use(recordRoutes);
  
 //Datei um den Server zu starten
