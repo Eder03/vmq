@@ -15,5 +15,6 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   { files: ['src/**/*.{jsx,tsx}'], ...jsxA11y.flatConfigs.recommended },
+  { files: ['tools/youtube-links/*.{js,cjs}'], languageOptions: { sourceType: 'commonjs', globals: globals.node }, rules: { '@typescript-eslint/no-require-imports': 'off' } },
   { files: ['server/**', 'socketio-server/**', 'e2e/**', '*.config.*'], languageOptions: { globals: globals.node } },
 );

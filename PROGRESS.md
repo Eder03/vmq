@@ -11,6 +11,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-29 – Codex – dev-eder
+- tools/youtube-links prüft YouTube-Metadaten und erzeugt Ersatzvorschläge. Freigegebene IDs lassen sich nach Vorschau aktualisieren. Lokal mit MongoDB und simulierten API-Antworten getestet. Keine Live-Änderungen.
+
 ## 2026-12-28 – Codex – dev-eder
 - VMQdle zeigt den Verlauf, Franchise-Hinweise und vollständige Videos bei der Auflösung. Das Hauptmenü zeigt nach Abschluss die Zeit bis zur nächsten Wiener Mitternacht. Frontend und REST-API gemeinsam ausrollen.
 
