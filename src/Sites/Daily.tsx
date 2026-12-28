@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import YouTube, { type YouTubePlayer, type YouTubeEvent } from 'react-youtube';
-import { Play, SkipForward, RefreshCw } from 'lucide-react';
+import { Play, SkipForward, RefreshCw, CircleCheck, CircleX, Layers } from 'lucide-react';
 import axios from 'axios';
 import { API_URL } from '../config';
 import { useT } from '../i18n';
@@ -16,7 +16,8 @@ type Run = Row & {
   revision: number;
   stages: number[];
   link?: string;
-  answers: { name: string; title: string }[];
+  history?: { round: number; step: number; guess: string; status: 'hit' | 'near' | 'miss' | 'skip' }[];
+  answers: { name: string; title: string; link?: string }[];
   board: Row[];
 };
 type State = { day: string; run?: Run };
@@ -94,6 +95,7 @@ function Clip({ link, seconds, de }: { link: string; seconds: number; de: boolea
 export default function Daily() {
   const { t, lang } = useT();
   const de = lang === 'de';
+  const [review, setReview] = useState<number | null>(null);
   const [state, setState] = useState<State>();
   const [name, setName] = useState('');
   const [skin, setSkin] = useState('');
@@ -113,6 +115,7 @@ export default function Daily() {
       if (!token) throw Error('cookies');
       const { data } = await axios.post<State>(API_URL + '/daily', { token, day: state?.day, ...action });
       if (ticket !== sequence.current) return;
+      if (data.run && run && data.run.results.length > run.results.length) setReview(data.run.results.length - 1);
       setState(data);
       if (data.run && !data.run.link)
         document.cookie = 'vmqdleDone=' + data.day + '; Path=/; Max-Age=86400; SameSite=Lax';
@@ -155,6 +158,39 @@ export default function Daily() {
   const time = (s: number) => s.toLocaleString(lang) + ' s';
   const miss = de ? 'Nicht geschafft' : 'Missed';
   const score = (n: number) => (n && run ? time(run.stages[run.stages.length - n]) : miss);
+  const options = choices(titles, t);
+  const answer = review === null ? undefined : run?.answers[review];
+  const points = run?.results[review ?? -1] ?? 0;
+  const marks = {
+    hit: [CircleCheck, de ? 'Richtig!' : 'Correct!', 'border-hit bg-hit/10 text-hit'],
+    near: [
+      Layers,
+      de ? 'Richtiges Franchise' : 'Right franchise',
+      'border-yellow-400 bg-yellow-300 text-neutral-950',
+    ],
+    miss: [CircleX, de ? 'Falsch' : 'Wrong', 'border-miss bg-miss/10 text-miss'],
+    skip: [SkipForward, de ? 'Übersprungen' : 'Skipped', 'border-line text-ink-muted'],
+  } as const;
+  const history = (
+    <ol aria-live="polite" className="space-y-2">
+      {run?.history
+        ?.filter((a) => a.round === (review ?? run.results.length))
+        .map((a) => {
+          const [Icon, label, color] = marks[a.status];
+          return (
+            <li
+              key={a.step}
+              className={'flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-small ' + color}
+            >
+              <Icon size={18} />
+              <span>{time(run.stages[a.step])}</span>
+              <strong className="flex-1 text-left">{options.find((o) => o.id === a.guess)?.label}</strong>
+              <span className="font-semibold">{label}</span>
+            </li>
+          );
+        })}
+    </ol>
+  );
   const send = (guess: string) => sync({ guess, revision: run?.revision });
   return (
     <section className="mx-auto w-full max-w-4xl space-y-5 py-4 text-center">
@@ -195,7 +231,39 @@ export default function Daily() {
       )}
       {run && (
         <>
-          {run.link ? (
+          {answer ? (
+            <Card className="mx-auto max-w-xl space-y-4">
+              <div
+                role="status"
+                className={
+                  'rounded-md border p-4 font-display text-title ' + (points ? marks.hit[2] : marks.miss[2])
+                }
+              >
+                {points ? (
+                  <CircleCheck className="mx-auto mb-2 size-9" />
+                ) : (
+                  <CircleX className="mx-auto mb-2 size-9" />
+                )}
+                {points ? marks.hit[1] + ' · ' + score(points) + ' · +' + points : miss}
+              </div>
+              <div>
+                <h2 className="font-display text-title">{answer.title}</h2>
+                <p>{answer.name}</p>
+              </div>
+              {answer.link && (
+                <iframe
+                  className="aspect-video w-full rounded-md"
+                  src={'https://www.youtube.com/embed/' + answer.link + '?controls=1&playsinline=1'}
+                  title={answer.name}
+                  allowFullScreen
+                />
+              )}
+              <Button onClick={() => setReview(null)}>
+                {run.link ? (de ? 'Nächste Runde' : 'Next round') : de ? 'Tagesrangliste' : 'Leaderboard'}
+              </Button>
+              {history}
+            </Card>
+          ) : run.link ? (
             <Card className="mx-auto max-w-xl space-y-5">
               <div className="flex items-center justify-between font-semibold">
                 <span>
@@ -226,11 +294,12 @@ export default function Daily() {
                   </span>
                 ))}
               </div>
+              {history}
               <Clip key={run.revision} link={run.link} seconds={run.stages[run.step]} de={de} />
               <div className="text-left">
                 <GuessBox
                   key={run.revision}
-                  options={choices(titles, t)}
+                  options={options}
                   label={de ? 'Titel auswählen' : 'Select title'}
                   locked={busy}
                   onSubmit={send}
@@ -295,12 +364,16 @@ export default function Daily() {
               </Button>
             </Card>
           )}
-          {run.link &&
-            run.answers.map((a, i) => (
-              <p key={i}>
-                {a.title} · {a.name} · {score(run.results[i])}
-              </p>
-            ))}
+          {!answer && run.answers.length > 0 && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {run.answers.map((a, i) => (
+                <Button variant="secondary" key={i} onClick={() => setReview(i)}>
+                  <Play />
+                  {a.title} · {score(run.results[i])}
+                </Button>
+              ))}
+            </div>
+          )}
         </>
       )}
     </section>

@@ -1,12 +1,39 @@
+import { ObjectId } from 'mongodb';
 import { Router } from 'express';
 import { randomInt } from 'node:crypto';
 import { getDb } from './db/conn.ts';
 
 const clock = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Vienna', dateStyle: 'short' });
 export const viennaDay = (time = Date.now()) => clock.format(time);
+// Find the first instant of the next local date, including 23/25-hour days.
+export function midnight(now: number) {
+  const day = viennaDay(now);
+  let low = now,
+    high = now + 26 * 3600000;
+  while (high - low > 1) {
+    const mid = Math.floor((high + low) / 2);
+    if (viennaDay(mid) === day) low = mid;
+    else high = mid;
+  }
+  return high;
+}
 const stages = [0.1, 0.5, 2, 8, 15];
 type Progress = { points: number; results: number[]; step: number };
-type Run = Progress & { _id: string; day: string; name: string; skin: string; revision: number };
+export function judge(guess: string, id: string, series?: string, target?: string) {
+  if (!guess) return 'skip';
+  if (guess === id) return 'hit';
+  const key = series?.trim().toLowerCase();
+  return key && key === target?.trim().toLowerCase() ? 'near' : 'miss';
+}
+type Attempt = { round: number; step: number; guess: string; status: ReturnType<typeof judge> };
+type Run = Progress & {
+  history?: Attempt[];
+  _id: string;
+  day: string;
+  name: string;
+  skin: string;
+  revision: number;
+};
 type Track = { id: string; title: string; name: string; link: string };
 export function advance(run: Progress, hit: boolean) {
   if (run.results.length >= 3) throw Error('Finished');
@@ -51,6 +78,10 @@ daily.post('/daily', async (req, res) => {
     const day = viennaDay();
     const runs = getDb().collection<Run>('DailyRuns');
     const _id = day + '_' + token;
+    if (req.body.statusOnly === true) {
+      const finished = await runs.findOne({ _id, 'results.2': { $exists: true } }, { projection: { _id: 1 } });
+      return res.json({ day, finished: !!finished, resetAt: midnight(Date.now()) });
+    }
     let run = await runs.findOne({ _id });
     if (
       !run &&
@@ -83,7 +114,20 @@ daily.post('/daily', async (req, res) => {
     const tracks = await draw(day);
     const current = tracks[run.results.length];
     if (current && requested === day && revision === run.revision && typeof guess === 'string') {
-      const next = advance(run, current.id === guess);
+      const music = getDb().collection('Music');
+      const series = async (id: string) =>
+        /^[a-f0-9]{24}$/.test(id)
+          ? (await music.findOne({ _id: new ObjectId(id) }, { projection: { series: 1 } }))?.series
+          : undefined;
+      if (guess && !/^[a-f0-9]{24}$/.test(guess)) return res.sendStatus(400);
+      const [source, target] =
+        guess && guess !== current.id ? await Promise.all([series(guess), series(current.id)]) : [];
+      const status = judge(guess, current.id, source, target);
+      const history: Attempt[] = [
+        ...(run.history ?? []),
+        { round: run.results.length, step: run.step, guess, status },
+      ];
+      const next = { ...advance(run, status === 'hit'), history };
       await runs.updateOne({ _id, revision }, { $set: next, $inc: { revision: 1 } });
       run = (await runs.findOne({ _id }))!;
     }
@@ -107,7 +151,8 @@ daily.post('/daily', async (req, res) => {
         step,
         stages,
         link: track?.link,
-        answers: tracks.slice(0, results.length).map(({ title, name }) => ({ title, name })),
+        history: run.history ?? [],
+        answers: tracks.slice(0, results.length).map(({ title, name, link }) => ({ title, name, link })),
         board,
       },
     });

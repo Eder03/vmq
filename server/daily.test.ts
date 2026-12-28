@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { viennaDay, advance } from './daily.ts';
+import { midnight, judge, viennaDay, advance } from './daily.ts';
 test('Vienna midnight in summer and winter', () => {
   for (const instant of ['2026-07-01T22:00:00Z', '2026-01-01T23:00:00Z']) {
     const time = Date.parse(instant);
@@ -14,4 +14,20 @@ test('skips and misses advance, third result closes the day', () => {
   assert.deepEqual(run.results, [4, 5, 0]);
   assert.equal(run.points, 9);
   assert.throws(() => advance(run, true));
+});
+test('exact answers win, only matching nonempty franchises give a hint', () => {
+  assert.equal(judge('a', 'a', '', ''), 'hit');
+  assert.equal(judge('b', 'a', ' Mario ', 'mario'), 'near');
+  assert.equal(judge('b', 'a', '', ''), 'miss');
+  assert.equal(judge('b', 'a', 'Mario', 'Mario Kart'), 'miss');
+  assert.equal(judge('', 'a', '', ''), 'skip');
+});
+test('countdown follows short and long Vienna days', () => {
+  for (const [date, hours] of [
+    ['2026-03-28T23:00:00Z', 23],
+    ['2026-10-24T22:00:00Z', 25],
+  ] as const) {
+    const start = Date.parse(date);
+    assert.equal(midnight(start) - start, hours * 3600000);
+  }
 });
