@@ -1,7 +1,7 @@
 import { SignalMenu } from '../themes/signalis/SignalScene';
 import { Cutout } from '../themes/persona/PersonaScene';
 import type { Accent } from '../lib/accent';
-import { Gamepad2, Users } from 'lucide-react';
+import { Gamepad2, Users, AudioLines } from 'lucide-react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { useT } from '../i18n';
@@ -19,6 +19,9 @@ export default function Home() {
       </Button>
       <Button asChild size="lg">
         <Link to="/multiplayer" aria-label={t('home.multiplayer')}><Users aria-hidden />{persona ? <Cutout text={t('home.multiplayer')} /> : t('home.multiplayer')}</Link>
+      </Button>
+      <Button asChild size="lg">
+        <Link to="/vmqdle" aria-label="VMQdle"><AudioLines aria-hidden />{persona ? <Cutout text="VMQdle" /> : "VMQdle"}</Link>
       </Button>
     </div>
   );
