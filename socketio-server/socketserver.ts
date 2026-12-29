@@ -1,3 +1,4 @@
+import { videoAnswers } from './videoAnswers.ts';
 import {defaults,validMix,eligible,plan,shortage,type Mix} from './media.ts';
 import { act, createLoot, pool, tick, validSettings, view, type LootSettings } from './loot.ts';
 import axios from 'axios';
@@ -27,6 +28,7 @@ type Room = {
   isStarted: boolean;
   mix: Mix;
   catalog: Game[];
+  answers: ReturnType<typeof videoAnswers<Game>>;
   playlist?: ReturnType<typeof pool>;
   loot?: LootSettings;
   hunt?: ReturnType<typeof createLoot>;
@@ -63,7 +65,7 @@ async function loadCatalog() {
 }
 
 function options(room:Room){
-  return room.catalog.map(({_id,game,mediaType,aliases,releaseYear})=>({_id,game,mediaType,aliases,releaseYear}));
+  return room.answers.titles.map(({_id,game,mediaType,aliases,releaseYear})=>({_id,game,mediaType,aliases,releaseYear}));
 }
 let clients: Client[] = [];
 const countdownDuration = 20;
@@ -94,7 +96,7 @@ async function sendSelectedSong(roomName: string) {
       ...selection,
       video: `https://www.youtube.com/embed/${selection.currentSong.link}?start=${startTime}&autoplay=1&enablejsapi=1`,
     };
-    room.round = newRound(selection.currentGame._id!);
+    room.round = newRound(selection.currentGame._id!, room.answers.byVideo.get(selection.currentSong.link));
     io.to(roomName).emit('gameStarted', publicSong(room.currentSongData), room.maxRounds);
     startWhenReady(roomName);
   } catch (error) {
@@ -261,9 +263,10 @@ socket.on('createLobby', async (data: unknown) => {
     const mix=fields.mix===undefined?defaults:fields.mix;
     const total=fields.loot?1:Number(rounds??20);
     if(!validMix(mix,total,!!fields.loot))return socket.emit('mixError');
-    let catalog: Game[];
+    let catalog: Game[], allTitles: Game[];
     try {
-      catalog=eligible(await loadCatalog(),mix);
+      allTitles = await loadCatalog();
+      catalog = eligible(allTitles, mix);
     } catch {return socket.emit('mixError');}
     if(!socket.connected || socket.roomName)return;
     const missing=shortage(catalog,mix,total,!!fields.loot);
@@ -280,7 +283,7 @@ socket.on('createLobby', async (data: unknown) => {
         roomName: roomName,
         hostId: socket.id,
         password: password || null,
-        maxRounds: total, mix, catalog,
+        maxRounds: total, mix, catalog, answers: videoAnswers(allTitles, catalog),
         clients: [], 
         isStarted: false,
 
@@ -471,7 +474,7 @@ socket.on('createLobby', async (data: unknown) => {
       const guess = payload && typeof payload === 'object' && 'guess' in payload ? payload.guess : undefined;
       const room = roomOf(socket);
       const client = room && room.clients.find(c => c.id === socket.id);
-      if (!client || !room.round || !room.catalog.some(g=>g._id===guess)) return;
+      if (!client || !room.round || !room.answers.titles.some(g=>g._id===guess)) return;
       // Punkte bucht erst settleRound bei Timer-Ende
       if (!applyGuess(room.round, socket.id, guess as string).accepted) return; // applyGuess coerces with String()
       io.to(room.roomName).emit('guessStatus', { username: client.username });
