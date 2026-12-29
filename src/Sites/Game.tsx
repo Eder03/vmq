@@ -1,3 +1,4 @@
+import { videoAnswers } from '../../socketio-server/videoAnswers';
 import {choices,type Title} from '../lib/titles';
 import { THEMES } from '../themes';
 import type { Accent } from '../lib/accent';
@@ -13,22 +14,26 @@ import PlayerCard from '../components/PlayerCard';
 import type { Result } from '../components/RoundResult';
 
 interface MusicEntry extends Title { game: string; series: string; songs: { name: string; link: string }[] }
-interface Round { entry: MusicEntry; song: string; video: string }
+interface Round { entry: MusicEntry; song: string; link: string; video: string }
 
 const ROUND_S = 20;
 const PAUSE_MS = 5000;
 
+const isGame = (entry: MusicEntry) => (entry.mediaType ?? 'game') === 'game';
+
 function pickRound(data: MusicEntry[]): Round {
   const entry = data[Math.floor(Math.random() * data.length)];
   const song = entry.songs[Math.floor(Math.random() * entry.songs.length)];
-  return { entry, song: song.name, video: `https://www.youtube.com/embed/${song.link}?start=10&autoplay=1&showinfo=0&loop=1` };
+  return { entry, song: song.name, link: song.link, video: `https://www.youtube.com/embed/${song.link}?start=10&autoplay=1&showinfo=0&loop=1` };
 }
 
 export default function Game() {
   const { t } = useT();
   const accent = useOutletContext<Accent>();
   const [data, setData] = useState<MusicEntry[]>([]);
-  const options=useMemo(()=>choices(data,t),[data,t]);
+  const pool = useMemo(() => data.filter(isGame), [data]);
+  const answers = useMemo(() => videoAnswers(data, pool), [data, pool]);
+  const options = useMemo(() => choices(answers.titles, t), [answers, t]);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState<Round | null>(null);
   const [remaining, setRemaining] = useState(0);
@@ -51,7 +56,14 @@ export default function Game() {
 
   useEffect(() => {
     let alive = true;
-    axios.get<MusicEntry[]>(`${API_URL}/getAll?mediaType=game`).then((res) => { if (alive && res.data.length) { setData(res.data); start(res.data); } else if (alive) setFailed(true); }).catch(() => alive && setFailed(true));
+    axios.get<MusicEntry[]>(`${API_URL}/getAll`).then(({ data }) => {
+      if (!alive) return;
+      const entries = data.filter(e => e.songs?.length);
+      const games = entries.filter(isGame);
+      if (!games.length) return setFailed(true);
+      setData(entries);
+      start(games);
+    }).catch(() => alive && setFailed(true));
     return () => { alive = false; };
   }, [start]);
 
@@ -62,16 +74,16 @@ export default function Game() {
     let pause: ReturnType<typeof setTimeout>;
     const end = setTimeout(() => {
       clearInterval(tick);
-      const correct = guess.current === round.entry._id;
+      const correct = guess.current === round.entry._id || answers.byVideo.get(round.link)?.has(guess.current) === true;
       setRemaining(0);
       setLocked(true);
       setPoints((p) => p + (correct ? 1 : 0));
       setPlayed((n) => n + 1);
       setResult({ game: round.entry.game, series: round.entry.series, song: round.song, correct });
-      pause = setTimeout(() => start(data), PAUSE_MS);
+      pause = setTimeout(() => start(pool), PAUSE_MS);
     }, ROUND_S * 1000);
     return () => { clearInterval(tick); clearTimeout(end); clearTimeout(pause); };
-  }, [round, playing, data, start]);
+  }, [round, playing, pool, answers, start]);
 
   const onGuess = (game: string) => { guess.current = game; setLocked(true); };
 

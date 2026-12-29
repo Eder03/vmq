@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-29 – Codex – dev-eder
+- Gemeinsame Video-IDs zählen bei allen zugehörigen Titeln. Auslosung und Looting-Inventar bleiben unverändert. Build, Lint, Typprüfungen, 89 Tests sowie lokale API- und Socket-Prüfung erfolgreich. Frontend und beide Server ausrollen.
+
+## 2026-12-29 – Codex – dev-eder
 - VMQ-Linkprüfung und Update verwenden bei SRV-DNS-Fehlern die Atlas-Serverliste mit TLS. Ein reiner HTTPS-Katalogscan ist mit --api möglich. Sieben Tests und simulierter CLI-Scan erfolgreich.
 
 ## 2026-12-29 – Codex – dev-eder

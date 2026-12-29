@@ -19,9 +19,10 @@ export function midnight(now: number) {
 }
 const stages = [0.1, 0.5, 2, 8, 15];
 type Progress = { points: number; results: number[]; step: number };
-export function judge(guess: string, id: string, series?: string, target?: string) {
+export function judge(guess: string, id: string, series?: string, target?: string,
+  video?: { link: string; songs?: { link: string }[] }) {
   if (!guess) return 'skip';
-  if (guess === id) return 'hit';
+  if (guess === id || (video?.link && video.songs?.some(s => s.link === video.link))) return 'hit';
   const key = series?.trim().toLowerCase();
   return key && key === target?.trim().toLowerCase() ? 'near' : 'miss';
 }
@@ -115,14 +116,14 @@ daily.post('/daily', async (req, res) => {
     const current = tracks[run.results.length];
     if (current && requested === day && revision === run.revision && typeof guess === 'string') {
       const music = getDb().collection('Music');
-      const series = async (id: string) =>
-        /^[a-f0-9]{24}$/.test(id)
-          ? (await music.findOne({ _id: new ObjectId(id) }, { projection: { series: 1 } }))?.series
-          : undefined;
       if (guess && !/^[a-f0-9]{24}$/.test(guess)) return res.sendStatus(400);
-      const [source, target] =
-        guess && guess !== current.id ? await Promise.all([series(guess), series(current.id)]) : [];
-      const status = judge(guess, current.id, source, target);
+      const [source, target] = guess && guess !== current.id ? await Promise.all([
+        music.findOne({ _id: new ObjectId(guess) }, { projection: { series: 1, 'songs.link': 1 } }),
+        music.findOne({ _id: new ObjectId(current.id) }, { projection: { series: 1 } }),
+      ]) : [];
+      const status = judge(guess, current.id, source?.series, target?.series, {
+        link: current.link, songs: source?.songs,
+      });
       const history: Attempt[] = [
         ...(run.history ?? []),
         { round: run.results.length, step: run.step, guess, status },

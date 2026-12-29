@@ -6,6 +6,7 @@ export type SelectedSong = { video: string; currentGame: Game; currentSong: Song
 export type Player = { id: string; username: string; points: number };
 export type Round = {
   answer: string;
+  videoTitles?: ReadonlySet<string>;
   finished: boolean;
   guesses: Record<string, { guess: string; correct: boolean; at: number }>;
 };
@@ -27,8 +28,8 @@ export function publicSong(selected: SelectedSong): { video: string } {
 
 const POINTS_CORRECT = 1;
 
-export function newRound(answer: string): Round {
-  return { answer, finished: false, guesses: {} };
+export function newRound(answer: string, videoTitles?: ReadonlySet<string>): Round {
+  return { answer, videoTitles, finished: false, guesses: {} };
 }
 
 // Last selection per player wins; nothing counts after the timer.
@@ -36,7 +37,7 @@ export function newRound(answer: string): Round {
 export function applyGuess(round: Round, playerId: string, guess: string, now = Date.now()): { accepted: boolean; points: number } {
   const text = String(guess ?? '').trim();
   if (round.finished || !text) return { accepted: false, points: 0 };
-  const correct = normalize(text) === normalize(round.answer);
+  const correct = round.videoTitles ? round.videoTitles.has(text) : normalize(text) === normalize(round.answer);
   const prev = round.guesses[playerId];
   const at = prev && normalize(prev.guess) === normalize(text) ? prev.at : now;
   round.guesses[playerId] = { guess: text, correct, at };

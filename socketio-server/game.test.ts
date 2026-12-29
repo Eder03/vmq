@@ -120,3 +120,22 @@ test('allReady: the round may start once every player in the lobby reported the 
   assert.equal(allReady(new Set(['a', 'b', 'gone']), players), true);
   assert.equal(allReady(new Set(), []), true);
 });
+
+import { videoAnswers } from './videoAnswers.ts';
+test('only the current video links answers, independently of draw filters', () => {
+  const song = {name:'Opening',link:'sharedID001'};
+  const other = {name:'Opening',link:'sharedId001'};
+  const a = {_id:'a',game:'Game',songs:[song,other]};
+  const b = {_id:'b',game:'Anime',songs:[{...song,name:'Track'}]};
+  const c = {_id:'c',game:'Movie',songs:[{...song,link:'separate001'}]};
+  for(const [picked,alternate] of [[a,b],[b,a]]) {
+    const index = videoAnswers([a,b,c],[picked]);
+    assert.deepEqual(index.titles.map(t=>t._id),['a','b']);
+    const round=newRound(picked._id,index.byVideo.get(song.link));
+    assert.equal(applyGuess(round,'1',alternate._id).points,1);
+    assert.equal(applyGuess(round,'2',picked._id).points,1);
+    assert.equal(applyGuess(round,'3','c').points,0);
+  }
+  const index=videoAnswers([a,b,c],[a]);
+  assert.equal(applyGuess(newRound('a',index.byVideo.get(other.link)),'1','b').points,0);
+});

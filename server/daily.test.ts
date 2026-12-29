@@ -31,3 +31,10 @@ test('countdown follows short and long Vienna days', () => {
     assert.equal(midnight(start) - start, hours * 3600000);
   }
 });
+
+test('the current video also wins under a different title, before franchise scoring',()=>{
+ const video={link:'sharedID001',songs:[{link:'sharedID001'}]}
+ assert.equal(judge('b','a','same','same',video),'hit')
+ assert.equal(judge('b','a','same','same',{...video,link:'sharedId001'}),'near')
+ assert.equal(judge('b','a','','',{...video,link:'otherLink01'}),'miss')
+})
