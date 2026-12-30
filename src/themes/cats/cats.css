@@ -268,7 +268,10 @@ html[data-accent="cats"]:has(.cats-room) {
   position: relative;
   container-type: size;
   height: max(36rem, calc(100svh - 3.5rem));
-  background: url('/themes/cats/drive.png') center / 100% 100% no-repeat;
+  /* The dashboard is centered at x=890.5 in the 1674px artwork.
+     Crop 107px from the left so the remaining 1567px share the timer axis. */
+  --dash-center: 50%;
+  background: url('/themes/cats/drive.png') right center / calc(100% * 1674 / 1567) 100% no-repeat;
   & .cats-title {
     top: 26%;
     width: 58%;
@@ -288,7 +291,7 @@ html[data-accent="cats"]:has(.cats-room) {
 }
 .cats-room[data-playing=true] .cats-title {
   top: 4.5%;
-  left: 21%;
+  left: 15.6%;
   width: 22%;
   font-size: clamp(1rem, 1.45cqw, 2rem);
   transform: translate(-50%, -50%);
@@ -299,15 +302,15 @@ html[data-accent="cats"]:has(.cats-room) {
     position: absolute;
     top: 56.8%;
     width: 9.5%;
-    left: 43.2%;
+    left: calc(var(--dash-center) - 10.15%);
     gap: 0;
     font-weight: 850;
     & span { color: var(--gauge); font-size: clamp(.65rem, 1.42cqh, 1rem); }
     & .text-hud { font: 900 clamp(1rem, 3cqh, 2rem)/1.1 var(--font-display); color: #611980; }
   }
-  & > div > div:nth-child(2) { left: 54%; }
+  & > div > div:nth-child(2) { left: calc(var(--dash-center) + .65%); }
   & > div > div:last-child {
-    left: 79.5%;
+    left: 78.1%;
     transform: translate(-50%, -50%);
     top: 4.8%;
     gap: .5rem;
@@ -328,7 +331,7 @@ html[data-accent="cats"]:has(.cats-room) {
 }
 .cats-cockpit .mp-start, .cats-wait {
   position: absolute;
-  left: 53.2%;
+  left: var(--dash-center);
   translate: -50%;
   top: 56%;
   width: 22%;
@@ -385,7 +388,7 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
   & [cmdk-root] {
     position: absolute;
     top: 65%;
-    left: 53.2%;
+    left: var(--dash-center);
     translate: -50%;
     width: 20.4%;
     min-height: 0;
@@ -540,6 +543,8 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
     padding-bottom: 1rem;
   }
   .cats-cockpit {
+    --dash-center: 53.2%;
+    background-size: 100% 100%;
     height: var(--drive-height);
     & .cats-title { font-size: 8cqw; }
     & .cats-title small { font-size: max(.68rem, 2cqw); gap: .25rem; padding: .18rem .5rem; }
@@ -581,7 +586,7 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
     }
   }
   .cats-score > div > div:not(:last-child) {
-    left: 53.2%;
+    left: var(--dash-center);
     transform: translate(-50%, -50%);
     top: 62%;
     width: 21%;

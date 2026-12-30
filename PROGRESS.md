@@ -12,6 +12,9 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-30 – Codex – dev-eder
+- Full of Cats auf dem Desktop am Mittelpunkt des Armaturenbretts ausgerichtet. Start, Eingabe, Timer und Videorahmen in vier Fenstergrößen mit simuliertem Spiel geprüft. Build bestanden. Keine offenen TODOs.
+
+## 2026-12-30 – Codex – dev-eder
 - Full of Cats im Multiplayer auf ein durchgehendes Cockpit umgestellt. Die bereinigte Vorlage lässt Platz für Raumname, Timer und Instrumente. Spielerleiste und aufklappbarer Chat halten das Auto sichtbar.
 - Lokale Prüfung mit neun simulierten Spielern, Chat und Video-Platzhalter auf Desktop und Mobilgeräten. Offen bleibt der Test mit echten Mitspielern.
 
