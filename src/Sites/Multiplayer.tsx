@@ -154,12 +154,13 @@ export default function Multiplayer() {
   if (loot) return <LootBoard labels={labels} state={loot} clients={clients} myId={myId} send={action=>emit('lootAction',action)} />;
 
   const hud = <Hud round={round > 0 || signal || cats ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />;
+  const fallbackSkin = signal ? '/themes/signalis/portrait.webp' : cats ? '/themes/cats/pilot.jpg' : '';
   const players = clients.map((c, i) => {
     const g = guesses[c.username];
     return (
       <li key={c.id} aria-current={(signal || cats) && c.id === myId ? true : undefined}>
         <PlayerCard
-          skin={signal && !c.skin ? '/themes/signalis/portrait.webp' : c.skin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
+          skin={c.skin || fallbackSkin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
           badge={g && { text: g.guess ? labels.get(g.guess)??g.guess : t('mp.guessed'), tone: g.isCorrect === null ? 'neutral' : g.isCorrect ? 'hit' : 'miss' }}
         />
       </li>
@@ -183,15 +184,10 @@ export default function Multiplayer() {
   );
 
   if (cats) return (
-    <CatsRoom showRadio={!!video && !result} room={room} players={players} hud={hud} chat={
-      <>
-        {mobileChat}
-        <section className="cats-chat hidden lg:flex">
-          <h2><MessageSquare aria-hidden />{t('mp.chat')}</h2>
-          <Chat messages={messages} onSend={send} />
-        </section>
-      </>
-    }>
+    <CatsRoom
+      room={room} players={players} hud={hud} playing={round > 0}
+      messages={messages} onSend={send}
+    >
       {finished && fastestId === myId && <Celebration key={round} />}
       {lootNotice && <p role="status">{t(lootNotice)}</p>}
       {stage}

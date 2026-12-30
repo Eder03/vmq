@@ -51,5 +51,13 @@ it.each([
   expect(screen.getByRole('region', { name: 'Players' })).toHaveTextContent('Jules');
   expect(screen.getByRole('button', { name: 'Start game' })).toBeVisible();
   expect(screen.getByRole('slider', { name: 'Volume' })).toBeEnabled();
+  if (accent === 'cats') {
+    expect(document.querySelector(selector)).toContainElement(screen.getByRole('slider'));
+    expect(screen.queryByRole('log')).toBeNull();
+    const chat = screen.getByRole('button', { name: 'Chat' });
+    expect(chat).toHaveAttribute('aria-expanded', 'false');
+    await user.click(chat);
+    expect(chat).toHaveAttribute('aria-expanded', 'true');
+  }
   expect(screen.getByRole('log', { name: 'Chat' })).toBeInTheDocument();
 });
