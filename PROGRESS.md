@@ -12,6 +12,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 ---
 
 ## 2026-12-30 – Codex – dev-eder
+- Full of Cats im Multiplayer zeigt Suchtreffer unter der Eingabe. Zwei Spieler bleiben ohne Scrollen sichtbar. Die Gangschaltung nutzt wieder die Beschriftung der Originalvorlage.
+- Build und beide Multiplayer-Tests bestanden. In Chromium mit zwei simulierten Spielern bei sieben Fenstergrößen geprüft. Keine offenen TODOs.
+
+## 2026-12-30 – Codex – dev-eder
 - Full of Cats auf dem Desktop am Mittelpunkt des Armaturenbretts ausgerichtet. Start, Eingabe, Timer und Videorahmen in vier Fenstergrößen mit simuliertem Spiel geprüft. Build bestanden. Keine offenen TODOs.
 
 ## 2026-12-30 – Codex – dev-eder

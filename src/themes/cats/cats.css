@@ -271,7 +271,18 @@ html[data-accent="cats"]:has(.cats-room) {
   /* The dashboard is centered at x=890.5 in the 1674px artwork.
      Crop 107px from the left so the remaining 1567px share the timer axis. */
   --dash-center: 50%;
-  background: url('/themes/cats/drive.png') right center / calc(100% * 1674 / 1567) 100% no-repeat;
+  --cockpit-width: calc(100% * 1674 / 1567);
+  background: url('/themes/cats/drive.png') right center / var(--cockpit-width) 100% no-repeat;
+  /* Keep the original gear pattern on the cleaned dashboard. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: var(--cockpit-width);
+    background: url('/themes/cats/cockpit.png') center / 100% 100% no-repeat;
+    clip-path: ellipse(2.35% 3.65% at 50% 89.85%);
+    pointer-events: none;
+  }
   & .cats-title {
     top: 26%;
     width: 58%;
@@ -387,14 +398,15 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
   }
   & [cmdk-root] {
     position: absolute;
+    --input-height: clamp(2.6rem, 6.5cqh, 4.2rem);
     top: 65%;
     left: var(--dash-center);
     translate: -50%;
     width: 20.4%;
     min-height: 0;
-    z-index: 2;
-    & > div.border {
-      height: clamp(2.6rem, 6.5cqh, 4.2rem);
+    z-index: 5;
+    & > div:has([cmdk-input]) {
+      height: var(--input-height);
       padding-inline: .6rem;
       gap: .4rem;
       border-radius: .8rem;
@@ -402,13 +414,22 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
     }
     & p { margin-top: .5rem; text-align: center; color: var(--gauge); font-weight: 700; }
     & [cmdk-list] {
-      top: auto;
-      bottom: 100%;
-      margin-bottom: .5rem;
-      max-height: 36cqh;
-      width: max(100%, 20rem);
+      top: var(--input-height);
+      max-height: calc(35cqh - var(--input-height) - 1.5rem);
+      width: min(42cqw, 42rem);
       left: 50%;
       translate: -50%;
+      & [cmdk-list-sizer] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      & [cmdk-empty], & [cmdk-item]:only-child { grid-column: 1 / -1; }
+      & [cmdk-item] {
+        padding: .3rem .6rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+        min-height: min(5.3cqh, 3rem);
+        display: flex;
+        align-items: center;
+        &[data-selected=true] { background: var(--color-accent); color: white; }
+      }
     }
   }
   & .round-result {
@@ -434,6 +455,7 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
   gap: .8rem;
 }
 .cats-crew {
+  flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -447,6 +469,8 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
   }
   & ul {
     display: flex;
+    flex: 1;
+    min-width: 0;
     gap: .55rem;
     padding: .3rem .6rem;
     overflow-x: auto;
@@ -454,7 +478,7 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
     scroll-padding-inline: .6rem;
     scrollbar-width: none;
   }
-  & li { scroll-snap-align: start; flex: 0 0 clamp(9.8rem, 13vw, 15rem); }
+  & li { scroll-snap-align: start; min-width: 0; flex: 0 0 clamp(9.8rem, 13vw, 15rem); }
   & .vmq-card:has(img[src="/themes/cats/pilot.jpg"]) {
     & img { display: none; }
     &::before {
@@ -483,6 +507,17 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
     box-shadow: var(--glass);
     & img { width: clamp(2rem, 3vw, 3.2rem); height: auto; aspect-ratio: 1; border-radius: 50%; }
     & .font-hud { font-weight: bold; color: #76fce4; font-size: 1rem; }
+  }
+}
+/* Keep a pair of players clear of the centered suggestions and skip the carousel. */
+@media (width >= 56rem) and (aspect-ratio > 11/10) {
+  .cats-crew:not(:has(li:nth-child(3))) {
+    & > button { display: none; }
+    & ul { padding-inline: 0; overflow: visible; }
+    @media (width < 75rem) {
+      & ul { flex-direction: column; align-items: flex-start; }
+      & li { flex: none; width: 12rem; }
+    }
   }
 }
 .cats-radio { display: none; }
@@ -544,7 +579,7 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
   }
   .cats-cockpit {
     --dash-center: 53.2%;
-    background-size: 100% 100%;
+    --cockpit-width: 100%;
     height: var(--drive-height);
     & .cats-title { font-size: 8cqw; }
     & .cats-title small { font-size: max(.68rem, 2cqw); gap: .25rem; padding: .18rem .5rem; }
@@ -561,7 +596,12 @@ html[data-accent="cats"] .cats-cockpit .mp-start .vmq-button {
       top: calc(100% + .8rem);
       left: 50%;
       width: min(92vw, 28rem);
-      & [cmdk-list] { width: 100%; max-height: 36svh; }
+      & [cmdk-list] {
+        width: 100%;
+        max-height: min(45svh, 22rem);
+        & [cmdk-list-sizer] { grid-template-columns: 1fr; }
+        & [cmdk-item] { min-height: 2.5rem; }
+      }
     }
     & .play-area .round-result {
       top: calc(100% + 6.1rem);
