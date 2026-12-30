@@ -148,3 +148,41 @@ test('SIGNALIS keeps both modes accessible and removes its effects on theme chan
   await expect(page.locator('.persona-scene.crossing')).toBeVisible();
   await expect(page.locator('.shibuya-extras')).toHaveCount(0);
 });
+
+test('SIGNALIS tunes VMQdle and keeps the reset timer inside the daily key', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('accent', 'signalis');
+    document.cookie = 'vmqdle=11111111-1111-1111-1111-111111111111; path=/';
+  });
+  await page.route('**/daily', route => route.fulfill({ json: { finished: true, resetAt: Date.now() + 3600000 } }));
+  await page.goto('/');
+  const daily = page.getByRole('link', { name: 'VMQdle' });
+  await expect(daily.getByRole('timer')).toBeVisible();
+  for (const width of [320, 840, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await daily.hover();
+    await expect.poll(() => page.locator('.signal-frequency b').evaluate(el => getComputedStyle(el, '::before').content)).toContain('132.400');
+    expect(await daily.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await page.mouse.move(0, 0);
+  await page.getByRole('link', { name: 'Multiplayer' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(daily).toBeFocused();
+  await expect(page.locator('.signal-menu')).toHaveCSS('--frequency', '"132.400"');
+});
+
+test('Full of Cats lets players find each kitten once and restart', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('accent', 'cats'));
+  await page.goto('/');
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (let n = 1; n <= 3; n++) {
+      const cat = page.getByRole('button', { name: 'Cat ' + n });
+      await cat.click();
+      await expect(cat).toBeDisabled();
+      await expect(page.getByRole('status')).toContainText(n + '/3');
+    }
+    await page.getByRole('button', { name: 'Play again' }).click();
+    await expect(page.getByRole('status')).toContainText('0/3');
+  }
+});

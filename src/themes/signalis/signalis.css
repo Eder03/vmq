@@ -242,6 +242,11 @@ html[data-accent="signalis"] {
     --dial: 89%;
     --frequency: "189.000";
   }
+  &:has(a[href="/vmqdle"]:hover) .signal-menu,
+  &:not(:has(:is(a, button):hover)) .signal-menu:has(a[href="/vmqdle"]:focus-visible) {
+    --dial: 32.4%;
+    --frequency: "132.400";
+  }
   &:has(header button[aria-haspopup="dialog"]:hover) .signal-menu,
   &:not(:has(:is(a, button):hover)):has(header button[aria-haspopup="dialog"]:focus-visible) .signal-menu {
     --dial: 45.5%;
@@ -308,7 +313,20 @@ html[data-accent="signalis"] .home-actions a {
     font: .9rem var(--font-hud);
     color: var(--color-accent);
   }
-  &:last-child::before { content: '02'; }
+  &:nth-child(2)::before { content: '02'; }
+  &[href="/vmqdle"]::before { content: '03'; }
+  &:has([role=timer]) {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1;
+    padding: 0 2rem;
+    & [role=timer] {
+      padding: 0;
+      border: none;
+      font: .9rem/1.1 var(--font-hud);
+      letter-spacing: .06em;
+    }
+  }
   &::after {
     position: absolute;
     content: '';

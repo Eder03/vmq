@@ -1,3 +1,4 @@
+import { CatsRoom } from '../themes/cats/CatsScene';
 import {choices,type Title} from '../lib/titles';
 import LootBoard from './multiplayer/LootBoard';
 import type { LootView } from '../../socketio-server/loot';
@@ -32,7 +33,9 @@ const SKINS_URL = 'https://raw.githubusercontent.com/Eder03/vmq_skins/main/skins
 
 export default function Multiplayer() {
   const { t } = useT();
-  const signal = useOutletContext<Accent>() === 'signalis';
+  const accent = useOutletContext<Accent>();
+  const signal = accent === 'signalis';
+  const cats = accent === 'cats';
   const [room, setRoom] = useState('');
   const socketRef = useRef<Socket | null>(null);
   const clientsRef = useRef<Client[]>([]);
@@ -150,18 +153,47 @@ export default function Multiplayer() {
 
   if (loot) return <LootBoard labels={labels} state={loot} clients={clients} myId={myId} send={action=>emit('lootAction',action)} />;
 
-  const hud = <Hud round={round > 0 || signal ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />;
+  const hud = <Hud round={round > 0 || signal || cats ? round : undefined} maxRounds={maxRounds} points={me?.points ?? 0} volume={volume} onVolume={setVolume} />;
+  const fallbackSkin = signal ? '/themes/signalis/portrait.webp' : cats ? '/themes/cats/pilot.jpg' : '';
   const players = clients.map((c, i) => {
     const g = guesses[c.username];
     return (
-      <li key={c.id} aria-current={signal && c.id === myId ? true : undefined}>
+      <li key={c.id} aria-current={(signal || cats) && c.id === myId ? true : undefined}>
         <PlayerCard
-          skin={signal && !c.skin ? '/themes/signalis/portrait.webp' : c.skin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
+          skin={c.skin || fallbackSkin} name={c.username} points={c.points} host={i === 0} gain={gainIds.includes(c.id)}
           badge={g && { text: g.guess ? labels.get(g.guess)??g.guess : t('mp.guessed'), tone: g.isCorrect === null ? 'neutral' : g.isCorrect ? 'hit' : 'miss' }}
         />
       </li>
     );
   });
+
+  const stage = (
+    <>
+      <PlayArea
+        remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result && {...result,game:labels.get(result.game)??result.game}}
+        inlineReveal video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
+      />
+      {showStart && isHost && <div className="mp-start flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
+    </>
+  );
+  const mobileChat = (
+    <Dialog>
+      <DialogTrigger asChild><Button variant="secondary" className={signal ? 'lg:hidden' : 'ml-auto flex lg:hidden'}><MessageSquare aria-hidden />{t('mp.chat')}</Button></DialogTrigger>
+      <DialogContent title={t('mp.chat')} side="bottom"><Chat messages={messages} onSend={send} /></DialogContent>
+    </Dialog>
+  );
+
+  if (cats) return (
+    <CatsRoom
+      room={room} players={players} hud={hud} playing={round > 0}
+      messages={messages} onSend={send}
+    >
+      {finished && fastestId === myId && <Celebration key={round} />}
+      {lootNotice && <p role="status">{t(lootNotice)}</p>}
+      {stage}
+      {!round && !isHost && <p className="cats-wait">{t('mp.wait')}</p>}
+    </CatsRoom>
+  );
 
   // Reserve equal space for the result and chat so play stays centered in the viewport.
   return (
@@ -171,21 +203,14 @@ export default function Multiplayer() {
       <div className={signal ? 'signal-grid' : 'mx-auto w-full min-w-0 max-w-4xl space-y-4'}>
         {lootNotice && <p role="status">{t(lootNotice)}</p>}
         {signal ? <SignalStatus>{hud}</SignalStatus> : hud}
-        <PlayArea
-          remaining={remaining} total={ROUND_S} options={options} onGuess={guess} locked={finished || !video} result={result && {...result,game:labels.get(result.game)??result.game}}
-          inlineReveal video={video} reveal={finished} volume={volume} onPlaying={() => emit('songReady')}
-        />
-        {showStart && isHost && <div className="mp-start flex justify-center"><Button size="lg" onClick={start}>{t('mp.start')}</Button></div>}
+        {stage}
         {signal && !round && !isHost && <p className="signal-wait">{t('mp.wait')}</p>}
         {signal ? <SignalRoster>{players}</SignalRoster> : (
           <section aria-label={t('mp.players')}>
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{players}</ul>
           </section>
         )}
-        <Dialog>
-          <DialogTrigger asChild><Button variant="secondary" className={signal ? 'lg:hidden' : 'ml-auto flex lg:hidden'}><MessageSquare aria-hidden />{t('mp.chat')}</Button></DialogTrigger>
-          <DialogContent title={t('mp.chat')} side="bottom"><Chat messages={messages} onSend={send} /></DialogContent>
-        </Dialog>
+        {mobileChat}
       </div>
       <Card className={signal ? 'hidden lg:block' : 'fixed! right-8 bottom-6 hidden h-[55dvh] max-h-[36rem] w-(--panel-width) lg:block lg:max-xl:p-4'}>
         {signal && <><h2>{t('mp.chat')}</h2><UnitBadge /></>}

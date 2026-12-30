@@ -1,3 +1,4 @@
+import { CatsMenu } from '../themes/cats/CatsScene';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { API_URL } from '../config';
@@ -80,6 +81,8 @@ export default function Home() {
       </Button>
     </div>
   );
+
+  if (accent === 'cats') return <CatsMenu>{actions}</CatsMenu>;
 
   if (accent === 'signalis')
     return (

@@ -11,6 +11,21 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-30 – Codex – dev-eder
+- Full of Cats im Multiplayer zeigt Suchtreffer unter der Eingabe. Zwei Spieler bleiben ohne Scrollen sichtbar. Die Gangschaltung nutzt wieder die Beschriftung der Originalvorlage.
+- Build und beide Multiplayer-Tests bestanden. In Chromium mit zwei simulierten Spielern bei sieben Fenstergrößen geprüft. Keine offenen TODOs.
+
+## 2026-12-30 – Codex – dev-eder
+- Full of Cats auf dem Desktop am Mittelpunkt des Armaturenbretts ausgerichtet. Start, Eingabe, Timer und Videorahmen in vier Fenstergrößen mit simuliertem Spiel geprüft. Build bestanden. Keine offenen TODOs.
+
+## 2026-12-30 – Codex – dev-eder
+- Full of Cats im Multiplayer auf ein durchgehendes Cockpit umgestellt. Die bereinigte Vorlage lässt Platz für Raumname, Timer und Instrumente. Spielerleiste und aufklappbarer Chat halten das Auto sichtbar.
+- Lokale Prüfung mit neun simulierten Spielern, Chat und Video-Platzhalter auf Desktop und Mobilgeräten. Offen bleibt der Test mit echten Mitspielern.
+
+## 2026-12-30 – Codex – dev-eder
+- Full of Cats mit Katzensuche, eigenem Multiplayer-Cockpit und den gelieferten Bildern ergänzt. SIGNALIS zeigt für VMQdle eine eigene Frequenz und den Countdown in einer zweiten Zeile.
+- Build, Lint, Typprüfung, Vitest und drei Playwright-Menütests bestanden. Raum mit simulierten Spielern und Video-Platzhalter geprüft. Offen bleibt der Test mit echten Mitspielern.
+
 ## 2026-12-29 – Codex – dev-eder
 - Gemeinsame Video-IDs zählen bei allen zugehörigen Titeln. Auslosung und Looting-Inventar bleiben unverändert. Build, Lint, Typprüfungen, 89 Tests sowie lokale API- und Socket-Prüfung erfolgreich. Frontend und beide Server ausrollen.
 

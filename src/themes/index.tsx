@@ -1,5 +1,6 @@
+import { CatsScene } from './cats/CatsScene';
 import type { ComponentType, ReactNode } from 'react';
-import { Crown } from 'lucide-react';
+import { Crown, PawPrint } from 'lucide-react';
 import type { Accent } from '../lib/accent';
 import { NightSky } from './genshin/NightSky';
 import { KingdomSky } from './kh2/KingdomSky';
@@ -17,6 +18,12 @@ export type ThemeKit = {
 };
 
 export const THEMES: Partial<Record<Accent, ThemeKit>> = {
+  cats: {
+    hideSongArt: true,
+    Backdrop: CatsScene,
+    logo: <PawPrint aria-hidden className="size-7 fill-current" />,
+    avatar: <span className="cats-pilot"><img alt="" src="/themes/cats/pilot.jpg" /></span>,
+  },
   kh2: {
     hideSongArt: true,
     Backdrop: KingdomSky,

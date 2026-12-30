@@ -26,12 +26,15 @@ vi.mock('socket.io-client', () => ({
 
 Element.prototype.scrollTo ??= vi.fn();
 
-it('shows the SIGNALIS inventory only inside the room and keeps the match controls', async () => {
+it.each([
+  ['signalis', '.signal-room'],
+  ['cats', '.cats-cockpit'],
+])('keeps match controls in the %s room', async (accent, selector) => {
   const user = userEvent.setup();
   render(
     <MemoryRouter>
       <Routes>
-        <Route element={<Outlet context="signalis" />}>
+        <Route element={<Outlet context={accent} />}>
           <Route index element={<Multiplayer />} />
         </Route>
       </Routes>
@@ -39,13 +42,22 @@ it('shows the SIGNALIS inventory only inside the room and keeps the match contro
   );
   await user.type(screen.getByLabelText('Username'), 'Jules');
   await user.click(screen.getByRole('button', { name: 'Confirm' }));
-  expect(screen.queryByText('Status')).not.toBeInTheDocument();
+  expect(document.querySelector(selector)).toBeNull();
   await user.type(screen.getByLabelText('Lobby name'), 'Penrose');
   await user.click(screen.getByRole('button', { name: 'Create & join' }));
-  expect(screen.getByText('Status')).toBeVisible();
+  expect(document.querySelector(selector)).toBeVisible();
+  if (accent === 'signalis') expect(screen.getByText('Status')).toBeVisible();
   expect(screen.getByText('Penrose')).toBeVisible();
   expect(screen.getByRole('region', { name: 'Players' })).toHaveTextContent('Jules');
   expect(screen.getByRole('button', { name: 'Start game' })).toBeVisible();
   expect(screen.getByRole('slider', { name: 'Volume' })).toBeEnabled();
+  if (accent === 'cats') {
+    expect(document.querySelector(selector)).toContainElement(screen.getByRole('slider'));
+    expect(screen.queryByRole('log')).toBeNull();
+    const chat = screen.getByRole('button', { name: 'Chat' });
+    expect(chat).toHaveAttribute('aria-expanded', 'false');
+    await user.click(chat);
+    expect(chat).toHaveAttribute('aria-expanded', 'true');
+  }
   expect(screen.getByRole('log', { name: 'Chat' })).toBeInTheDocument();
 });
