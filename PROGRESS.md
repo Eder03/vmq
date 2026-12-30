@@ -11,6 +11,10 @@ Was gerade läuft. **Neueste Einträge oben.** Vor dem Beenden ergänzen:
 
 ---
 
+## 2026-12-30 – Codex – dev-eder
+- Full of Cats mit Katzensuche, eigenem Multiplayer-Cockpit und den gelieferten Bildern ergänzt. SIGNALIS zeigt für VMQdle eine eigene Frequenz und den Countdown in einer zweiten Zeile.
+- Build, Lint, Typprüfung, Vitest und drei Playwright-Menütests bestanden. Raum mit simulierten Spielern und Video-Platzhalter geprüft. Offen bleibt der Test mit echten Mitspielern.
+
 ## 2026-12-29 – Codex – dev-eder
 - Gemeinsame Video-IDs zählen bei allen zugehörigen Titeln. Auslosung und Looting-Inventar bleiben unverändert. Build, Lint, Typprüfungen, 89 Tests sowie lokale API- und Socket-Prüfung erfolgreich. Frontend und beide Server ausrollen.
 

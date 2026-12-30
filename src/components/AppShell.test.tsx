@@ -85,3 +85,14 @@ it.each([
   expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/signalis/portrait.webp');
   expect(document.querySelector('.persona-scene')).toBeNull();
 });
+
+it('switches to Full of Cats and restores the normal header when leaving it', async () => {
+  const user = userEvent.setup();
+  render(<MemoryRouter><AppShell /></MemoryRouter>);
+  await user.click(screen.getByRole('button', { name: 'Settings' }));
+  await user.click(screen.getByRole('radio', { name: 'Full of Cats' }));
+  expect(getAccent()).toBe('cats');
+  expect(document.querySelector('header button:disabled img')).toHaveAttribute('src', '/themes/cats/pilot.jpg');
+  await user.click(screen.getByRole('radio', { name: 'Blue' }));
+  expect(document.querySelector('.cats-scene')).toBeNull();
+});
